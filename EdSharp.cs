@@ -882,6 +882,9 @@ en = Encoding.Unicode;
 this.RTB.Text = Util.File2String(sFile, ref en);
 }
 this.YieldEncoding = en;
+// LINE BREAKS COME OUT AS THEY WENT IN TOO (28 November 2026, GitHub issue 7): a file
+// whose lines end in a line feed alone is saved that way, not changed to CRLF.
+if (sText.IndexOf('\n') >= 0 && sText.IndexOf("\r\n") < 0) this.IsUnixLineBreak = true;
 }
 //else this.RTB.Text = Util.OldFile2String(sFile);
 //else this.RTB.Text = System.IO.File.ReadAllText(sFile, System.Text.Encoding.UTF8);
@@ -5520,8 +5523,9 @@ sText = (rtb.Modified ? "Modified" : "Unmodified") + ", " + (rtb.WordWrap ? "Wra
 }
 else {
 if (child == null || child.YieldEncoding == null) sText = "No disk file with encoding information is open.";
-else if (child.IsUnixLineBreak) sText = "Encoding Unicode (UTF-8N)";
-else sText = "Encoding " + child.YieldEncoding.EncodingName + " = " + child.YieldEncoding.CodePage;
+else sText = "Encoding " + child.YieldEncoding.EncodingName + " = " + child.YieldEncoding.CodePage
+ + (child.YieldEncoding.GetPreamble().Length > 0 ? ", with a byte order mark" : (child.YieldEncoding.CodePage == 65001 ? ", without a byte order mark" : ""))
+ + (child.IsUnixLineBreak ? ", line feed line breaks" : "");
 }
 AddMessage(sText);
 }
@@ -12873,15 +12877,34 @@ return en;
 } // GetFileEncoding method
 
 public static Encoding DetectEncodingNoBom(string sFile) {
-// Content-based detection for a file with no byte-order mark. EdSharp's
-// default for text is UTF-8 with BOM ("utf8b"), so pure-ASCII, BOM-less
-// UTF-8, undetectable, or empty content all resolve to utf8b. A clearly
-// detected legacy or wide encoding (windows-1252, UTF-16 without BOM,
-// Shift-JIS, ...) is honored so the file is read -- and later saved --
-// without corruption. Detection uses the Ude charset detector when the
-// Ude.dll library is present at build time (the HAVEUDE symbol); without
-// it, detection degrades to the utf8b default.
-Encoding enUtf8b = new UTF8Encoding(true);
+// Content-based detection for a file with no byte-order mark.
+//
+// A FILE COMES OUT AS IT WENT IN (28 November 2026, GitHub issue 7: "a file should
+// come out of EdSharp in the same encoding it went in as, unless something specific
+// has been done to change it"). Every file without a byte-order mark used to resolve
+// to UTF-8 WITH one, since the Ude detector below is not compiled in, so an ASCII
+// file was saved with three new bytes at its start, and a windows-1252 file had each
+// accented letter read as a replacement character. Now the bytes decide, and only
+// arithmetic is used, no guessing:
+//   - empty, or every byte below 128: UTF-8 without a mark, which writes ASCII text
+//     byte for byte the same, and any letter added later without loss;
+//   - valid UTF-8 without a mark: UTF-8 without a mark;
+//   - anything else: the Windows ANSI code page of the region settings, as the guide
+//     has always said, since such bytes cannot be UTF-8.
+// A new file EdSharp creates is still written in the Homer standard, UTF-8 with a
+// mark, and the YieldEncoding option still names an encoding outright.
+byte[] aAll = null;
+try { aAll = System.IO.File.ReadAllBytes(sFile); }
+catch { return new UTF8Encoding(true); }
+bool bAscii = true;
+foreach (byte b in aAll) if (b >= 128) { bAscii = false; break; }
+if (bAscii) return new UTF8Encoding(false);
+try {
+new UTF8Encoding(false, true).GetString(aAll);
+return new UTF8Encoding(false);
+}
+catch (DecoderFallbackException) { }
+Encoding enUtf8b = Encoding.Default;
 #if HAVEUDE
 try {
 byte[] aBytes = System.IO.File.ReadAllBytes(sFile);

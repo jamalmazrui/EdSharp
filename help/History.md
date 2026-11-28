@@ -2,6 +2,10 @@
 
 
 
+## 28 November 2026 -- A file is saved as it was opened
+
+- **EdSharp keeps a file's encoding and line breaks.** A file with no byte order mark was saved as UTF-8 with one, so an ASCII file gained three bytes at its start, and a Western European file could lose its accented letters (GitHub issue 7). Now plain ASCII and UTF-8 without a mark are saved the same way they came in, other files in the Windows region's encoding, and line-feed line breaks stay line feeds. Status, Alt+Z twice, says whether there is a byte order mark and which line breaks the file uses. The YieldEncoding option and Yield Encoding, Alt+Shift+Y, still choose an encoding outright.
+
 ## 26 November 2026, afternoon -- The Homer pattern
 
 - **The search syntax is now called the Homer pattern,** the parallel of a regex pattern, and it gains near: `"guide dog"~5` finds the words with at most five between them. It works wherever EdSharp takes a Homer pattern -- Search for Topic, File Find and the pick lists -- with the kit's 1.294.0.

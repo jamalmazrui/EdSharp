@@ -69,8 +69,10 @@ import glob
 import os
 import platform
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import traceback
 
@@ -900,6 +902,98 @@ def checkMainThread():
         return finding("mainthread", "fail", "the clipboard and file dialogs need Main to carry [STAThread] directly: " + "; ".join(lsBad[:4]))
     if not iMains: return finding("mainthread", "skip", "no Windows Forms program with a Main method")
     return finding("mainthread", "pass", "%s with [STAThread] directly on it" % countNoun(iMains, "Main method"))
+
+
+def newerPythonSyntax(sText):
+    """[(line, what)] for each f-string that only Python 3.12 or later can read: a string inside its braces quoted with
+    the same quote mark as the f-string itself. Read with tokenize, which from Python 3.12 gives an f-string's parts;
+    on an older Python, compiling the file finds the same thing as a syntax error."""
+    import io, tokenize
+    lFound = []
+    if sys.version_info < (3, 12):
+        try: compile(sText, "<check>", "exec")
+        except SyntaxError as oError: lFound.append((oError.lineno or 0, str(oError.msg)))
+        return lFound
+    def delimiter(sToken):
+        sBody = sToken.lstrip("rRbBfFuU")
+        return sBody[:3] if sBody[:3] in ('"""', "'''") else sBody[:1]
+    def clashes(sInner, sOuter):
+        # Before 3.12 a string inside an f-string ended it if it used the f-string's own delimiter: any use of the
+        # quote mark inside a one-quote f-string, or the same three quotes inside a triple-quoted one.
+        return sInner[:1] == sOuter if len(sOuter) == 1 else sInner == sOuter
+    lsOpen = []
+    try:
+        for oToken in tokenize.generate_tokens(io.StringIO(sText).readline):
+            if oToken.type == tokenize.FSTRING_START:
+                sQuote = delimiter(oToken.string)
+                if any(clashes(sQuote, s) for s in lsOpen): lFound.append((oToken.start[0], "an f-string inside an f-string with the same quote mark"))
+                lsOpen.append(sQuote)
+            elif oToken.type == tokenize.FSTRING_END:
+                if lsOpen: lsOpen.pop()
+            elif oToken.type == tokenize.STRING and lsOpen:
+                sQuote = delimiter(oToken.string)
+                if any(clashes(sQuote, s) for s in lsOpen): lFound.append((oToken.start[0], "a string quoted with %s inside an f-string quoted the same way" % sQuote))
+    except (tokenize.TokenError, SyntaxError, IndentationError) as oError:
+        lFound.append((0, "could not be read: %s" % oError))
+    return lFound
+
+
+def checkOldPython():
+    """NVDA RUNS ITS OWN PYTHON (kit 1.310.0). NVDA 2025 runs Python 3.11, which cannot read an f-string holding a string
+    in its own quote mark -- f"{d.get("x")}" -- though the Python 3.13 of a build reads it gladly. HomerView declared
+    NVDA 2025.1 as its minimum, yet one such line in pageExplorer stopped it loading at all on NVDA 2025.3.2 (GitHub
+    issue 4, August 2026), and nothing in the build noticed. Every .py file of an NVDA add-on -- in an addon folder or a
+    scripts nvda folder -- is checked for syntax newer than Python 3.11."""
+    lsBad, iFiles = [], 0
+    for sPath in sourceFiles():
+        sShown = os.path.relpath(sPath, sRoot).replace(os.sep, "/")
+        if not sPath.lower().endswith(".py") or not re.search(r"(^|/)(addon|nvda)/", sShown.lower()): continue
+        iFiles += 1
+        for iLine, sWhat in newerPythonSyntax(readText(sPath)):
+            lsBad.append("%s line %d: %s" % (sShown, iLine, sWhat))
+    for sLine in lsBad: logLine("OLD PYTHON: " + sLine)
+    if lsBad:
+        return finding("oldpython", "fail", "NVDA 2025 runs Python 3.11, which cannot read: " + "; ".join(lsBad[:4]))
+    if not iFiles: return finding("oldpython", "skip", "no NVDA add-on Python files")
+    return finding("oldpython", "pass", "%s readable by NVDA 2025's Python 3.11" % countNoun(iFiles, "add-on Python file"))
+
+
+def checkPageScripts():
+    """A PAGE SCRIPT THAT DOES NOT PARSE IS A COMMAND THAT NEVER WORKS (kit 1.310.0). HomerView sends JavaScript to the
+    page from Python strings; one stray brace in the page explorer's script made its Y command fail on every page for
+    four months (GitHub issue 3, and pull request 2, which found the brace), and nothing in the build noticed, since to
+    Python the script is only a string. Every triple-quoted string of a .py file that begins as a JavaScript function
+    -- (() => or (function -- is given to Node's own syntax check. Without Node on this computer the check is skipped."""
+    sNode = shutil.which("node")
+    lsBad, iScripts = [], 0
+    oScript = re.compile(r'(?:r|R)?"""\s*(\(\(\)\s*=>|\(function\b|\(async\s*\(\)\s*=>)')
+    for sPath in sourceFiles():
+        if not sPath.lower().endswith(".py"): continue
+        sText = readText(sPath)
+        for oMatch in oScript.finditer(sText):
+            iEnd = sText.find('"""', oMatch.end())
+            if iEnd < 0: continue
+            iScripts += 1
+            if not sNode: continue
+            sScript = sText[oMatch.start(1):iEnd]
+            iLine = sText.count("\n", 0, oMatch.start(1)) + 1
+            sTemp = os.path.join(tempfile.gettempdir(), "homerPageScript-%d.js" % os.getpid())
+            open(sTemp, "w", encoding="utf-8").write(sScript)
+            try:
+                oRun = subprocess.run([sNode, "--check", sTemp], capture_output=True, text=True, timeout=60)
+                if oRun.returncode != 0:
+                    sWhy = next((s for s in oRun.stderr.splitlines() if "Error" in s), "does not parse")
+                    oAt = re.search(r":(\d+)\s*$", oRun.stderr.splitlines()[0]) if oRun.stderr else None
+                    lsBad.append("%s, the script at line %d%s: %s" % (os.path.relpath(sPath, sRoot), iLine,
+                                 (", its line %s" % oAt.group(1)) if oAt else "", sWhy.strip()))
+            finally:
+                try: os.remove(sTemp)
+                except OSError: pass
+    for sLine in lsBad: logLine("PAGE SCRIPT: " + sLine)
+    if not iScripts: return finding("pagescripts", "skip", "no JavaScript page script in a Python string")
+    if not sNode: return finding("pagescripts", "skip", "%s found, but Node is not on this computer to check them" % countNoun(iScripts, "page script"))
+    if lsBad: return finding("pagescripts", "fail", "a page script that does not parse never runs: " + "; ".join(lsBad[:4]))
+    return finding("pagescripts", "pass", "%s parsed by Node" % countNoun(iScripts, "page script"))
 
 
 def issSectionEntries(sText, sSection):
@@ -2561,6 +2655,8 @@ def main():
         checkInstallerNames()
         checkShipped()
         checkMainThread()
+        checkOldPython()
+        checkPageScripts()
         checkSkillChecks("app")
         checkBuildName()
         checkKeys()

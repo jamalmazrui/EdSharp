@@ -192,6 +192,9 @@
 <li><a href="#edsharp-history" id="toc-edsharp-history">EdSharp
 History</a>
 <ul>
+<li><a href="#28-november-2026----a-file-is-saved-as-it-was-opened"
+id="toc-28-november-2026----a-file-is-saved-as-it-was-opened">28
+November 2026 -- A file is saved as it was opened</a></li>
 <li><a href="#26-november-2026-afternoon----the-homer-pattern"
 id="toc-26-november-2026-afternoon----the-homer-pattern">26 November
 2026, afternoon -- The Homer pattern</a></li>
@@ -470,6 +473,19 @@ id="toc-earlier-in-august-2026">Earlier in August 2026</a></li>
 </nav>
 <main>
 <h1 id="edsharp-history">EdSharp History</h1>
+<h2 id="28-november-2026----a-file-is-saved-as-it-was-opened">28
+November 2026 -- A file is saved as it was opened</h2>
+<ul>
+<li><strong>EdSharp keeps a file's encoding and line breaks.</strong> A
+file with no byte order mark was saved as UTF-8 with one, so an ASCII
+file gained three bytes at its start, and a Western European file could
+lose its accented letters (GitHub issue 7). Now plain ASCII and UTF-8
+without a mark are saved the same way they came in, other files in the
+Windows region's encoding, and line-feed line breaks stay line feeds.
+Status, Alt+Z twice, says whether there is a byte order mark and which
+line breaks the file uses. The YieldEncoding option and Yield Encoding,
+Alt+Shift+Y, still choose an encoding outright.</li>
+</ul>
 <h2 id="26-november-2026-afternoon----the-homer-pattern">26 November
 2026, afternoon -- The Homer pattern</h2>
 <ul>
