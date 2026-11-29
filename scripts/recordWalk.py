@@ -825,7 +825,10 @@ def writeWave(sPath, aFrames):
 
 
 def wordsOf(sText):
-    return re.findall(r"[a-z0-9]+", (sText or "").lower())
+    # SYMBOLS AS WORDS (HomerDev 1.322.0, 29 November 2026): the recognizer writes what a reader says as "0 percent" as
+    # "0%", so a walk expecting "percent" heard nothing of it. A symbol a reader speaks as a word is read as that word.
+    sText = (sText or "").replace("%", " percent ")  # not "+": a key name such as Control+F1 is heard without "plus"
+    return re.findall(r"[a-z0-9]+", sText.lower())
 
 
 def hearMatch(sExpected, sHeard):
