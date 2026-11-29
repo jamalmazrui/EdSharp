@@ -363,14 +363,21 @@ def appIsOpen(sApp):
 
 
 def findRecordWalk(sProject):
-    lsCandidates = [os.path.join(sScriptDir, "recordWalk.py"), os.path.join(sProject, "scripts", "recordWalk.py")]
+    """The kit's recordWalk first, then one beside runMacro, then the app's own.
+    THE KIT'S COPY FIRST (kit 1.314.0, 28 November 2026). DbDo's push gate played its walk with C:\\DbDo\\scripts\\
+    recordWalk.py, a copy DbDo's build had stopped refreshing, so none of kit 1.313.0's recordWalk fixes ran. recordWalk
+    is the kit's tool; a copy in an app is only a fallback for a machine without the kit."""
+    lsCandidates = []
     try:
         import kind as oKind
         sKit = oKind.findKit([sProject])
         if sKit: lsCandidates.append(os.path.join(sKit, "scripts", "recordWalk.py"))
-    except Exception:
-        pass
-    return next((s for s in lsCandidates if os.path.isfile(s)), "")
+    except Exception as oError:
+        logLine("the kit was not looked for: %s" % oError)
+    lsCandidates += [os.path.join(sScriptDir, "recordWalk.py"), os.path.join(sProject, "scripts", "recordWalk.py")]
+    sFound = next((s for s in lsCandidates if os.path.isfile(s)), "")
+    logLine("recordWalk: " + (sFound or "not found") + " (looked in " + ", ".join(lsCandidates) + ")")
+    return sFound
 
 
 # ---- playing ----

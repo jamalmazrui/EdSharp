@@ -386,6 +386,22 @@ def transcribeCpp(sExe, sModel, sWave):
 
 # ---- the walk ----
 
+def walkOpen(sPath):
+    """The file a walk needs open first: its [about] section's Open= line, environment variables expanded, or ""."""
+    bAbout = False
+    try:
+        with open(sPath, "r", encoding="utf-8-sig") as fWalk:
+            for sRaw in fWalk:
+                sLine = sRaw.strip()
+                if sLine.startswith("["): bAbout = sLine.lower() == "[about]"; continue
+                if bAbout and "=" in sLine:
+                    sName, sValue = [s.strip() for s in sLine.split("=", 1)]
+                    if sName.lower() == "open" and sValue: return os.path.expandvars(sValue)
+    except OSError as oError:
+        logLine("walk not read for Open=: " + str(oError))
+    return ""
+
+
 def readWalk(sPath, bAll=False):
     """The walk's steps: a list of dictionaries with sKey, sType, iWait, sSay and lHear. A walk keeps only the steps
     that press or type something; a tutorial (bAll) keeps its narration too."""
@@ -509,9 +525,15 @@ dCharKeys = {"apostrophe": "'", "backslash": "\\", "comma": ",", "dash": "-", "e
 dModifiers = {"control": "^", "ctrl": "^", "alt": "%", "shift": "+"}
 
 
-def keysFor(sKey):
+def keysFor(sKey, iPress=1):
     """A walk's key name, such as Alt+Shift+F1 or Down Arrow, in pywinauto's send_keys syntax.
-    Insert, the JAWS key, is held down around the rest, as JAWS needs it."""
+    Insert, the JAWS key, is held down around the rest, as JAWS needs it. iPress=2 presses the main key twice with the
+    modifiers held down throughout, as a person double-presses a key.
+    A DOUBLE PRESS KEEPS ITS MODIFIERS DOWN (28 November 2026). testSay's run of 28 November let go of every modifier
+    between the two presses and pressed them again, so Alt+Control+Shift+Up Arrow's two presses came 0.62 seconds
+    apart, past Windows' double-click time of 0.5 seconds, and DbDo rightly counted two first presses: Say Column
+    Header, Row, Row Header, Cell Coordinates, Database and Yield Marked never reached their second meaning. A person
+    holds the modifiers and taps the key twice; so does the walk now, about 0.16 seconds apart."""
     lParts = [s.strip() for s in sKey.split("+") if s.strip()]
     if not lParts: return ""
     sPrefix, bInsert = "", False
@@ -527,7 +549,15 @@ def keysFor(sKey):
     elif re.match(r"^f([1-9]|1[0-2])$", sLower): sMain = "{" + sLower.upper() + "}"
     elif len(sLast) == 1: sMain = escapeText(sLast.lower())
     else: sMain = escapeText(sLast)
-    sKeys = sPrefix + sMain if len(sMain) == 1 or sMain.startswith("{") else sPrefix + "(" + sMain + ")"
+    # EXPLICIT DOWN AND UP (kit 1.315.0, 28 November 2026). send_keys' grouping, %^+({RIGHT}{RIGHT}), held the modifiers
+    # for the first key only: DbDo's log of the 19:46 push walk shows Alt+Control+Shift+RightArrow, then a bare
+    # RightArrow that moved a column, and a bare NumPad5 that moved a record. Each modifier is now pressed down before
+    # the two taps and let up after them, so both taps carry it.
+    if iPress >= 2:
+        dVirtual = {"+": "VK_SHIFT", "^": "VK_CONTROL", "%": "VK_MENU", "#": "VK_LWIN"}
+        lHeld = [dVirtual[c] for c in sPrefix if c in dVirtual]
+        sKeys = "".join("{" + s + " down}" for s in lHeld) + sMain + sMain + "".join("{" + s + " up}" for s in reversed(lHeld))
+    else: sKeys = sPrefix + sMain if len(sMain) == 1 or sMain.startswith("{") else sPrefix + "(" + sMain + ")"
     if bInsert: sKeys = "{INSERT down}" + sKeys + "{INSERT up}"
     return sKeys
 
@@ -619,6 +649,15 @@ def windowsOf(sExe):
         return True
     ctypes.windll.user32.EnumWindows(fnProc(onWindow), 0)
     return lFound
+
+
+def appExePath(sApp):
+    """Where the app's executable is: --exe first, then the installed copies, then the project's exec folder."""
+    sExe = sApp + ".exe"
+    lPlaces = ([sStartExe] if sStartExe else []) + [os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), sApp, "exec", sExe),
+               os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), sApp, sExe),
+               os.path.join(sProject, "exec", sExe)]
+    return next((s for s in lPlaces if os.path.isfile(s)), "")
 
 
 def bringForward(sApp):
@@ -747,7 +786,8 @@ def speechSince(sApp, dBefore):
                 sText = fIn.read().decode("utf-8", "replace")
             if "peech" not in os.path.basename(sPath):
                 # a session log: only what the app said, from its say: lines
-                sText = " | ".join(oMatch.group(1).strip() for oMatch in re.finditer(r"\bsay: (.*)", sText, re.I))
+                # PARTS OF A READING COUNT (28 November 2026): the kit logs each part of a long reading as "say (reading): ".
+                sText = " | ".join(oMatch.group(1).strip() for oMatch in re.finditer(r"\bsay(?: \(reading\))?: (.*)", sText, re.I))
             lNew.append(sText.strip())
         except OSError as exceptionError:
             logLine("speech log unreadable: " + sPath + ": " + str(exceptionError))
@@ -800,6 +840,51 @@ def hearMatch(sExpected, sHeard):
     for sWant in lWant:
         if sWant in lGot or any(difflib.SequenceMatcher(None, sWant, sGot).ratio() >= 0.75 for sGot in lGot): iFound += 1
     return iFound / float(len(lWant))
+
+
+# THE RECOGNIZER'S STOCK PHRASES (28 November 2026). On a short burst of fast speech, the recognizer, trained on
+# videos, writes what videos end with: the 15:50 menu walk "heard" "See you next time", "Thanks for watching" and
+# "subscribe to my channel" where JAWS said menu items. Such a phrase is dropped, so it is not taken for the reader.
+lStockPhrases = [r"see you (in the )?next (time|video)", r"thanks? (you )?for watching", r"subscribe to (my|the|our) channel",
+                 r"like,? comment,? and subscribe", r"and that'?s all for today", r"see you (all )?soon", r"bye[- ]bye"]
+
+
+# READY FOR THE RECOGNIZER (kit 1.315.0, 28 November 2026). The reader speaks fast -- the 20:29 tutorial walk caught
+# "Menu bar, File menu" in 0.75 seconds -- and the recognizer, trained on ordinary talk, wrote "I'll see you next time"
+# for it, "Toilet 1, Peter's Micron" for "Control F1, Key Describer On", and "our field of order" for "filter and order".
+# Three things help it without telling it what to expect: a second of silence before and after, since it is weakest on
+# a clip that starts or ends at once; the speech slowed to three quarters of its speed (it is heard lower too, which it
+# minds less than speed); and a hint naming the kind of words a screen reader says -- the same hint at every step, never
+# a step's own expected words, so it cannot hear what was not said. nSlowDown 1.0 turns the slowing off.
+nSlowDown = 1.33
+sRecognizerHint = ("A screen reader speaking a Windows program: menu bar, File menu, submenu, list box, list item, dialog, "
+                   "button, edit, check box, Control, Alt, Shift, Escape, F1, F10, Key Describer, filter, order, record, "
+                   "column, header, cell, row, of, percent.")
+
+
+def forRecognizer(aMono):
+    """The step's 16 kHz mono samples, padded with a second of silence each side and slowed by nSlowDown."""
+    import numpy
+    aSamples = numpy.asarray(aMono, dtype=numpy.float32)
+    if aSamples.size and nSlowDown and abs(nSlowDown - 1.0) > 0.01:
+        iLength = int(aSamples.size * nSlowDown)
+        aSamples = numpy.interp(numpy.linspace(0, aSamples.size - 1, iLength), numpy.arange(aSamples.size), aSamples).astype(numpy.float32)
+    aSilence = numpy.zeros(iSampleRate, dtype=numpy.float32)
+    return numpy.concatenate([aSilence, aSamples, aSilence])
+
+
+def isSpelled(sLine):
+    """A spelled line, as a second press says it: three or more one-character words, "space" among them."""
+    lWords = (sLine or "").split()
+    return len(lWords) >= 3 and all(len(s) == 1 or s == "space" for s in lWords)
+
+
+def withoutStockPhrases(sHeard):
+    sOut = sHeard or ""
+    for sPattern in lStockPhrases: sOut = re.sub(r"[^.!?]*\b" + sPattern + r"\b[^.!?]*[.!?]?", " ", sOut, flags=re.I)
+    sOut = re.sub(r"\s+", " ", sOut).strip()
+    if sOut != (sHeard or "").strip(): logLine("  recognizer's stock phrase dropped from: " + (sHeard or ""))
+    return sOut
 
 
 # ---- the run ----
@@ -979,9 +1064,28 @@ def main():
     if not bringForward(oArgs.app):
         sayLine(oArgs.app + " could not be brought to the front, so nothing was pressed.")
         return 1
+    # THE WALK'S OWN FILE (28 November 2026). Tutorial 1 is about RadioTrail, but DbDo was open on Talking Book Topics,
+    # so its countries and genres were never heard. A walk's [about] Open= line names the file it needs; the app is
+    # started with it, and a running Homer app opens what a second launch hands it.
+    sOpen = walkOpen(oArgs.walk)
+    if sOpen:
+        if os.path.exists(sOpen):
+            sExePath = appExePath(oArgs.app)
+            if sExePath:
+                logLine("opening the walk's file: " + sExePath + " " + sOpen)
+                subprocess.Popen([sExePath, sOpen], cwd=os.path.dirname(sExePath))
+                time.sleep(4)
+                bringForward(oArgs.app)
+            else:
+                logLine("the walk's file not opened: no " + oArgs.app + ".exe found")
+        else:
+            sayLine("The walk asks for " + sOpen + ", which is not there, so it runs on what is open.")
+            logLine("Open= file missing: " + sOpen)
 
     from pywinauto.keyboard import send_keys
     iMatched, iChecked, iNoisySteps = 0, 0, 0
+    iAppSpoke, iAppHeard, bLastCutOff = 0, 0, False
+    sLastFocus, bLastAskedWindow, lsUnasked = "", False, []
     lsClosed = []
     lsReport.extend(["# recordWalk: " + oArgs.app + ", " + os.path.basename(oArgs.walk), "",
                      "Recorded " + datetime.datetime.now().strftime("%d %B %Y at %H:%M") + ". Each step: the key pressed, what the walk expected, "
@@ -1071,28 +1175,46 @@ def main():
             # live tests made each step wait ten seconds for quiet and then listen the full fifteen, nearly a minute a
             # step, and the run looked hung. Once two steps have found other sound, the walk stops waiting for quiet
             # and listens only for the step's own wait.
-            nSettle = 0.0 if iNoisySteps >= 2 else nMaxSettle
+            # NOISY MEANS NOT QUIET, MEASURED AT EVERY STEP (28 November 2026). After two noisy steps the walk stopped
+            # waiting for quiet and then called every later step noisy without listening: testSay's report said other
+            # sound played at 135 of 150 steps, when only two had any -- the app's start and Say Column's own reading.
+            # Now each step listens at least a second before its key, and only sound that does not stop is counted.
+            nSettle = 1.0 if iNoisySteps >= 2 else nMaxSettle
             while nQuiet < nQuietBefore and nWaited < nSettle:
                 nLevel = levelOf(oRecorder.record(numframes=iChunk))
                 nQuiet = nQuiet + nChunkSeconds if nLevel < nSpeechLevel else 0.0
                 nWaited += nChunkSeconds
-            bNoisy = nWaited >= nSettle
-            if bNoisy:
+            bNoisy = nQuiet < nQuietBefore
+            # THE APP'S OWN LONG ANSWER IS NOT OTHER SOUND (28 November 2026): when the last step was still speaking at
+            # the end of its listening -- Say Column reads a whole column -- the sound before this key is that answer.
+            if bNoisy and bLastCutOff:
+                logLine("  the last step's speech was still going; pressed anyway (not counted as other sound)")
+                bNoisy = False
+            elif bNoisy:
                 logLine("  still sound after %d s of waiting for quiet; pressed anyway" % nMaxSettle if nSettle else "  other sound playing; pressed without waiting for quiet")
                 iNoisySteps += 1
                 # OTHER SOUND IS SAID ONCE (17 November 2026): DbDo's first live test recorded a talk playing elsewhere,
                 # and its words were written down as what JAWS said. The console says so, once, while it still matters.
                 if iNoisySteps == 1: sayLine("Other sound is playing, so what was heard may not be the screen reader. Pause it for a cleaner run.")
                 if iNoisySteps == 2: sayLine("Other sound is still playing, so each step now listens only %d seconds rather than waiting for quiet." % oArgs.wait)
+            # AN UNASKED QUESTION IS ANSWERED NO (kit 1.315.0, 28 November 2026). testSay's run of 28 November left a
+            # "Delete the current record?" question open, focus on Yes, and its next key, Alt+Y for Say Yield, answered
+            # Yes: a record was deleted from the user's own database. When the last step left focus on a Yes or No
+            # button and no step asked for that window, Escape -- No in every Homer question -- goes first, and the
+            # report says so, before this step's key can answer it.
+            if re.search(r"name: (Yes|No); kind: button", sLastFocus or "") and not bLastAskedWindow and dStep["sKey"].lower() not in ("escape", "esc"):
+                logLine("  a Yes or No question the walk did not ask for was open (" + sLastFocus + "); pressed Escape first")
+                lsUnasked.append(str(iIndex))
+                send_keys("{ESC}", pause=0.05, vk_packet=False)
+                time.sleep(0.8)
             if dStep["sType"]: send_keys(escapeText(dStep["sType"]), with_spaces=True, pause=0.05)
             # A KEY IS A KEY, NOT A CHARACTER (17 November 2026): send_keys sends a plain character with no modifier as a
             # Unicode packet, not as its key. FileDir's testSay pressed Apostrophe for Say Item Name, JAWS's pass-through
             # script retyped the packet as Semicolon, and FileDir marked the item instead. Keys go as virtual keys;
             # only Type= text goes as characters.
-            if sKeys: send_keys(sKeys, pause=0.05, vk_packet=False)
             if sKeys and dStep.get("iPress", 1) >= 2:
-                time.sleep(0.25)   # well inside the 1.2 seconds Homer counts as one double press
-                send_keys(sKeys, pause=0.05, vk_packet=False)
+                send_keys(keysFor(dStep["sKey"], 2), pause=0.08, vk_packet=False)   # well inside Windows' double-click time
+            elif sKeys: send_keys(sKeys, pause=0.05, vk_packet=False)
             lChunks, nQuiet, nSpoken, nElapsed, bSpoke = [], 0.0, 0.0, 0.0, False
             while True:
                 aChunk = oRecorder.record(numframes=iChunk)
@@ -1106,6 +1228,7 @@ def main():
                 if iNoisySteps >= 2 and nElapsed >= iWait: break
             aFrames = numpy.concatenate(lChunks)
             bCutOff = bSpoke and nQuiet < nQuietAfter
+            bLastCutOff = bCutOff
         logLine("  listened %.2f s; speech %.2f s%s" % (nElapsed, nSpoken, "; STILL SPEAKING at the limit" if bCutOff else ""))
         sWave = writeWave(os.path.join(sWaves, "step%02d.wav" % iIndex), aFrames)
         if oArgs.tutorial: lLive.append(framesToInt16(aFrames))
@@ -1115,6 +1238,7 @@ def main():
         nPeak = float(numpy.abs(aMono).max()) if aMono.size else 0.0
         logLine("  loudness peak %.3f" % nPeak)
         sFocus = focusNow()
+        sLastFocus, bLastAskedWindow = sFocus, bool(dStep.get("lWindow"))
         sApp = speechSince(oArgs.app, dBefore)
         sAxe = ""
         # ONE WINDOW AT A TIME, EACH ONCE (5 November 2026, evening). The kit's axeWindow scans the window in front by its
@@ -1161,7 +1285,8 @@ def main():
                 # THE SOUND ITSELF, NOT THE FILE (3 November 2026): given a file, faster-whisper opens it with PyAV,
                 # and the PyAV pip installs is newer than it expects ("unexpected keyword argument
                 # 'metadata_errors'"). Given the samples, 16 kHz mono floats, it needs no decoder at all.
-                lSegments, _oInfo = oModel.transcribe(aMono, language="en", vad_filter=True)
+                lSegments, _oInfo = oModel.transcribe(forRecognizer(aMono), language="en", vad_filter=True, beam_size=5,
+                                                      condition_on_previous_text=False, initial_prompt=sRecognizerHint)
                 sHeard = " ".join(o.text.strip() for o in lSegments).strip()
             except Exception:
                 logLine("transcription failed for step " + str(iIndex) + ": " + traceback.format_exc())
@@ -1171,6 +1296,7 @@ def main():
                 sHeard = transcribeCpp(sCppExe, sCppModel, sWave)
             except Exception:
                 logLine("whisper.cpp failed for step " + str(iIndex) + ": " + traceback.format_exc())
+        sHeard = withoutStockPhrases(sHeard)
         logLine("  heard: " + sHeard)
         logLine("  focus: " + sFocus)
         logLine("  app said: " + sApp)
@@ -1181,10 +1307,26 @@ def main():
         # Blank", and in an empty FileDir folder "No items.", so "column" and "percent" were not heard, though the app
         # spoke correctly. An expectation may now list alternatives split by a bar, "column | blank"; the best one counts.
         for sWant in dStep["lHear"]:
-            nShare = max(hearMatch(sOne.strip(), sHeard + " " + sApp) for sOne in sWant.split("|") if sOne.strip()) if sWant.replace("|", "").strip() else 0.0
+            # HEARD MEANS HEARD (28 November 2026): an expectation was matched against what was heard AND what the app
+            # logged, so a line the reader never spoke passed on the app's word alone. Now "heard" is the recording's;
+            # the app's log is reported beside it, so the two witnesses can disagree where they do.
+            lOnes = [sOne.strip() for sOne in sWant.split("|") if sOne.strip()]
+            nShare = max(hearMatch(sOne, sHeard) for sOne in lOnes) if lOnes else 0.0
+            nSaid = max(hearMatch(sOne, sApp) for sOne in lOnes) if lOnes else 0.0
             bHeard = nShare >= nMatchNeeded
             iChecked += 1; iMatched += 1 if bHeard else 0
-            lsReport.append("- **Expected:** " + sWant + " -- " + ("heard" if bHeard else "NOT HEARD") + " (" + str(int(nShare * 100)) + "% of its words)")
+            lsReport.append("- **Expected:** " + sWant + " -- " + ("heard" if bHeard else "NOT HEARD") + " (" + str(int(nShare * 100)) + "% of its words)"
+                            + ("" if bHeard else ("; " + oArgs.app + "'s log has it, so the reader or the recognizer missed it" if nSaid >= nMatchNeeded else "; not in " + oArgs.app + "'s log either")))
+        # THE APP'S OWN WORDS, WHEN THE WALK NAMES NONE (28 November 2026): testSay's walks carry no Hear lines, so its
+        # report said "0 of 0 expected lines heard" over 150 steps. Where the app logged speech for a step, its first
+        # words -- the say-word and the start of the answer, not a spelled line -- are looked for in what was heard.
+        if not dStep["lHear"] and sApp:
+            lAppLines = [s.strip() for s in sApp.split("|") if s.strip() and not isSpelled(s)]
+            sAppWant = " ".join(lAppLines[:2])[:120]
+            if sAppWant:
+                nAppShare = hearMatch(sAppWant, sHeard)
+                iAppSpoke += 1; iAppHeard += 1 if nAppShare >= 0.5 else 0
+                lsReport.append("- **" + oArgs.app + "'s words heard:** " + str(int(nAppShare * 100)) + "% of \"" + sAppWant + "\"")
         # THE WINDOW AND THE FOCUS (17 November 2026): checked after the listening, when the step has settled; a window
         # that is slow to open is given up to five more seconds.
         for sWant in dStep.get("lWindow", []):
@@ -1211,6 +1353,8 @@ def main():
         lsReport.append("")
         logLine("step " + str(iIndex) + " recorded")
     if lsClosed: lsReport.insert(3, "**%s closed during step%s %s.** The run's log keeps the end of %s's own log each time, which says why." % (oArgs.app, "" if len(lsClosed) == 1 else "s", ", ".join(str(i) for i in lsClosed), oArgs.app))
+    if lsUnasked: lsReport.insert(3, "**A Yes or No question the walk did not ask for was open before step%s %s, and Escape answered it No.** Something earlier pressed a key that asks; read the step before each.\n" % ("" if len(lsUnasked) == 1 else "s", ", ".join(lsUnasked)))
+    if iAppSpoke: lsReport.insert(3, "**At %d of the %d step%s where %s spoke and the walk named nothing to hear, its words were heard.** A miss there is the reader or the recognizer; the app's log shows the app spoke.\n" % (iAppHeard, iAppSpoke, "" if iAppSpoke == 1 else "s", oArgs.app))
     lsReport.insert(3, "**" + str(iMatched) + " of " + str(iChecked) + " expected lines heard.**" + (" Other sound was playing at %d of the steps, so what was heard there may not be the reader; the app's own log is the surer witness." % iNoisySteps if iNoisySteps else ""))
     lsReport.insert(4, "")
     if sAxeCli: lsReport.insert(5, "**Axe.Windows: " + str(iAxeErrors) + (" error" if iAxeErrors == 1 else " errors") + " across the steps; each .a11ytest file opens in Accessibility Insights for Windows.**\n")
@@ -1227,7 +1371,8 @@ def main():
     if not oArgs.keep:
         bClosed = closeApp(oArgs.app)
         if not bClosed: sayLine(oArgs.app + " did not close by itself, so it is still open.")
-    sayLine("recordWalk is done. " + str(iMatched) + " of " + str(iChecked) + " expected lines heard. The report is " + sReportPath + ".")
+    sayLine("recordWalk is done. " + str(iMatched) + " of " + str(iChecked) + " expected lines heard"
+            + ("; %d of %d spoken steps heard" % (iAppHeard, iAppSpoke) if iAppSpoke else "") + ". The report is " + sReportPath + ".")
     sayLine("Upload the report, the log and the results\\recordWalk-" + sStamp + " folder.")
     iCode = 0 if iMatched == iChecked else 1
     # TUTORIAL 1 LIVE WHEN IT IS DUE (5 November 2026, night): a plain recordWalk also performs Tutorial 1 -- the menus

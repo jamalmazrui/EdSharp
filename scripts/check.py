@@ -1349,6 +1349,21 @@ def checkLbcMessages():
                    % (len(lsHits), "" if len(lsHits) == 1 else "es", "; ".join(lsHits[:8])))
 
 
+def isConsoleProject():
+    """A command-line program, with no window of its own (kit 1.310.0): its build makes it with PyInstaller's --console,
+    or its built program says so in its header. The dialog keys and screen reader scripts of a windowed app do not
+    apply to it."""
+    sBuild = readText(os.path.join(sRoot, "build.cmd"))
+    if re.search(r'(?mi)^set "pyiMode=--console"', sBuild): return True
+    # THE APP'S OWN PROGRAM, NOT THE FIRST ONE FOUND (kit 1.318.0, 29 November 2026): DbDo's exec folder also holds its
+    # command-line helpers 2db32.exe and 2db64.exe, which sort first, so DbDo was taken for a command-line program and its
+    # dialog help keys were passed over. exec\<project>.exe is asked first; any other program only when it is missing.
+    sOwn = os.path.join(sRoot, "exec", os.path.basename(os.path.normpath(sRoot)) + ".exe")
+    lsExe = [sOwn] if os.path.isfile(sOwn) else [s for s in glob.glob(os.path.join(sRoot, "exec", "*.exe")) if not s.lower().endswith("_setup.exe")]
+    try: return bool(lsExe) and not isWindowed(lsExe[0])
+    except Exception: return False
+
+
 def checkHelpKeysDocumented():
     """THE DIALOG HELP KEYS, IN THE SUITE'S WORDS, IN EVERY HOTKEYS PAGE (1.258.0, 18 November 2026). FileDir, DbDo and
     EdSharp list What This Does (Shift+F1), Where Am I (Control+Slash) and Elevate Version (F11); the six launch apps
@@ -1357,6 +1372,7 @@ def checkHelpKeysDocumented():
     each command with its key, within a few lines of each other, as the suite's pages do."""
     sPage = os.path.join(sRoot, "help", "Hotkeys.md")
     if not os.path.isfile(sPage): return finding("help keys", "skip", "no help\\Hotkeys.md")
+    if isConsoleProject(): return finding("help keys", "skip", "a command-line program has no dialogs, so no dialog help keys")
     lsLines = readText(sPage).splitlines()
     lsMissing = []
     for sName, sKey in (("Elevate Version", "F11"), ("What This Does", "Shift+F1"), ("Where Am I", "Control+Slash")):
@@ -2222,9 +2238,9 @@ def checkDescriptions():
 def checkMarkedWord():
     """MARKED, NOT TICKED (11 November 2026, and again 17 November 2026). Homer says a checkbox is "marked", as records
     and files are marked, never "ticked"; the rule was set on 11 November and some two hundred "tick" words were still
-    in installers, guides, tutorials and messages six days later. This reads the project's installer, ReadMe, help
-    pages (History, a record of what was, aside), configs and scripts, and fails on any "tick", "ticked" or "untick"
-    as a word; a timer's Tick event and DateTime's Ticks are code, not words, and are not counted."""
+    in installers, guides, tutorials and messages six days later. This reads the project's installer, ReadMe and the
+    other standard documents at the top, help pages (History, a record of what was, aside), configs and scripts, and
+    fails on any "tick", "ticked" or "untick" as a word; a timer's Tick event and DateTime's Ticks are code, not words, and are not counted."""
     # ONLY WHAT THE PROJECT PUBLISHES (17 November 2026, evening). The first version read every file in the folder and
     # stopped DbDo's, EdSharp's and FileDir's pushes over files git does not hold: DbDo's own notes in help\self.md, and
     # stray older copies of summarizeSetup.ps1 and Developer.md at the top of EdSharp and FileDir, which tidy files away.
@@ -2241,9 +2257,20 @@ def checkMarkedWord():
         for sDir, lsDirs, lsFiles in os.walk(sRoot):
             lsDirs[:] = [s for s in lsDirs if s.lower() not in ("logs", ".git", "exec", "results", "work", "notes", "__pycache__", "bin", "obj")]
             lsPaths += [os.path.join(sDir, s) for s in lsFiles]
+    # THE PROJECT'S OWN WORDS, AS THE RULE SAYS (kit 1.310.0): the installer, the standard documents at the top (ReadMe,
+    # License and the like), and help, configs and scripts. Every tracked .md anywhere was read, so wcag_in_a_book, a
+    # program that writes a book of the W3C's guidelines, failed on the W3C's own "tick a checkbox" in the book it makes.
+    import kind as kindModule
+    lsStandardStems = set(kindModule.lsStandardDocs)
+    def isOwnWords(sPath):
+        sRelative = os.path.relpath(sPath, sRoot).replace(os.sep, "/")
+        sTop = sRelative.split("/")[0].lower()
+        if "/" not in sRelative: return sRelative.lower().endswith(".iss") or os.path.splitext(sRelative)[0].lower() in lsStandardStems or sRelative.lower().endswith((".cmd", ".ps1"))
+        return sTop in ("help", "configs", "scripts")
     for sPath in lsPaths:
         sFile = os.path.basename(sPath)
         if sFile.lower() in ("history.md", "tutorialfeed.xml") or not sFile.lower().endswith((".iss", ".md", ".inix", ".cmd", ".ps1")): continue
+        if not isOwnWords(sPath): continue
         if not os.path.isfile(sPath): continue
         for iLine, sLine in enumerate(readText(sPath).splitlines(), 1):
             if oWord.search(sLine): lsFound.append("%s:%d: %s" % (os.path.relpath(sPath, sRoot), iLine, sLine.strip()[:100]))
