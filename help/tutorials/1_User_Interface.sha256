@@ -1,2 +1,4 @@
 0e457694cfe69fd417f9b6b1f9d69d958c7dbe44191dd6b3ab77341d3b9c952a
 quotes safe
+walk 931cd53d264cbdf8d3903200a2a6777d2a79c9e5c5244f0708928f3236f70c9b
+voices reader=0.7;narrator=0.8;narratorPitch=-2;message=2;menu=0;keyboard=0;sapiReader=5;sapiNarrator=4;espeak=240;readerEngine=phonon:Russell@1.30

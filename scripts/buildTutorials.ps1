@@ -997,10 +997,21 @@ function restoreFromCache([string] $sScript, [string] $sOut) {
   }
 }
 
-function markSpoken([string] $sScript, [string] $sOut) {
+function writeMark([string] $sScript, [string] $sOut) {
   # The fingerprint, then "quotes safe": spoken since straight quotes stopped breaking Kokoro (kit 1.63.1).
+  # THE MARK SHOWS ITS WORK (kit 1.323.0, 29 November 2026). Two more lines say what the fingerprint was made from:
+  # "walk" and the SHA-256 of the walk's file, and "voices" and the voice settings. verifyTutorials recomputes the
+  # fingerprint from them and compares the walk's hash with the walk on disk, so a build can prove each recording was
+  # spoken from the walk as it stands, without knowing how this tool chooses its voices.
   $sMark = [System.IO.Path]::ChangeExtension($sOut, ".sha256")
-  try { [System.IO.File]::WriteAllText($sMark, (walkFingerprint $sScript) + "`r`nquotes safe`r`n") } catch { note ("  could not write " + $sMark + ": " + $_) }
+  try {
+    $sWalkHash = (Get-FileHash -LiteralPath $sScript -Algorithm SHA256).Hash.ToLower()
+    [System.IO.File]::WriteAllText($sMark, (walkFingerprint $sScript) + "`r`nquotes safe`r`nwalk " + $sWalkHash + "`r`nvoices " + (voiceSettings) + "`r`n")
+  } catch { note ("  could not write " + $sMark + ": " + $_) }
+}
+
+function markSpoken([string] $sScript, [string] $sOut) {
+  writeMark $sScript $sOut
   cacheSpoken $sScript $sOut
 }
 
@@ -1023,7 +1034,13 @@ function spokenCurrent([string] $sScript, [string] $sOut) {
       note ("  " + [System.IO.Path]::GetFileName($sOut) + ": spoken before straight quotes were safe, and the walk has some; speaking it again")
       return $false
     }
-    if ($sWas -ne "" -and $sWas -eq $sNow) { note ("  " + [System.IO.Path]::GetFileName($sOut) + ": the walk is unchanged since it was spoken (same fingerprint)"); return $true }
+    if ($sWas -ne "" -and $sWas -eq $sNow) {
+      note ("  " + [System.IO.Path]::GetFileName($sOut) + ": the walk is unchanged since it was spoken (same fingerprint)")
+      # A mark from before kit 1.323.0 gains its walk and voices lines, so verifyTutorials can check it; the fingerprint
+      # is the same, so nothing is spoken again.
+      if ($sMarkText.IndexOf("`nwalk ") -lt 0) { writeMark $sScript $sOut; note ("  " + [System.IO.Path]::GetFileName($sMark) + ": its walk and voices lines were added") }
+      return $true
+    }
     note ("  " + [System.IO.Path]::GetFileName($sOut) + ": the walk has changed since it was spoken (fingerprint " + $sWas.Substring(0, [Math]::Min(12, $sWas.Length)) + " now " + $sNow.Substring(0, [Math]::Min(12, $sNow.Length)) + ")")
     return (restoreFromCache $sScript $sOut)
   }
@@ -1618,8 +1635,12 @@ function writePlaylist() {
     $sMp3 = Join-Path $sAudioDir (audioName $sScript)
     if (-not (Test-Path -LiteralPath $sMp3)) { continue }
     $sTitle = $sStem
-    foreach ($sLine in (Get-Content -LiteralPath $sScript)) {
-      if ($sLine -match "^\s*Title\s*=\s*(.+?)\s*$") { $sTitle = $matches[1]; break }
+    # THE WALK'S OWN TITLE, FROM [about] (29 November 2026). The first Title line won, and an overview walk opens with a
+    # [feed] section whose Title names the whole feed, so DbDo's playlist called walk 0 "DbDo Walkthroughs".
+    $sSection = ""
+    foreach ($sLine in (Get-Content -LiteralPath $sScript -Encoding UTF8)) {
+      if ($sLine -match "^\s*\[(.+?)\]\s*$") { $sSection = $matches[1].ToLower(); continue }
+      if ($sSection -eq "about" -and $sLine -match "^\s*Title\s*=\s*(.+?)\s*$") { $sTitle = $matches[1]; break }
     }
     $iSeconds = audioSeconds $sMp3
     if ($iSeconds -ge 0) { $iTotal = $iTotal + $iSeconds }

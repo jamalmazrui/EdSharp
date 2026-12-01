@@ -411,6 +411,10 @@ def wantedBytes(sPath, binData):
     sText = decodeText(binData)
     if sText is None: return None
     sText = sText.replace("\r\n", "\n").replace("\r", "\n")
+    # ONE BYTE ORDER MARK, NOT TWO (kit 1.324.0, 29 November 2026). DbDo's Announce.md began with two, so checkDocs read
+    # its first line as something other than a heading and reported "no H1 heading". Decoding removed one and the write
+    # added one back, so the second stayed for good. Every mark at the start is now removed before the one is written.
+    sText = sText.lstrip("\ufeff")
     if sPath.lower().endswith(".htm") and os.path.isfile(sPath[:-4] + ".md"):
         sText = oneTitleHeading(sText)
         sText = finishPage(sText, set(os.listdir(os.path.dirname(os.path.abspath(sPath)))))[0]

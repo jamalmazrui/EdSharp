@@ -125,6 +125,12 @@ command in one window.
 """
 sStartMark = "<!-- walkthrough: written by makeTutorials.py, do not edit between the markers -->"
 sEndMark = "<!-- walkthrough ends -->"
+# THE OLD TOOL'S MARKER (29 November 2026, found in DbDo's Tutorials.md before a release announcement). The walkthrough was
+# once written by makeTutorial.py, whose start marker named it. When the tool became makeTutorials.py its marker changed,
+# so the old one was never matched again: DbDo's transcript kept fifteen retired walks, 00 to 14, between the old start
+# marker and the new one, and every build wrote the ten current walks after them. A section opened by the old marker is
+# now removed with the current one.
+lsLegacyStartMarks = ["<!-- walkthrough: written by makeTutorial.py, do not edit between the markers -->"]
 
 
 def note(sText):
@@ -283,12 +289,31 @@ def spliceIntoTutorials(sDocument, sSection):
     # first one was, so a document that has grown is repaired by its next build.
     iFirst = -1
     iCopies = 0
+    for sLegacy in lsLegacyStartMarks:
+        while True:
+            iLegacy = sDocument.find(sLegacy)
+            if iLegacy < 0: break
+            # The old section ends where the next marker of either kind begins: a current start marker stays, so the
+            # loop below finds it; an end marker goes with the old section, which then counts as one copy.
+            iNextStart = sDocument.find(sStartMark, iLegacy + len(sLegacy))
+            iNextEnd = sDocument.find(sEndMark, iLegacy + len(sLegacy))
+            if iNextStart >= 0 and (iNextEnd < 0 or iNextStart < iNextEnd):
+                sDocument = sDocument[:iLegacy] + sDocument[iNextStart:]
+                note("removed a walkthrough written under the old marker, up to the current one: " + sLegacy)
+            elif iNextEnd >= 0:
+                sDocument = sDocument[:iLegacy] + sDocument[iNextEnd + len(sEndMark):]
+                iCopies += 1
+                note("removed a walkthrough written under the old marker: " + sLegacy)
+            else:
+                sDocument = sDocument[:iLegacy] + sDocument[iLegacy + len(sLegacy):]
+                note("removed a stray old marker: " + sLegacy)
+            if iFirst < 0: iFirst = iLegacy
     while True:
         iStart = sDocument.find(sStartMark)
         if iStart < 0: break
         iEnd = sDocument.find(sEndMark, iStart)
         if iEnd < 0: break
-        if iFirst < 0: iFirst = iStart
+        if iFirst < 0 or iStart < iFirst: iFirst = iStart
         sDocument = sDocument[:iStart] + sDocument[iEnd + len(sEndMark):]
         iCopies += 1
     for sMark in (sStartMark, sEndMark):
@@ -434,7 +459,19 @@ def writeFeed(lsEpisodes, dFeed):
         lsOut.append("    </item>")
     lsOut.append("  </channel>")
     lsOut.append("</rss>")
-    writeFile(sFeed, "\n".join(lsOut) + "\n")
+    # THE FEED IS WRITTEN ONLY WHEN IT CHANGES (29 November 2026). Its lastBuildDate is the clock, so writing it on every
+    # run changed the help folder on every run, and an app's build, which now runs the tutorials on every build, would
+    # have taken a new version for nothing. A feed that differs only in that line is left as it is.
+    sNew = "\n".join(lsOut) + "\n"
+    if os.path.isfile(sFeed):
+        try:
+            fnSame = lambda sText: re.sub(r"<lastBuildDate>[^<]*</lastBuildDate>", "", sText.replace("\r\n", "\n").lstrip("\ufeff"))
+            if fnSame(readFile(sFeed)) == fnSame(sNew):
+                note("TutorialFeed.xml unchanged but for its date; left as it is")
+                return len(lsEpisodes)
+        except Exception as oError:
+            note("could not compare the old feed: " + str(oError))
+    writeFile(sFeed, sNew)
     return len(lsEpisodes)
 
 
