@@ -318,7 +318,7 @@ def finishPage(sHtml, setLocal=None, dFixes=None):
     for sId in setIds: dByKey.setdefault(idKey(sId), []).append(sId)
     def fnAnchor(oMatch):
         sAttrs, sInner = oMatch.group(1), oMatch.group(2)
-        oHref = re.search(r'\bhref="([^"]*)"', sAttrs)
+        oHref = re.search(r'(?<![\w-])href="([^"]*)"', sAttrs)   # not data-cke-saved-href (1 December 2026)
         if not oHref: return oMatch.group(0)
         sHref = oHref.group(1)
         bNamed = re.search(r'aria-label="[^"]+"|title="[^"]+"', sAttrs) or re.search(r"<img\b[^>]*\balt=\"[^\"]+\"", sInner)

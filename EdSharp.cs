@@ -7048,7 +7048,7 @@ thread.Start();
 // Ask the model and wait without seeming to hang. A local model can
 // think for minutes on a long document, and silence is indistinguishable
 // from a crash, so the request runs on a worker thread while this keeps
-// the window alive and speaks a count every fifteen seconds. Shared by
+// the window alive and speaks the time so far at the kit's paced gaps. Shared by
 // Chat with AI and by translation, which can take longer still.
 // Which model to translate with: the larger one installed for the
 // purpose if Ollama reports it, otherwise whatever Chat with AI uses.
@@ -7128,9 +7128,11 @@ while (!bDone) {
 System.Threading.Thread.Sleep(100);
 Application.DoEvents();
 iWaited += 100;
-if (iWaited - iSpoken >= 15000) {
+// The kit's paced gaps (kit 1.362.0, 2 December 2026), where this was every fifteen seconds: every 5 seconds for
+// the first half minute, then 10, then 30 past two minutes, as every Homer app speaks a wait.
+if (iWaited - iSpoken >= Homer.Timing.progressGapSeconds(iWaited / 1000.0) * 1000) {
 iSpoken = iWaited;
-Util.Say((iWaited / 1000) + " seconds");
+Util.Say(Homer.SpokenWait.elapsedWords((int)Math.Round(iWaited / 5000.0) * 5));
 }
 }
 return sAnswer;
