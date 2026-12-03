@@ -2105,12 +2105,26 @@ def checkMenuLetters():
     keys -- Control+X, C and V, Control+Z and Y -- and the keys built on them; a letter a command family shares, as
     Proper Case keeps Upper Case's U; and Shift, which keeps a command's letter for rule 5. A failure, so a break
     stops the release; each is logged."""
+    global lMenuItemsRead, lMenuNamePairs
     lItems = []   # (sMenu, sCaption, sKeys)
+    setSubmenus = set()   # captions of submenus and menus, which are not commands (for checkMenuNames)
+    lMenuNamePairs = []   # (sCaption, sCommand) of each DbDo addItem, for checkMenuNames
+    try:
+        import menuCode
+    except ImportError:
+        menuCode = None
+        logLine("menu letters: the kit's menuCode.py was not found, so dead branches and hidden items are read too")
     for sPath in glob.glob(os.path.join(sRoot, "*.cs")):
         sText = readText(sPath)
         sCode = "\n".join(s for s in sText.splitlines() if not s.lstrip().startswith("//"))
-        for sMenu, sCaption, sKeys in re.findall(r'addItem\((mi[A-Za-z]+),\s*"([^"]*)",\s*"[^"]*",\s*([^,]+?),', sCode):
+        # THE CODE THAT RUNS (3 December 2026): a branch a constant turns off, and an item made invisible, are left out;
+        # DbDo's dead Hear Text branch put Read Headed in its Say menu twice.
+        if menuCode: sCode = menuCode.liveCode(sCode)
+        for oMatch in re.finditer(r'addItem\((mi[A-Za-z]+),\s*"([^"]*)",\s*"([^"]*)",\s*([^,]+?),', sCode):
+            if menuCode and menuCode.hidden(sCode[oMatch.end():oMatch.end() + 400]): continue
+            sMenu, sCaption, sCommand, sKeys = oMatch.groups()
             lItems.append((sMenu, sCaption, sKeys.replace("Keys.", "").replace(" | ", "+").replace("|", "+").strip()))
+            lMenuNamePairs.append((sCaption, sCommand))
         dParent = {}
         for sParent, sList in re.findall(r'(\w+)\.DropDownItems\.AddRange\(new ToolStripItem\[\]\s*\{([^}]*)\}', sCode):
             for sChild in re.findall(r"\w+", sList): dParent[sChild] = sParent
@@ -2125,9 +2139,11 @@ def checkMenuLetters():
         for sParent, sList in re.findall(r'(\w+)\.DropDownItems\.AddRange\(new ToolStripMenuItem\[\]\s*\{([^}]*)\}', sCode):
             for sChild in re.findall(r"\w+", sList): dParent[sChild] = sParent
         for sVar, sCaption in re.findall(r'(\w+)\s*=\s*(?:new\s+\w*MenuItem|CreateMenu|menu_Helper|addMenu)\("([^"]*)"\)', sCode):
+            setSubmenus.add(sCaption.replace("&", "").replace("...", "").strip())
             lItems.append((dParent.get(sVar, "menu bar" if re.match(r"^&?[A-Za-z]+$", sCaption) and sVar in re.findall(r"\w+", " ".join(re.findall(r"Items\.AddRange\([^)]*\)", sCode))) else ""), sCaption, ""))
         for sVar, sCaption in re.findall(r'(mi[A-Za-z]+)\s*=\s*addMenu\("([^"]*)"\)', sCode):
             lItems.append(("menu bar", sCaption, ""))
+    lMenuItemsRead = [(sMenu, sCaption, sKeys, sCaption.replace("&", "").replace("...", "").strip() in setSubmenus) for sMenu, sCaption, sKeys in lItems]
     if not lItems:
         return finding("menu letters", "skip", "no menu items found in the app's code")
     setWindows = {"X", "C", "V", "Z", "Y"}
@@ -2189,6 +2205,52 @@ def checkMenuLetters():
         # walk of DbDo's menus, and a warning had let them through; every app passes, so a break now stops the release.
         return finding("menu letters", "fail", "%d break(s) of Homer's letter rules among %d menu items; each is in the log" % (len(lBreaks), len(lItems)))
     return finding("menu letters", "pass", "%d menu items: no letter shared in a menu, each letter starts a word and matches its key, none on a function or symbol key" % len(lItems))
+
+
+lMenuItemsRead = []
+lMenuNamePairs = []
+
+def checkMenuNames():
+    """HOMER'S NAME RULES FOR MENU ITEMS (3 December 2026), on the items checkMenuLetters read. Jamal heard "Jump" in a
+    walk of DbDo's menus and asked that every command's name have at least two words, and that a menu, the Alternate
+    Menu, Control+F1 and the hotkey list use the same name. Four rules:
+      1. no two items of one menu share a name (fails the release);
+      2. a menu item's caption, without its & and "...", is its command's name, which the other lists use (fails);
+      3. a command's name has at least two words -- a submenu's caption and the Help menu's documents are not commands,
+         and Windows' own one-word commands, New, Open, Save, Copy and the rest, keep their names (a warning: EdSharp and
+         FileDir have older one-word names, each named in the log, to rename in their turn);
+      4. an ellipsis means the command needs more from the person before it acts, as Microsoft's guidelines say, so
+         About, Help, Options, Properties and Settings, which only show a window, take none (a warning)."""
+    try:
+        import menuCode
+    except ImportError:
+        return finding("menu names", "skip", "the kit's menuCode.py was not found")
+    if not lMenuItemsRead:
+        return finding("menu names", "skip", "no menu items were read")
+    lBreaks, lWarnings = [], []
+    dByMenu = {}
+    for sMenu, sCaption, sKeys, bSubmenu in lMenuItemsRead:
+        sPlain = sCaption.replace("&", "").replace("...", "").strip()
+        if sMenu and sMenu != "menu bar": dByMenu.setdefault(sMenu, []).append(sPlain)
+        if not bSubmenu and sMenu != "menu bar" and menuCode.oneWord(sPlain):
+            lWarnings.append("%s is one word; a command's name has at least two" % sPlain)
+        if sCaption.rstrip().endswith("...") and re.search(r"(^About\b|\bHelp$|\bOptions$|\bProperties$|\bSettings$)", sPlain):
+            lWarnings.append("%s has an ellipsis, but it only shows a window" % sPlain)
+    for sMenu, lNames in sorted(dByMenu.items()):
+        dSeen = {}
+        for sName in lNames: dSeen.setdefault(sName.lower(), []).append(sName)
+        for sKey, lSame in sorted(dSeen.items()):
+            if len(lSame) > 1: lBreaks.append("%s menu: %s appears %d times" % (sMenu, lSame[0], len(lSame)))
+    for sCaption, sCommand in lMenuNamePairs:
+        sPlain = sCaption.replace("&", "").replace("...", "").strip()
+        if sPlain != sCommand: lBreaks.append("the menu says %s, but the command is named %s" % (sPlain, sCommand))
+    for sLine in lBreaks: logLine("MENU NAME: " + sLine)
+    for sLine in lWarnings: logLine("MENU NAME (warning): " + sLine)
+    if lBreaks:
+        return finding("menu names", "fail", "%d break(s) of Homer's name rules; each is in the log" % len(lBreaks))
+    if lWarnings:
+        return finding("menu names", "warn", "%d name(s) to look at -- one word, or an ellipsis on a command that only shows a window; each is in the log" % len(lWarnings))
+    return finding("menu names", "pass", "%d menu items: no name twice in a menu, every caption its command's name, every command two words or more" % len(lMenuItemsRead))
 
 
 def checkDescriptions():
@@ -2699,6 +2761,7 @@ def main():
         checkWalk()
         checkKitClasses()
         checkMenuLetters()
+        checkMenuNames()
         checkDescriptions()
         checkMarkedWord()
         checkSuiteCommands()

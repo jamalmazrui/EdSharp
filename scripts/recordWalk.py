@@ -99,6 +99,31 @@ def uiaKeyOf(oElement, sProperty):
     try: return (getattr(oElement.element_info.element, "Current" + sProperty) or "").strip()
     except Exception: return ""
 
+def importMenuCode():
+    """The kit's menuCode module (3 December 2026), from beside this script, else from the kit -- above the project,
+    C:\\HomerDev or the HomerDev variable -- since an app's build may copy this script without it. None when absent."""
+    try:
+        import menuCode
+        return menuCode
+    except ImportError:
+        pass
+    lsPlaces, sUp = [], os.getcwd()
+    while True:
+        lsPlaces.append(os.path.join(sUp, "HomerDev", "scripts"))
+        if os.path.dirname(sUp) == sUp: break
+        sUp = os.path.dirname(sUp)
+    lsPlaces += [r"C:\HomerDev\scripts", os.path.join(os.environ.get("HomerDev", ""), "scripts")]
+    for sPlace in lsPlaces:
+        if os.path.isfile(os.path.join(sPlace, "menuCode.py")):
+            sys.path.insert(0, os.path.abspath(sPlace))
+            try:
+                import menuCode
+                return menuCode
+            except ImportError:
+                return None
+    return None
+
+
 def letterOf(sKey):
     """The letter of a key such as "Alt+F" or "Control+O"; "" when the key is not a letter."""
     sLast = re.split(r"[+ ]", sKey.strip())[-1] if sKey.strip() else ""
@@ -144,6 +169,11 @@ def menuTreeFromCode(sRoot):
             with open(sPath, encoding="utf-8-sig", errors="replace") as fIn: sText = fIn.read()
         except Exception: continue
         sCode += "\n".join(s for s in sText.splitlines() if not s.lstrip().startswith("//")) + "\n"
+    # THE CODE THAT RUNS (3 December 2026): a branch a constant turns off is left out, as is an item made invisible,
+    # so the walk expects only what the menu shows; menuCode is shared with check.py's release gate.
+    menuCode = importMenuCode()
+    if menuCode: sCode = menuCode.liveCode(sCode)
+    else: logLine("menu audit: the kit's menuCode.py was not found, so dead branches and hidden items are read too")
     def letterOfCaption(sCaption):
         oMatch = re.search(r"&([^&])", sCaption)
         return oMatch.group(1).upper() if oMatch else ""
@@ -161,8 +191,10 @@ def menuTreeFromCode(sRoot):
             if oMatch.group(2):
                 sVar, sParent, sCaption, sKeys = oMatch.group(1), oMatch.group(2), oMatch.group(3), oMatch.group(4)
                 if sVar and sVar in setHidden: continue
+                if menuCode and menuCode.hidden(sCode[oMatch.end():oMatch.end() + 400]): continue
                 dChildren.setdefault(sParent, []).append({"name": plain(sCaption), "access": letterOfCaption(sCaption),
-                    "key": sKeys.replace("Keys.", "").replace(" | ", "+").replace("|", "+").strip(), "enabled": True, "items": [], "var": sVar or ""})
+                    "key": menuCode.friendlyKeys(sKeys) if menuCode else sKeys.replace("Keys.", "").replace(" | ", "+").replace("|", "+").strip(),
+                    "enabled": True, "items": [], "var": sVar or ""})
             elif oMatch.group(5) and oMatch.group(6) in dSub:
                 sSub = oMatch.group(6)
                 dChildren.setdefault(oMatch.group(5), []).append({"name": plain(dSub[sSub]), "access": letterOfCaption(dSub[sSub]),
@@ -285,6 +317,9 @@ def checkMenus(lMenus):
             if d.get("items"): checkLevel(sWhere + " > " + sName, d["items"])
         for sLetter, lNames in sorted(dByLetter.items()):
             if len(lNames) > 1: lFindings.append("%s: access letter %s is shared by %s" % (sWhere, sLetter, "; ".join(lNames)))
+        # NAMES TOO (3 December 2026): two words at least, and no name twice in one menu.
+        oMenuCode = importMenuCode()
+        if sWhere != "menu bar" and oMenuCode: lFindings.extend(oMenuCode.nameFindings(sWhere, lItems))
     checkLevel("menu bar", [{"name": d["name"], "access": d["access"], "key": "", "items": []} for d in lMenus])
     for dMenu in lMenus: checkLevel(dMenu["name"], dMenu["items"])
     return lFindings
@@ -982,7 +1017,13 @@ def main():
             iItems = sum(len(d["items"]) + sum(len(s["items"]) for s in d["items"]) for d in lMenus)
             lsMenuAudit.extend(["## Menu audit", "",
                 "%d menus, %d items, submenus included; %d finding%s against Homer's menu rules." % (len(lMenus), iItems, len(lFindings), "" if len(lFindings) == 1 else "s"), ""]
-                + ["- " + s for s in lFindings] + [""] + ["### The menus as read", ""])
+                + ["- " + s for s in lFindings] + [""]
+                # WHAT JAWS SAYS (3 December 2026): in a menu JAWS reads an item's name, its key, then its access
+                # letter -- "Save, Control+S, S". For an item with no access letter it says the item's first letter
+                # anyway, a guess from Windows' first-letter rule: "Save As, Control+Shift+S, S". That letter does not
+                # choose the item (S chooses Save, the item that has it); the list below shows the real letters.
+                + ["JAWS says each item's name, key and access letter. For an item listed below with no letter, it says the item's first letter anyway; that letter does not choose the item.", ""]
+                + ["### The menus as read", ""])
             for dMenu in lMenus:
                 lsMenuAudit.append("- **%s** (Alt+%s)" % (dMenu["name"], dMenu["access"] or "?"))
                 for dItem in dMenu["items"]:

@@ -26,7 +26,7 @@ Say Chunk=Shift+Backspace, Say chunk at cursor
 
 Start Selection=F8, Mark starting point of text to be selected
 Complete Selection=Shift+F8, Select text from starting point to cursor
-Reselect=Control+Shift+F8, Reselect between previous start and end positions
+Reselect Text=Control+Shift+F8, Reselect between previous start and end positions
 Go to Start of Selection=Alt+Shift+F8, Return to start position of selection
 Copy All=Control+F8, Copy all text to clipboard
 Read All=Alt+F8, Say all the text without moving the cursor
@@ -81,7 +81,7 @@ Search Next=F3, Repeat the last search, Jump to Line or Go to Percent, forward
 Search Previous=Shift+F3, Repeat the last search, Jump to Line or Go to Percent, backward
 
 Word Wrap=Control+W, Word wrap lines
-Unwrap=Control+Shift+W, Unwrap lines
+Unwrap Lines=Control+Shift+W, Unwrap lines
 Guard Document=Control+F7, Make document read-only
 No Guard=Control+Shift+F7, Clear read-only status
 
@@ -111,15 +111,15 @@ Save Copy=Alt+Shift+S, Save copy of document using a different name
 Export Format=Control+Shift+X, Export document to another format
 
 Print=, Print the selected text or the current line
-Mail=Control+M, Email the current file, its text in the body and the file attached when it is saved
+Mail File=Control+M, Email the current file, its text in the body and the file attached when it is saved
 Web Download=Alt+Shift+W, Download files linked from a web page or the current document
 Web Client Utilities=JAWS+Control+Space, Pick a web client utility to run, with JAWS
 
-Run=F5, Execute current file, based on its extension
+Run File=F5, Execute current file, based on its extension
 Run at Cursor=Shift+F5, Execute a web URL or email address at cursor position or in selected text
 Prompt Command=Alt+F5, Prompt for a command line to execute and say its standard output
 Review Output=Alt+Shift+F5, Open standard output of last prompt or compile command in a new editing window
-Compile=Control+F5, Compile source code, say output, and jump to error position
+Compile Code=Control+F5, Compile source code, say output, and jump to error position
 Pick Compiler=Control+Shift+F5, Pick a compiler or interpreter from the list of those configured
 Say Compiler=Alt+0, Say current compiler and folder
 Choose Folder=Control+0, Go to a folder you pick from the current, recent and favorite ones
@@ -127,7 +127,7 @@ Go to Special Folder=Control+Shift+G, Go to a Windows special folder you pick
 Go to Environment=Control+Shift+F12, Go to the current compiler's interactive environment
 
 Spell Check=F7, Spell check all or selected text
-Thesaurus=Shift+F7, Look up synonyms for word at cursor
+Look Up Synonyms=Shift+F7, Look up synonyms for word at cursor
 Lookup Term=Alt+F7, Look up information from dictionary.com, thesaurus.com, and wikipedia.org
 Translate Language=Alt+Shift+F7, Translate the selection or the document into another language
 
@@ -136,8 +136,8 @@ Path to Clipboard=Alt+Shift+P, Copy the full path of the current file to the cli
 Path List=Control+Shift+P, Generate a list of files in a new editing window
 
 Special Character=F2, Insert character indirectly by specifying its Unicode value
-Quote=Control+Q, Add the quote prefix to the current or selected lines
-Unquote=Control+Shift+Q, Remove the quote prefix from the current or selected lines
+Quote Lines=Control+Q, Add the quote prefix to the current or selected lines
+Unquote Lines=Control+Shift+Q, Remove the quote prefix from the current or selected lines
 Join Lines=Control+Shift+J, Word wrap lines in all or selected paragraphs
 Hard Line Break=Control+Shift+H, Set the maximum width of lines in all or selected text
 
@@ -181,7 +181,7 @@ Go to Section=F6, Go to section in body from topic in table of contents
 Go to Contents=Shift+F6, Go to topic in table of contents from section in body
 Search for Topic=Alt+F6, Search for a topic based on text in its heading
 
-Topic=Alt+T, Say the current section's topic
+Say Topic=Alt+T, Say the current section's topic
 Text Contents=Control+Shift+T, Generate and prepend a table of contents to the current document
 Section Break=Control+Enter, Insert a section break at the cursor position
 
@@ -189,9 +189,9 @@ HTML Format=Control+H, Convert current document to HTML in a new window
 Text Convert=Control+T, Convert files of other formats to text files
 Text Combine=Alt+Shift+T, Convert other formats to text and combine them in a new editing window
 
-Justify=Alt+Shift+J, Set justification of cursor or selected text
-Style=, Set the style of the cursor or selected text
-Baseline=Alt+Shift+6, Set vertical alignment of cursor or selected text
+Justify Text=Alt+Shift+J, Set justification of cursor or selected text
+Set Style=, Set the style of the cursor or selected text
+Set Baseline=Alt+Shift+6, Set vertical alignment of cursor or selected text
 Set Selection Font=Alt+Shift+Dash, Set font of cursor or selected text
 Next Alignment=Control+RightBracket, Go to next change in justification
 Previous Alignment=Control+LeftBracket, Go to previous change in justification
@@ -210,9 +210,9 @@ Indent Mode=Alt+Shift+I, Toggle auto indent with Enter, and announcement of inde
 Enter New Line=Enter, Start new line at left margin
 Indent New Line=Shift+Enter, Start new line with same indentation as current one
 Indent New Line Previous=Alt+Shift+Enter, Insert a line above with the current line's indentation
-Indent=Tab, Indent current line or selected text by one unit
-Outdent=Shift+Tab, Indent the current or selected lines one unit less
-Align=Alt+Shift+A, Indent the current or selected lines to match the line before
+Indent Lines=Tab, Indent current line or selected text by one unit
+Outdent Lines=Shift+Tab, Indent the current or selected lines one unit less
+Align Lines=Alt+Shift+A, Indent the current or selected lines to match the line before
 Next Indent=Control+I, Go to the next change in indentation
 Previous Indent=Control+Shift+I, Go to the previous change in indentation
 Right Brace=Control+Shift+RightBracket, Search forward for matching right brace character
@@ -230,8 +230,8 @@ Number Items=Alt+Shift+N, Insert numbers at the start of items in all or selecte
 List Different Items=Alt+Shift+L, Compare two lists and put non-overlapping items in a new window
 Query Common Items=Alt+Shift+Q, Compare two lists and put overlapping items in a new window
 
-PyDent=Alt+LeftBracket, Convert PyBrace or Python code to indented PyDent form
-PyBrace=Alt+Shift+LeftBracket, Convert PyDent or Python code to PyBrace form, with braces
+Convert to PyDent=Alt+LeftBracket, Convert PyBrace or Python code to indented PyDent form
+Convert to PyBrace=Alt+Shift+LeftBracket, Convert PyDent or Python code to PyBrace form, with braces
 Insert Script Path=Control+I, Insert JAWS script path in Open or Save Dialog
 Insert All Users Path=Control+Shift+I, Insert JAWS All Users path in Open or Save Dialog
 

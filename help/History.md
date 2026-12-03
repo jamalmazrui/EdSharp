@@ -2,6 +2,14 @@
 
 
 
+## 3 December 2026 -- Menus that say what they do
+
+- **Pause on a menu item and EdSharp says its description,** after your screen reader reads the item: the same words the status bar, Control+F1 and the Alternate Menu give. Arrowing on without a pause keeps it quiet, and choosing the item or closing the menu stops it. DbDo and FileDir do the same.
+- **Your screen reader hears each item's real access letter.** Each menu item used to give the reader a name of its own, caption and key together, which hid the letter, so JAWS said the item's first letter instead. The key is still read after the name.
+- **About and Edit Settings lose their three dots,** since they only show a window; by Microsoft's rule, dots mean the command will ask you something first.
+- **Every command's name has at least two words,** so it says what it does: Align Lines, Cascade Windows, Compile Code, Convert to PyBrace, Convert to PyDent, Indent Lines, Justify Text, Look Up Synonyms (once Thesaurus), Mail File, Outdent Lines, Quote Lines, Reselect Text, Run File, Say Topic, Set Baseline, Set Style, Unquote Lines and Unwrap Lines. The keys are unchanged, and the old names still find them in the Alternate Menu.
+- **This needs HomerDev 1.369.0.**
+
 ## 2 December 2026 -- Waits spoken at the Homer pace
 
 - **Chat with AI and translation say the time so far at the same pace as every Homer app:** every 5 seconds for the first half minute, then every 10 seconds, then every 30 seconds after two minutes. It was every 15 seconds. Past a minute the time is said as minutes and seconds.

@@ -1047,10 +1047,10 @@ menuFileProperties = CreateMenuItem("Properties", "Alt+Enter", menuItem_Click, "
 // ONE MAIL COMMAND (21 November 2026): Mail Body and Mail Attachment were one job done two ways. Mail, Control+M,
 // puts the text in the body and attaches the file when it is saved on disk, as FileDir's Mail does. Control+Shift+M
 // is Merge File here (24 November 2026), as it is Merge Data in DbDo; FileDir's Move to Folder has it there.
-menuFileMailBody = CreateMenuItem("&Mail ...", "Control+M", menuItem_Click, "child speak");
+menuFileMailBody = CreateMenuItem("&Mail File ...", "Control+M", menuItem_Click, "child speak");
 // NO KEY, ON THE MISC MENU (9 November 2026): Control+P plays media in every Homer app, and few people print now.
 menuFilePrint = CreateMenuItem("&Print", "", menuItem_Click, "child silent");
-menuFileRun = CreateMenuItem("Run", "F5", menuItem_Click, "child speak");
+menuFileRun = CreateMenuItem("Run File", "F5", menuItem_Click, "child speak");
 menuFileCurrentWindows = CreateMenuItem("Current Windows ...", "F4", menuItem_Click, "frame silent");
 menuFileClose = CreateMenuItem("Close Window", "Control+F4", menuItem_Click, "child speak");
 menuFileCloseAllButCurrentWindow = CreateMenuItem("Close All but Current Window", "Control+Shift+F4", menuItem_Click, "child speak");
@@ -1079,7 +1079,7 @@ menuEditUndo = CreateMenuItem("Undo", "Control+&Z", menuItem_Click, "child speak
 menuEditRedo = CreateMenuItem("Redo", "Control+Shift+Z", menuItem_Click, "child speak");
 menuEditStartSelection = CreateMenuItem("Start Selection", "F8", menuItem_Click, "child speak");
 menuEditCompleteSelection = CreateMenuItem("Complete Selection", "Shift+F8", menuItem_Click, "child speak");
-menuEditReselect = CreateMenuItem("Reselect", "Control+Shift+F8", menuItem_Click, "child speak");
+menuEditReselect = CreateMenuItem("Reselect Text", "Control+Shift+F8", menuItem_Click, "child speak");
 menuEditCopyAll = CreateMenuItem("Copy All", "Control+F8", menuItem_Click, "child speak");
 menuEditSelectChunk = CreateMenuItem("Select Chunk", "Control+Space", menuItem_Click, "child silent");
 menuEditAppendFromClipboard = CreateMenuItem("Append from Clipboard", "Alt+D7", menuItem_Click, "child silent");
@@ -1087,8 +1087,8 @@ menuEditAppendFromClipboard = CreateMenuItem("Append from Clipboard", "Alt+D7", 
 menuEditSaveClipboard = CreateMenuItem("Save Clipboard", "Control+OemQuotes", menuItem_Click, "frame silent");
 menuEditAppendClipboard = CreateMenuItem("Append Clipboard", "Control+Shift+OemQuotes", menuItem_Click, "frame silent");
 menuEditClearClipboard = CreateMenuItem("Clear Clipboard", "Alt+Shift+OemQuotes", menuItem_Click, "frame silent");
-menuEditQuote = CreateMenuItem("&Quote", "Control+Q", menuItem_Click, "child speak");
-menuEditUnquote = CreateMenuItem("Unquote", "Control+Shift+Q", menuItem_Click, "child speak");
+menuEditQuote = CreateMenuItem("&Quote Lines", "Control+Q", menuItem_Click, "child speak");
+menuEditUnquote = CreateMenuItem("Unquote Lines", "Control+Shift+Q", menuItem_Click, "child speak");
 menuEditUpperCase = CreateMenuItem("&Upper Case", "Control+U", menuItem_Click, "child speak");
 menuEditLowerCase = CreateMenuItem("Lower Case", "Control+Shift+U", menuItem_Click, "child speak");
 menuEditProperCase = CreateMenuItem("Proper Case", "Alt+U", menuItem_Click, "child speak");
@@ -1099,15 +1099,15 @@ menuEditHardLineBreak = CreateMenuItem("Hard Line Break ...", "Control+Shift+H",
 menuEditEnterNewLine = CreateMenuItem("Enter New Line", "Enter", menuItem_Click, "child silent");
 menuEditIndentNewLine = CreateMenuItem("Indent New Line", "Shift+Enter", menuItem_Click, "child silent");
 menuEditIndentNewLinePrior = CreateMenuItem("Indent New Line Previous", "Alt+Shift+Enter", menuItem_Click, "child speak");
-menuEditIndent = CreateMenuItem("Indent", "Tab", menuItem_Click, "child silent");
-menuEditOutdent = CreateMenuItem("Outdent", "Shift+Tab", menuItem_Click, "child silent");
-menuEditAlign = CreateMenuItem("Align", "Alt+Shift+A", menuItem_Click, "child speak");
+menuEditIndent = CreateMenuItem("Indent Lines", "Tab", menuItem_Click, "child silent");
+menuEditOutdent = CreateMenuItem("Outdent Lines", "Shift+Tab", menuItem_Click, "child silent");
+menuEditAlign = CreateMenuItem("Align Lines", "Alt+Shift+A", menuItem_Click, "child speak");
 menuEditIndentMode = CreateMenuItem("Indent Mode", "Alt+Shift+I", menuItem_Click, "child speak");
-menuEditJustify = CreateMenuItem("Justify ...", "Alt+Shift+J", menuItem_Click, "child silent");
+menuEditJustify = CreateMenuItem("Justify Text ...", "Alt+Shift+J", menuItem_Click, "child silent");
 // STYLE IS ALT+SLASH PRESSED TWICE (7 November 2026, help\KeyDecisions.md in the kit): Alt+Shift+Slash is Where Am I in
 // every Homer window. Alt+Slash, Say Styles, says the styles; pressed again, it opens this dialog to change them.
-menuEditStyle = CreateMenuItem("Style ...", "", menuItem_Click, "child silent");
-menuEditBaseline = CreateMenuItem("Baseline ...", "Alt+Shift+D6", menuItem_Click, "child silent");
+menuEditStyle = CreateMenuItem("Set Style ...", "", menuItem_Click, "child silent");
+menuEditBaseline = CreateMenuItem("Set Baseline ...", "Alt+Shift+D6", menuItem_Click, "child silent");
 menuEditSetSelectionFont = CreateMenuItem("Set Selection Font ...", "Alt+Shift+OemMinus", menuItem_Click, "child speak");
 menuEdit.DropDownItems.AddRange(new ToolStripItem[] {menuEditSelectAll, menuEditUnselectAll, menuEditCopy, menuEditCopyAppend, menuEditCopyRichText, menuEditCut, menuEditCutAppend, menuEditPaste, menuEditPasteMarkdown, menuEditMergeFile, menuEditUndo, menuEditRedo, menuEditStartSelection, menuEditCompleteSelection, menuEditReselect, menuEditCopyAll, menuEditSelectChunk, menuEditAppendFromClipboard, menuEditSaveClipboard, menuEditAppendClipboard, menuEditClearClipboard, menuEditQuote, menuEditUnquote, menuEditUpperCase, menuEditLowerCase, menuEditProperCase, menuEditSwapCase, menuEditYieldEncoding, menuEditJoinLines, menuEditHardLineBreak, menuEditEnterNewLine, menuEditIndentNewLine, menuEditIndentNewLinePrior, menuEditIndent, menuEditOutdent, menuEditAlign, menuEditIndentMode, menuEditJustify, menuEditStyle, menuEditBaseline, menuEditSetSelectionFont});
 //Homer.LbcAsk.message("Edit.", menuEdit.DropDownItems.Count);
@@ -1195,7 +1195,7 @@ menuQueryPosition = CreateMenuItem("Say Position", "Alt+Delete", menuItem_Click,
 menuQueryBraces = CreateMenuItem("Say Braces", "Alt+Shift+OemCloseBrackets", menuItem_Click, "child silent");
 menuQueryIndent = CreateMenuItem("Say Indentation", "Alt+I", menuItem_Click, "child silent");
 menuQueryPath = CreateMenuItem("Say Path", "Alt+P", menuItem_Click, "child silent");
-menuQueryTopic = CreateMenuItem("Topic", "Alt+T", menuItem_Click, "child speak");
+menuQueryTopic = CreateMenuItem("Say Topic", "Alt+T", menuItem_Click, "child speak");
 menuQueryYield = CreateMenuItem("Say Yield", "Alt+Y", menuItem_Click, "child speak");
 menuQueryStatus = CreateMenuItem("Say Status", "Alt+Z", menuItem_Click, "child silent");
 menuQueryCompiler = CreateMenuItem("Say Compiler", "Alt+D0", menuItem_Click, "frame silent");
@@ -1212,23 +1212,24 @@ menuQuery.DropDownItems.AddRange(new ToolStripItem[] {menuQueryAddress, menuQuer
 
 menuMisc = CreateMenu("&Misc");
 menuMiscSetDefaultFont = CreateMenuItem("Set Default Font and Color ...", "Alt+Shift+Oemplus", menuItem_Click, "child speak");
-menuMiscConfigurationOptions = CreateMenuItem("Edit Settings ...", "Alt+Shift+E", menuItem_Click, "frame silent");
+// NO DOTS ON A COMMAND THAT ONLY SHOWS A WINDOW (3 December 2026), as Microsoft's guidelines say: Edit Settings and About.
+menuMiscConfigurationOptions = CreateMenuItem("Edit Settings", "Alt+Shift+E", menuItem_Click, "frame silent");
 // ONE SETTINGS ENTRY (15 November 2026, the keyboard audit's A4): Edit Settings File (Alt+Shift+F2) is retired. Its
 // two files, the main one and the current compiler's, are buttons in Edit Settings, the kit's LbcAsk.settingsDialog.
 menuMiscResetConfiguration = CreateMenuItem("Reset Configuration", "Alt+Shift+D0", menuItem_Click, "frame silent");
 menuMiscGoToFolder = CreateMenuItem("Choose Folder", "Control+D0", menuItem_Click, "frame silent");
 menuMiscGoToSpecialFolder = CreateMenuItem("Go to Special Folder", "Control+Shift+G", menuItem_Click, "frame silent");
 menuMiscWordWrap = CreateMenuItem("&Word Wrap", "Control+W", menuItem_Click, "child speak");
-menuMiscUnwrap = CreateMenuItem("Unwrap", "Control+Shift+W", menuItem_Click, "child speak");
+menuMiscUnwrap = CreateMenuItem("Unwrap Lines", "Control+Shift+W", menuItem_Click, "child speak");
 menuMiscEnvironmentVariables = CreateMenuItem("&Environment Variables ...", "Control+E", menuItem_Click, "frame speak");
 menuMiscSpellCheck = CreateMenuItem("Spell Check", "F7", menuItem_Click, "child speak");
-menuMiscThesaurus = CreateMenuItem("Thesaurus", "Shift+F7", menuItem_Click, "child speak");
+menuMiscThesaurus = CreateMenuItem("Look Up Synonyms", "Shift+F7", menuItem_Click, "child speak");
 menuMiscLookupTerm = CreateMenuItem("Lookup Term", "Alt+F7", menuItem_Click, "frame silent");
 menuMiscTranslateLanguage = CreateMenuItem("Translate Language", "Alt+Shift+F7", menuItem_Click, "frame speak");
 menuMiscGuardDocument = CreateMenuItem("Guard Document", "Control+F7", menuItem_Click, "child speak");
 menuMiscNoGuard = CreateMenuItem("No Guard", "Control+Shift+F7", menuItem_Click, "child speak");
-menuMiscPyBrace = CreateMenuItem("PyBrace", "Alt+Shift+OemOpenBrackets", menuItem_Click, "child speak");
-menuMiscPyDent = CreateMenuItem("PyDent", "Alt+OemOpenBrackets", menuItem_Click, "child speak");
+menuMiscPyBrace = CreateMenuItem("Convert to PyBrace", "Alt+Shift+OemOpenBrackets", menuItem_Click, "child speak");
+menuMiscPyDent = CreateMenuItem("Convert to PyDent", "Alt+OemOpenBrackets", menuItem_Click, "child speak");
 menuMiscInferIndent = CreateMenuItem("Infer Indent", "Alt+OemCloseBrackets", menuItem_Click, "child silent");
 menuMiscFormatCode = CreateMenuItem("Format Code", "Control+D4", menuItem_Click, "child speak");
 menuMiscRepeatLine = CreateMenuItem("Repeat Line", "Control+Y", menuItem_Click, "child speak");
@@ -1263,7 +1264,7 @@ menuMiscEvaluateExpression = CreateMenuItem("Evaluate Expression", "Control+Oemp
 menuMiscReplaceTokens = CreateMenuItem("Replace Tokens", "Control+Shift+Oemplus", menuItem_Click, "child silent");
 menuMiscTransformFiles = CreateMenuItem("Transform Files", "Alt+Oemplus", menuItem_Click, "child speak");
 menuMiscGoToEnvironment = CreateMenuItem("Go to Environment", "Control+Shift+F12", menuItem_Click, "frame speak");
-menuMiscCompile = CreateMenuItem("Compile", "Control+F5", menuItem_Click, "child speak");
+menuMiscCompile = CreateMenuItem("Compile Code", "Control+F5", menuItem_Click, "child speak");
 menuMiscPickCompiler = CreateMenuItem("Pick Compiler", "Control+Shift+F5", menuItem_Click, "frame silent");
 menuMiscPromptCommand = CreateMenuItem("Prompt Command", "Alt+F5", menuItem_Click, "child silent");
 menuMiscReviewOutput = CreateMenuItem("Review Output", "Alt+Shift+F5", menuItem_Click, "child speak");
@@ -1298,7 +1299,7 @@ menuWindowPrior = CreateMenuItem("Previous Window", "Control+Shift+Tab", menuIte
 // opens maximized; they also held four F11 keys, the version family. Burning a CD is rare work now. They stay made, with
 // no key and on no menu, so the code is there for a rollback; a command on no menu is not in the Alternate Menu either.
 menuWindowArrangeIcons = CreateMenuItem("Arrange Icons", "", menuItem_Click, "child speak");
-menuWindowCascade = CreateMenuItem("Cascade", "", menuItem_Click, "child speak");
+menuWindowCascade = CreateMenuItem("Cascade Windows", "", menuItem_Click, "child speak");
 menuWindowTileHorizontal = CreateMenuItem("Tile Horizontal", "", menuItem_Click, "child speak");
 menuWindowTileVertical = CreateMenuItem("Tile Vertical", "", menuItem_Click, "child speak");
 int iAt = menuFile.DropDownItems.IndexOf(menuFileCurrentWindows) + 1;
@@ -1306,7 +1307,7 @@ menuFile.DropDownItems.Insert(iAt, menuWindowPrior);
 menuFile.DropDownItems.Insert(iAt, menuWindowNext);
 
 menuHelp = CreateMenu("&Help");
-menuHelpAbout = CreateMenuItem("About ...", "Alt+F1", menuItem_Click, "frame silent");
+menuHelpAbout = CreateMenuItem("About", "Alt+F1", menuItem_Click, "frame silent");
 menuHelpDocumentation = CreateMenuItem("Documentation", "F1", menuItem_Click, "frame speak");
 menuHelpTutorial = CreateMenuItem("Play Tutorials", "Alt+F12", menuItem_Click, "frame speak");
 // THE HELP KEYS OF EVERY HOMER WINDOW (7 November 2026, help\KeyDecisions.md in the kit): Shift+F1 says what the
@@ -1350,8 +1351,28 @@ this.MainMenuStrip = menuMain;
 // No MdiWindowListItem: with no Window menu, F4 (Current Windows) lists the open windows.
 Homer.KeyMap.addFormerName("Edit Script", "View Script");
 Homer.KeyMap.addFormerName("Merge File", "Paste File");
-Homer.KeyMap.addFormerName("Mail", "Mail Body");
-Homer.KeyMap.addFormerName("Mail", "Mail Attachment");
+Homer.KeyMap.addFormerName("Mail File", "Mail Body");
+// TWO WORDS AT LEAST (3 December 2026): a command's name says what it does, as Homer's menu rules ask; each old name
+// still finds its command in the Alternate Menu.
+Homer.KeyMap.addFormerName("Mail File", "Mail");
+Homer.KeyMap.addFormerName("Run File", "Run");
+Homer.KeyMap.addFormerName("Reselect Text", "Reselect");
+Homer.KeyMap.addFormerName("Quote Lines", "Quote");
+Homer.KeyMap.addFormerName("Unquote Lines", "Unquote");
+Homer.KeyMap.addFormerName("Indent Lines", "Indent");
+Homer.KeyMap.addFormerName("Outdent Lines", "Outdent");
+Homer.KeyMap.addFormerName("Align Lines", "Align");
+Homer.KeyMap.addFormerName("Justify Text", "Justify");
+Homer.KeyMap.addFormerName("Set Style", "Style");
+Homer.KeyMap.addFormerName("Set Baseline", "Baseline");
+Homer.KeyMap.addFormerName("Say Topic", "Topic");
+Homer.KeyMap.addFormerName("Unwrap Lines", "Unwrap");
+Homer.KeyMap.addFormerName("Look Up Synonyms", "Thesaurus");
+Homer.KeyMap.addFormerName("Convert to PyBrace", "PyBrace");
+Homer.KeyMap.addFormerName("Convert to PyDent", "PyDent");
+Homer.KeyMap.addFormerName("Compile Code", "Compile");
+Homer.KeyMap.addFormerName("Cascade Windows", "Cascade");
+Homer.KeyMap.addFormerName("Mail File", "Mail Attachment");
 //this.AutoSize = true;
 this.Size = new Size(600, 600);
 this.StartPosition = FormStartPosition.CenterScreen;
@@ -1487,6 +1508,12 @@ MenuStrip menuMain = new MenuStrip();
 // NAMED FOR THE PROGRAM (10 November 2026): Axe.Windows found the menu bar with no name; nothing else names a menu bar for the reader, so it takes the program's name, read as "<program> menu bar".
 menuMain.AccessibleName = Application.ProductName;
 menuMain.AccessibleRole = AccessibleRole.MenuBar;
+// A DESCRIPTION STILL PENDING WHEN THE MENU CLOSES IS NOT SPOKEN (3 December 2026), and the next time the menu opens its
+// first item is described again.
+menuMain.MenuDeactivate += delegate(object oSender, EventArgs evArgs) {
+Homer.MenuSpeech.cancel();
+if (App.Frame != null) App.Frame.LastDescription = "";
+};
 //menuMain.AutoSize = true;
 //menuMain.CanOverflow = false;
 menuMain.Dock = DockStyle.Top;
@@ -1514,7 +1541,11 @@ return CreateMenuItem(sText, sKey, eh, sOptions);
 }  // CreateMenuItem method
 
 static ToolStripMenuItem CreateMenuItem(string sText, string sKey, EventHandler eh, string sOptions) {
-ToolStripMenuItem menuItem = new ToolStripMenuItem(sText, null, eh);
+// CHOSEN, NOT DESCRIBED (3 December 2026): the first Click handler cancels a menu description still waiting to be
+// spoken, so it never talks over the command or the dialog it opens; the command's own handler runs after it.
+ToolStripMenuItem menuItem = new ToolStripMenuItem(sText);
+menuItem.Click += delegate(object oSender, EventArgs evArgs) { Homer.MenuSpeech.cancel(); };
+menuItem.Click += eh;
 menuItem.AccessibleRole = AccessibleRole.MenuItem;
 menuItem.Tag = sOptions;
 
@@ -1540,7 +1571,9 @@ Homer.LbcAsk.message("Alert", "Cannot assign " + sKey + " to " + sCommand + ",\n
 else {
 string sFriendlyKey = Util.GetFriendlyKeyName(sKey);
 menuItem.ShortcutKeyDisplayString = sFriendlyKey;
-menuItem.AccessibleName = sText.Replace("&", "") + "   " + sFriendlyKey;
+// NO ACCESSIBLE NAME (3 December 2026), as in DbDo since November: a name set to the caption and key hid the access
+// letter from the screen reader, which then said each item's first letter instead -- "S" for Save As though S is
+// Save's. The reader takes the key from ShortcutKeyDisplayString and the letter from the caption.
 menuItem.Text = sText;
 hashKey.Add(keyData, menuItem);
 }
@@ -1587,6 +1620,9 @@ string sDescription = aSummary[2];
 if (sDescription != App.Frame.LastDescription) {
 App.Frame.SetStatus(sDescription);
 App.Frame.LastDescription = sDescription;
+// HEARD AS WELL AS SHOWN (3 December 2026): the kit's MenuSpeech says the description after a pause on the item,
+// queued behind the screen reader's own words for it, as DbDo does.
+Homer.MenuSpeech.focused(sDescription);
 }
 }
 }
@@ -2242,7 +2278,7 @@ static readonly string[] aCommandSummaries = new string[] {
 "Say Chunk\tShift+BackSpace, Say chunk at cursor",
 "Start Selection\tF8, Mark starting point of text to be selected",
 "Complete Selection\tShift+F8, Select text from starting point to cursor",
-"Reselect\tControl+Shift+F8, Reselect between previous start and end positions",
+"Reselect Text\tControl+Shift+F8, Reselect between previous start and end positions",
 "Go to Start of Selection\tAlt+Shift+F8, Return to start position of selection",
 "Copy All\tControl+F8, Copy all text to clipboard",
 "Read All\tAlt+F8, Say all text (without moving cursor)",
@@ -2285,7 +2321,7 @@ static readonly string[] aCommandSummaries = new string[] {
 "Search Next\tF3, Repeat the last search, Jump to Line or Go to Percent, forward",
 "Search Previous\tShift+F3, Repeat the last search, Jump to Line or Go to Percent, backward",
 "Word Wrap\tControl+W, Word wrap lines",
-"Unwrap\tControl+Shift+W, Unwrap lines",
+"Unwrap Lines\tControl+Shift+W, Unwrap lines",
 "Guard Document\tControl+F7, Make document read-only",
 "No Guard\tControl+Shift+F7, Clear read-only status",
 "Toggle Punctuation\tJAWSKey+Grave, Accent, Toggle JAWS voice between all and no punctuation",
@@ -2313,30 +2349,30 @@ static readonly string[] aCommandSummaries = new string[] {
 "Save Copy\tAlt+Shift+S, Save copy of document using a different name",
 "Export Format\tControl+Shift+X, Export document to another format",
 "Print\tControl+P, Print current file",
-"Mail\tControl+M, Mail the current file, its text in the body and the saved file attached",
+"Mail File\tControl+M, Mail the current file, its text in the body and the saved file attached",
 "Burn to CD\tAlt+Shift+B, Burn a list of files or folders to a CD",
 "Web Download\tAlt+Shift+W, Pick files to download from a web page or the current document",
 "Web Client Utilities\tJAWS+Control+Space, Pick a web client utility to run, with JAWS",
-"Run\tF5, Execute current file, based on its extension",
+"Run File\tF5, Execute current file, based on its extension",
 "Run at Cursor\tShift+F5, Execute a web URL or email address at cursor position or in selected text",
 "Prompt Command\tAlt+F5, Prompt for a command line to execute and say its standard output",
 "Review Output\tAlt+Shift+F5, Open standard output of last prompt or compile command in a new editing window",
-"Compile\tControl+F5, Compile source code, say output, and jump to error position",
+"Compile Code\tControl+F5, Compile source code, say output, and jump to error position",
 "Pick Compiler\tControl+Shift+F5, Pick a compiler or interpreter from the list of those configured",
 "Say Compiler\tAlt+0, Say current compiler and folder",
 "Go to Folder\tControl+0, Go to folder containing recent or favorite files",
 "Go to Special Folder\tControl+Shift+G, Go to special folder of Windows",
 "Go to Environment\tControl+Shift+F12, Go to interactive environment of current compiler",
 "Spell Check\tF7, Spell check all or selected text",
-"Thesaurus\tShift+F7, Look up synonyms for word at cursor",
+"Look Up Synonyms\tShift+F7, Look up synonyms for word at cursor",
 "Lookup Term\tAlt+F7, Look up information from dictionary.com, thesaurus.com, and wikipedia.org",
 "Translate Language\tAlt+Shift+F7, Translate the selection, or the whole document, between two languages using the AI model on this computer; the translation opens in a new window",
 "Say Path\tAlt+P, Say full path of current file",
 "Path to Clipboard\tAlt+Shift+P, Copy full path of current file to clipboard",
 "Path List\tControl+Shift+P, Generate a list of files in a new editing window",
 "Special Character\tF2, Insert character indirectly by specifying its Unicode value",
-"Quote\tControl+Q, Add prefix sequence to current or selected lines",
-"Unquote\tControl+Shift+Q, Remove prefix sequence from current or selected lines",
+"Quote Lines\tControl+Q, Add prefix sequence to current or selected lines",
+"Unquote Lines\tControl+Shift+Q, Remove prefix sequence from current or selected lines",
 "Join Lines\tControl+Shift+J, Word wrap lines in all or selected paragraphs",
 "Hard Line Break\tControl+Shift+H, Set the maximum width of lines in all or selected text",
 "Upper Case\tControl+U, Convert current or selected characters to upper case",
@@ -2374,15 +2410,15 @@ static readonly string[] aCommandSummaries = new string[] {
 "Go to Section\tF6, Go to section in body from topic in table of contents",
 "Go to Contents\tShift+F6, Go to topic in table of contents from section in body",
 "Search for Topic\tAlt+F6, Search for a topic based on text in its heading; Search Next (F3) finds the next one",
-"Topic\tAlt+T, Say topic of current section",
+"Say Topic\tAlt+T, Say topic of current section",
 "Text Contents\tControl+Shift+T, Generate and prepend a table of contents to the current document",
 "Section Break\tControl+Enter, Insert a section break at the cursor position",
 "HTML Format\tControl+H, Convert current document to HTML in a new window",
 "Text Convert\tControl+T, Convert other formats to text files with the same name except for a .txt extension",
 "Text Combine\tAlt+Shift+T, Convert other formats to text and combine them in a new editing window",
-"Justify\tAlt+Shift+J, Set justification of cursor or selected text",
-"Style\t, Set the style of the cursor or selected text",
-"Baseline\tAlt+Shift+6, Set vertical alignment of cursor or selected text",
+"Justify Text\tAlt+Shift+J, Set justification of cursor or selected text",
+"Set Style\t, Set the style of the cursor or selected text",
+"Set Baseline\tAlt+Shift+6, Set vertical alignment of cursor or selected text",
 "Set Selection Font\tAlt+Shift+Dash, Set font of cursor or selected text",
 "Next Alignment\tControl+RightBracket, Go to next change in justification",
 "Previous Alignment\tControl+LeftBracket, Go to previous change in justification",
@@ -2401,9 +2437,9 @@ static readonly string[] aCommandSummaries = new string[] {
 "Enter New Line\tEnter, Start new line at left margin",
 "Indent New Line\tShift+Enter, Start new line with same indentation as current one",
 "Indent New Line Previous\tAlt+Shift+Enter, insert prior line with same indentation as current one",
-"Indent\tTab, Indent current line or selected text by one unit",
-"Outdent\tShift+Tab, Reduce indentation of current or selected lines by one unit",
-"Align\tAlt+Shift+A, Adjust indentation of current or selected lines according to prior line",
+"Indent Lines\tTab, Indent current line or selected text by one unit",
+"Outdent Lines\tShift+Tab, Reduce indentation of current or selected lines by one unit",
+"Align Lines\tAlt+Shift+A, Adjust indentation of current or selected lines according to prior line",
 "Next Indent\tControl+I, Go to the next change in indentation",
 "Previous Indent\tControl+Shift+I, Go to the previous change in indentation",
 "Right Brace\tControl+Shift+RightBracket, Search forward for matching right brace character",
@@ -2419,8 +2455,8 @@ static readonly string[] aCommandSummaries = new string[] {
 "Number Items\tAlt+Shift+N, Insert numbers at the start of items in all or selected text",
 "List Different Items\tAlt+Shift+L, Compare two lists and put non-overlapping items in a new window",
 "Query Common Items\tAlt+Shift+Q, Compare two lists and put overlapping items in a new window",
-"PyDent\tAlt+LeftBracket, Convert from PyBrace format, or reformat typical Python code, using the IndentUnit setting and adding comments at ends of blocks",
-"PyBrace\tAlt+Shift+LeftBracket, Convert from PyDent format, or reformat typical Python code, using braces instead of indentation and adding comments at ends of blocks",
+"Convert to PyDent\tAlt+LeftBracket, Convert from PyBrace format, or reformat typical Python code, using the IndentUnit setting and adding comments at ends of blocks",
+"Convert to PyBrace\tAlt+Shift+LeftBracket, Convert from PyDent format, or reformat typical Python code, using braces instead of indentation and adding comments at ends of blocks",
 "Insert Script Path\tControl+I, Insert JAWS script path in Open or Save Dialog",
 "Insert All Users Path\tControl+Shift+I, Insert JAWS All Users path in Open or Save Dialog",
 "Open in Explorer\tAlt+Backslash, Open Windows Explorer in the EdSharp program folder, data folder, or current folder",
@@ -2434,7 +2470,7 @@ static readonly string[] aCommandSummaries = new string[] {
 "Close All but Current Window\tControl+Shift+F4, Close all editing windows except the current one",
 "Exit EdSharp\tAlt+F4, Exit the EdSharp application",
 "Arrange Icons\tAlt+F11, Arrange open windows",
-"Cascade\tControl+F11, Cascade open windows",
+"Cascade Windows\tControl+F11, Cascade open windows",
 "Tile Horizontal\tAlt+Shift+F11, Tile open windows horizontally",
 "Tile Vertical\tShift+F11, Tile open windows vertically",
 "Elevate Version\tF11, Download latest EdSharp version and run installer (after confirming)",
