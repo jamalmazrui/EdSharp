@@ -192,6 +192,9 @@
 <li><a href="#edsharp-history" id="toc-edsharp-history">EdSharp
 History</a>
 <ul>
+<li><a href="#3-december-2026-later----a-quieter-build-log"
+id="toc-3-december-2026-later----a-quieter-build-log">3 December 2026,
+later -- A quieter build log</a></li>
 <li><a href="#3-december-2026----menus-that-say-what-they-do"
 id="toc-3-december-2026----menus-that-say-what-they-do">3 December 2026
 -- Menus that say what they do</a></li>
@@ -479,6 +482,15 @@ id="toc-earlier-in-august-2026">Earlier in August 2026</a></li>
 </nav>
 <main>
 <h1 id="edsharp-history">EdSharp History</h1>
+<h2 id="3-december-2026-later----a-quieter-build-log">3 December 2026,
+later -- A quieter build log</h2>
+<ul>
+<li><strong>The build no longer warns about two libraries that need
+nothing.</strong> nvdaControllerClient.dll and sqlean.dll are Windows
+libraries, not .NET ones, so they need no binding redirect; the log says
+so plainly instead of logging a warning each build. It also counts the
+redirects it actually wrote, not another list.</li>
+</ul>
 <h2 id="3-december-2026----menus-that-say-what-they-do">3 December 2026
 -- Menus that say what they do</h2>
 <ul>

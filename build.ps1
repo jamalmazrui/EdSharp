@@ -924,6 +924,11 @@ try {
     # was refused, and HTML Format failed. Each redirect now sends every version to the copy on disk.
     # Every strong-named library in exec, each to the version on disk (22 October 2026): PdfPig's
     # companions as well as Markdig's, at whichever version the copy left there.
+    # NATIVE LIBRARIES NEED NO REDIRECT (3 December 2026): nvdaControllerClient.dll and sqlean.dll are not .NET
+    # assemblies, so GetAssemblyName throws BadImageFormatException for them. That is expected, not a warning; the
+    # log now says so plainly, as the kit's getPdfPig step does. Only a different failure is still a WARNING.
+    # The closing count had read the dependency list, not the redirects written; it now counts what was written.
+    $iRedirects = 0
     foreach ($sLibrary in @(Get-ChildItem -LiteralPath $sExecDir -Filter "*.dll" | ForEach-Object { $_.Name })) {
       try {
         $oName = [System.Reflection.AssemblyName]::GetAssemblyName((Join-Path $sExecDir $sLibrary))
@@ -931,14 +936,21 @@ try {
         if ($sToken -eq "") { continue }
         [void]$sbBinding.Append("`r`n      <dependentAssembly>`r`n        <assemblyIdentity name=""$($oName.Name)"" publicKeyToken=""$sToken"" culture=""neutral"" />`r`n        <bindingRedirect oldVersion=""0.0.0.0-65535.65535.65535.65535"" newVersion=""$($oName.Version)"" />`r`n      </dependentAssembly>")
         writeLog "Binding redirect: $($oName.Name) to $($oName.Version)"
-      } catch { writeLog "WARNING: no redirect for $sLibrary`: $($_.Exception.Message)" }
+        $iRedirects++
+      } catch [System.BadImageFormatException] {
+        writeLog "$sLibrary is a native library, not a .NET assembly, so it needs no redirect."
+      } catch {
+        if ($_.Exception.InnerException -is [System.BadImageFormatException]) { writeLog "$sLibrary is a native library, not a .NET assembly, so it needs no redirect."; continue }
+        writeLog "WARNING: no redirect for $sLibrary`: $($_.Exception.Message)"
+      }
     }
     [void]$sbBinding.Append("`r`n    </assemblyBinding>")
     $sConfig = $sConfig.Replace("</runtime>", $sbBinding.ToString() + "`r`n  </runtime>")
     # One line ending, CRLF, as every Homer text file has (8 November 2026); the header lines had been LF alone.
     $sConfig = ($sConfig -replace "`r`n", "`n") -replace "`n", "`r`n"
     [System.IO.File]::WriteAllText($sConfigFile, $sConfig, (New-Object System.Text.UTF8Encoding($true)))
-    writeLog "EdSharp.exe.config carries $($script:lDependencyDlls.Count) binding redirects."
+    $sRedirectNoun = "binding redirects"; if ($iRedirects -eq 1) { $sRedirectNoun = "binding redirect" }
+    writeLog "EdSharp.exe.config carries $iRedirects $sRedirectNoun."
   }
 
   # ---- 6b2. The NVDA add-on carries EdSharp's version (29 September 2026) ----

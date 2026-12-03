@@ -447,6 +447,23 @@ def play(sMacro, bCheck=False, bHear=True, bKeep=False, sProject="", bStartProje
 # ---- tidy's live tests ----
 
 def liveTests(sProject, fnLog=None, fnSay=None):
+    """Tidy's entry: the fixed tests, then a command or two never tried before.
+    SOMETHING NEW EACH BUILD (3 December 2026): the fixed tests guard what is known, and play only when something
+    changed, so most builds heard nothing new. The kit's exploreUi now follows them every tidy, trying commands not
+    tried before and keeping what each did in notes\\<App>-uiLedger.inix, so the next build learns from it. Its own
+    checks (app closed, a reader running, HomerLive, HomerExplore) are its own; a failure is reported, never raised."""
+    lsDone = fixedTests(sProject, fnLog, fnSay)
+    try:
+        if sScriptDir not in sys.path: sys.path.insert(0, sScriptDir)
+        import exploreUi
+        lsDone += exploreUi.explore(sProject, fnLog, fnSay)
+    except Exception:
+        if fnLog: fnLog("exploreUi could not run: " + traceback.format_exc())
+        lsDone.append("exploring the commands could not run; the tidy log says why")
+    return lsDone
+
+
+def fixedTests(sProject, fnLog=None, fnSay=None):
     """Plays the app's scripts\\tests\\*.inix macros whose fingerprint changed since their last pass. Returns a list of
     one-line results; never raises, so tidy goes on whatever happens here."""
     global fnOuterLog, sLogPath

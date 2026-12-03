@@ -2,6 +2,10 @@
 
 
 
+## 3 December 2026, later -- A quieter build log
+
+- **The build no longer warns about two libraries that need nothing.** nvdaControllerClient.dll and sqlean.dll are Windows libraries, not .NET ones, so they need no binding redirect; the log says so plainly instead of logging a warning each build. It also counts the redirects it actually wrote, not another list.
+
 ## 3 December 2026 -- Menus that say what they do
 
 - **Pause on a menu item and EdSharp says its description,** after your screen reader reads the item: the same words the status bar, Control+F1 and the Alternate Menu give. Arrowing on without a pause keeps it quiet, and choosing the item or closing the menu stops it. DbDo and FileDir do the same.

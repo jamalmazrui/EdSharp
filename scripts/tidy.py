@@ -1352,7 +1352,9 @@ def playLiveTests():
     played only when its fingerprint changed since its last pass, only when the app is closed (nothing open is
     touched), and only with a screen reader running; HomerLive=0 leaves them all out. A failure is reported, and never
     fails tidy. The work is the kit's runMacro.liveTests, found through kind.findKit, as keepJawsKeys finds jawsKeys."""
-    if not os.path.isdir(os.path.join(sRoot, "scripts", "tests")): return []
+    # NO TESTS FOLDER IS NO REASON TO SKIP (3 December 2026): runMacro.liveTests now also explores commands not tried
+    # before, which needs only the app's key file and its build; it says itself when there is nothing to do.
+    if not os.path.isdir(os.path.join(sRoot, "configs")): return []
     import kind
     sKit = kind.findKit([sRoot])
     if not sKit: return []

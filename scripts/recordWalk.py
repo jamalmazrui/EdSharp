@@ -958,6 +958,9 @@ def main():
     oParser.add_argument("--tutorial", action="store_true")
     oParser.add_argument("--menus", type=int, default=7)     # with "menus": how many top-level menus to walk
     oParser.add_argument("--items", type=int, default=25)    # with "menus": how many items to walk in each menu and the Alternate Menu
+    # --results PATH (3 December 2026): each step's outcome as JSON, for a script that learns from it -- the kit's
+    # exploreUi, which tries commands not tried before and keeps what each did. The report stays the reader's copy.
+    oParser.add_argument("--results", default="")
     oArgs = oParser.parse_args([s.lower() if s.startswith("--") else s for s in sys.argv[1:]])
 
     global sStartExe
@@ -1148,6 +1151,9 @@ def main():
             logLine("AxeWindowsCLI not available: " + traceback.format_exc())
             sayLine("AxeWindowsCLI could not be got, so no scans; the log says why.")
     lLive = []
+    # WHAT A SCRIPT CAN READ BACK (3 December 2026): one dictionary per step, and where the walk stopped, if it did.
+    lStepResults, dStopped = [], {}
+    sMainTitle = foregroundExe()[1]
     bAxeStopped = False
     setScanned, lAxeFindings = set(), []
     setLaunch = launchKey(sProject, oArgs.app)
@@ -1174,6 +1180,7 @@ def main():
         if sExeNow.lower() != (oArgs.app + ".exe").lower():
             sayLine("Stopped before step " + str(iIndex) + ": " + (sTitleNow or sExeNow or "another window") + " is in front.")
             logLine("stopped: foreground " + sExeNow + " " + repr(sTitleNow))
+            dStopped = {"step": iIndex, "exe": sExeNow, "title": sTitleNow, "appRunning": bool(windowsOf(oArgs.app + ".exe"))}
             break
         # THE APP'S OWN LAUNCH KEY IS NOT PRESSED (5 November 2026, night). Tutorial 1 opens DbDo with Alt+Control+D, its
         # desktop hotkey; recordWalk has already started DbDo, so the key went to Windows Explorer, which took the front,
@@ -1395,6 +1402,14 @@ def main():
                         " -- SILENT: nothing played on the recorded output; try --speaker" if nPeak < 0.01 else "",
                         " -- STILL SPEAKING at %d s, so the end is missing" % nMaxListen if bCutOff else ""))
         lsReport.append("")
+        try:
+            sExeAfter, sTitleAfterStep = foregroundExe()
+        except Exception:
+            sExeAfter, sTitleAfterStep = "", ""
+        lStepResults.append({"step": iIndex, "key": dStep["sKey"], "type": dStep["sType"], "say": dStep["sSay"], "heard": sHeard,
+                             "appSaid": sApp, "focus": sFocus, "exeAfter": sExeAfter, "titleAfter": sTitleAfterStep,
+                             "mainTitle": sMainTitle, "peak": round(nPeak, 3), "speechSeconds": round(nSpoken, 2),
+                             "cutOff": bCutOff, "noisy": bool(bNoisy), "unaskedBefore": str(iIndex) in lsUnasked, "axe": sAxe})
         logLine("step " + str(iIndex) + " recorded")
     if lsClosed: lsReport.insert(3, "**%s closed during step%s %s.** The run's log keeps the end of %s's own log each time, which says why." % (oArgs.app, "" if len(lsClosed) == 1 else "s", ", ".join(str(i) for i in lsClosed), oArgs.app))
     if lsUnasked: lsReport.insert(3, "**A Yes or No question the walk did not ask for was open before step%s %s, and Escape answered it No.** Something earlier pressed a key that asks; read the step before each.\n" % ("" if len(lsUnasked) == 1 else "s", ", ".join(lsUnasked)))
@@ -1419,6 +1434,16 @@ def main():
             + ("; %d of %d spoken steps heard" % (iAppHeard, iAppSpoke) if iAppSpoke else "") + ". The report is " + sReportPath + ".")
     sayLine("Upload the report, the log and the results\\recordWalk-" + sStamp + " folder.")
     iCode = 0 if iMatched == iChecked else 1
+    if oArgs.results:
+        try:
+            with open(oArgs.results, "w", encoding="utf-8") as fOut:
+                json.dump({"app": oArgs.app, "walk": oArgs.walk, "stamp": sStamp, "identity": sIdentity, "report": sReportPath,
+                           "log": sLogPath, "steps": lStepResults, "stopped": dStopped, "closedDuring": lsClosed,
+                           "unasked": lsUnasked, "matched": iMatched, "checked": iChecked,
+                           "stillOpen": bool(windowsOf(oArgs.app + ".exe"))}, fOut, indent=1)
+            logLine("results written: " + oArgs.results)
+        except Exception:
+            logLine("results not written: " + traceback.format_exc())
     # TUTORIAL 1 LIVE WHEN IT IS DUE (5 November 2026, night): a plain recordWalk also performs Tutorial 1 -- the menus
     # through the real screen reader -- when its live recording is missing, or older than the tutorial or the program,
     # so no argument has to be remembered; it runs as a second pass, with the app started afresh.
