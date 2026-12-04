@@ -695,6 +695,17 @@ def appExePath(sApp):
     return next((s for s in lPlaces if os.path.isfile(s)), "")
 
 
+def writeEarlyResults(sPath, sApp, sReason):
+    """For --results: a walk that pressed nothing says why, so a script reading it does not guess."""
+    if not sPath: return
+    try:
+        with open(sPath, "w", encoding="utf-8") as fOut:
+            json.dump({"app": sApp, "steps": [], "notPlayed": sReason, "stamp": sStamp}, fOut, indent=1)
+        logLine("results written (not played: %s): %s" % (sReason, sPath))
+    except Exception:
+        logLine("results not written: " + traceback.format_exc())
+
+
 def bringForward(sApp):
     """The app's main window in front: started first when it is not running. True when it is in front."""
     sExe = sApp + ".exe"
@@ -1110,6 +1121,9 @@ def main():
     time.sleep(5)
     if not bringForward(oArgs.app):
         sayLine(oArgs.app + " could not be brought to the front, so nothing was pressed.")
+        # SAID TO A SCRIPT AS WELL (3 December 2026): exploreUi read a missing results file as "not played" and flagged
+        # HomerView's commands for a look, when HomerView.exe has no window of its own to press keys in.
+        writeEarlyResults(oArgs.results, oArgs.app, "no window" if not windowsOf(oArgs.app + ".exe") else "not in front")
         return 1
     # THE WALK'S OWN FILE (28 November 2026). Tutorial 1 is about RadioTrail, but DbDo was open on Talking Book Topics,
     # so its countries and genres were never heard. A walk's [about] Open= line names the file it needs; the app is

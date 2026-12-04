@@ -2,6 +2,12 @@
 
 
 
+## 3 December 2026, night -- Shift+F10 offers every command without a key
+
+- **Shift+F10, or the Applications key, opens the Homer Context Menu:** every command that has no key, each with a letter to press, such as P for Print. The rest are grouped as on the menu bar (Format, Help), each group under its usual letter. Pause on an item to hear its description. DbDo and FileDir do the same.
+- **Windows Context Menu is what Shift+F10 used to open:** the actions Windows offers for the current file, with Open With. It is Shift+F10 then W, and on the Help menu.
+- Needs HomerDev 1.376.0.
+
 ## 3 December 2026, later -- A quieter build log
 
 - **The build no longer warns about two libraries that need nothing.** nvdaControllerClient.dll and sqlean.dll are Windows libraries, not .NET ones, so they need no binding redirect; the log says so plainly instead of logging a warning each build. It also counts the redirects it actually wrote, not another list.

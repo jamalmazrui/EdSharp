@@ -1,8 +1,8 @@
 ﻿# EdSharp Hotkeys
 
-**Version 5.0.190**  
+**Version 5.0.191**  
 
-Generated from the key file on 3 December 2026. Do not edit this page; edit the key file in configs and build again.
+Generated from the key file on 4 December 2026. Do not edit this page; edit the key file in configs and build again.
 
 Every EdSharp command, given three ways so you can find a command however you think of it. Press Control+F1 to turn on the Key Describer, which says a command's name, key and description instead of running it, and Alt+F10 for the Alternate Menu, which lists every command and finds one by a former name too.
 
@@ -34,7 +34,7 @@ Commands in alphabetical order.
 - **Close Window**, Control+F4 -- Close the current window
 - **Compile Code**, Control+F5 -- Compile source code, say output, and jump to error position
 - **Complete Selection**, Shift+F8 -- Select text from starting point to cursor
-- **Context Menu**, Shift+F10 -- Open the Windows context menu for the current file
+- **Context Menu**, Shift+F10 or Applications -- Pick from a menu of the commands that have no key
 - **Convert to PyBrace**, Alt+Shift+LeftBracket -- Convert PyDent or Python code to PyBrace form, with braces
 - **Convert to PyDent**, Alt+LeftBracket -- Convert PyBrace or Python code to indented PyDent form
 - **Copy**, Control+C -- Copy the selected text or the current line to the clipboard
@@ -238,6 +238,7 @@ Commands in alphabetical order.
 - **Web Download**, Alt+Shift+W -- Download files linked from a web page or the current document
 - **What This Does**, Shift+F1 -- Say what the control with focus does
 - **Where Am I**, Control+Slash -- Say where you are, what has focus and its keys
+- **Windows Context Menu**, no key -- Open the Windows context menu for the current file
 - **Word Wrap**, Control+W -- Word wrap lines
 - **Yield Encoding**, Alt+Shift+Y -- Render all or selected text based on a character encoding
 - **Yield with Regex**, Control+Shift+Y -- Count parts of text matching a regular expression
@@ -446,7 +447,7 @@ The same commands, in alphabetical order of the key that runs them.
 - **Shift+Backspace** -- Say Chunk: Say chunk at cursor
 - **Shift+Enter** -- Indent New Line: Start new line with same indentation as current one
 - **Shift+F1** -- What This Does: Say what the control with focus does
-- **Shift+F10** -- Context Menu: Open the Windows context menu for the current file
+- **Shift+F10 or Applications** -- Context Menu: Pick from a menu of the commands that have no key
 - **Shift+F12** -- Chat about Document: Ask the AI model on this computer about the selection or document
 - **Shift+F2** -- Rename: Rename the current file on disk
 - **Shift+F3** -- Search Previous: Repeat the last search, Jump to Line or Go to Percent, backward
@@ -667,7 +668,7 @@ Grouped by the modifier key a command starts with.
 
 - **Shift+F12** -- Chat about Document
 - **Shift+F8** -- Complete Selection
-- **Shift+F10** -- Context Menu
+- **Shift+F10 or Applications** -- Context Menu
 - **Shift+F6** -- Go to Contents
 - **Shift+Enter** -- Indent New Line
 - **Shift+F7** -- Look Up Synonyms

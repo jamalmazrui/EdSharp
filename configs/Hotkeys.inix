@@ -14,7 +14,8 @@ Developer Guide=, Open the guide for developers
 License=, Open the license
 Key Describer Toggle=Control+F1, Turn key describing on or off: a key says its command instead of running it
 Alternate Menu=Alt+F10, Pick any command from one list, in menu, name or key order
-Context Menu=Shift+F10, Open the Windows context menu for the current file
+Context Menu=Shift+F10 or Applications, Pick from a menu of the commands that have no key
+Windows Context Menu=, Open the Windows context menu for the current file
 SendTo Menu=Control+F10, Send the current file to a Send To choice you pick
 
 Select All=Control+A, Select all text

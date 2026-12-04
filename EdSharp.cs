@@ -1014,7 +1014,7 @@ public ToolStripMenuItem menuQuery, menuQueryAddress, menuQueryPosition, menuQue
 public ToolStripMenuItem menuMisc, menuMiscSetDefaultFont, menuMiscConfigurationOptions, menuMiscResetConfiguration, menuMiscGoToFolder, menuMiscGoToSpecialFolder, menuMiscWordWrap, menuMiscUnwrap, menuMiscEnvironmentVariables, menuMiscSpellCheck, menuMiscThesaurus, menuMiscLookupTerm, menuMiscTranslateLanguage, menuMiscGuardDocument, menuMiscNoGuard, menuMiscPyBrace, menuMiscPyDent, menuMiscInferIndent, menuMiscFormatCode, menuMiscRepeatLine, menuMiscSectionBreak, menuMiscPathToClipboard, menuMiscPathList, menuMiscInsertTime, menuMiscCalculateDate, menuMiscHTMLFormat, menuMiscMarkdownToText, menuMiscHtmlToMarkdown, menuMiscHtmlToText, menuMiscPreviewMarkdown, menuMiscPreviewMarkdownBrowser, menuMiscCheckMarkdown, menuMiscRunCodeBlocks, menuMiscChatWithAI, menuMiscChatWithDocument, menuMiscTextConvert, menuMiscTextCombine, menuMiscTextContents, menuMiscYieldWithRegExp, menuMiscExtractWithRegExp, menuMiscRunAtCursor, menuMiscSpecialCharacter, menuMiscEvaluateExpression, menuMiscReplaceTokens, menuMiscTransformFiles, menuMiscGoToEnvironment, menuMiscCompile, menuMiscPickCompiler, menuMiscPromptCommand, menuMiscReviewOutput, menuMiscSaveScript, menuMiscInvokeScript, menuMiscViewScript, menuMiscKeepUniqueItems, menuMiscNumberItems, menuMiscOrderItems, menuMiscReverseItems, menuMiscListDifferentItems, menuMiscQueryCommonItems, menuMiscExplorerFolder, menuMiscCommandPrompt, menuMiscShowInFileDir, menuMiscBurnToCD, menuMiscWebDownload;
 public ToolStripMenuItem menuWindowNext, menuWindowPrior, menuWindowArrangeIcons, menuWindowCascade, menuWindowTileHorizontal, menuWindowTileVertical;
 public ToolStripMenuItem menuHelpWhatThisDoes, menuHelpWhereAmI;
-public ToolStripMenuItem menuHelp, menuHelpAbout, menuHelpDocumentation, menuHelpTutorial, menuHelpHistoryOfChanges, menuHelpReadMe, menuHelpHotkeys, menuHelpSamplePrograms, menuHelpCopyLog, menuHelpKeyDescriber, menuHelpHotKeySummary, menuHelpAlternateMenu, menuHelpContextMenu, menuHelpSendToMenu, menuHelpElevateVersion;
+public ToolStripMenuItem menuHelp, menuHelpAbout, menuHelpDocumentation, menuHelpTutorial, menuHelpHistoryOfChanges, menuHelpReadMe, menuHelpHotkeys, menuHelpSamplePrograms, menuHelpCopyLog, menuHelpKeyDescriber, menuHelpHotKeySummary, menuHelpAlternateMenu, menuHelpContextMenu, menuHelpWindowsContextMenu, menuHelpSendToMenu, menuHelpElevateVersion;
 public StatusStrip statusBar;
 public ToolStripStatusLabel lblStatus;
 
@@ -1330,7 +1330,12 @@ menuHelpKeyDescriber = CreateMenuItem("Key Describer Toggle", "Control+F1", menu
 // NO KEY (9 November 2026): Control+Slash pressed twice shows every command and key after Where Am I.
 menuHelpHotKeySummary = CreateMenuItem("Hotkey Summary", "", menuItem_Click, "frame speak");
 menuHelpAlternateMenu= CreateMenuItem("Alternate Menu ...", "Alt+F10", menuItem_Click, "frame silent");
-menuHelpContextMenu= CreateMenuItem("Context Menu ...", "Shift+F10", menuItem_Click, "child silent");
+// THE HOMER CONTEXT MENU (3 December 2026, kit 1.376.0): Shift+F10, or the Applications key, offers the commands that
+// have no key, each with a trigger letter, the same in DbDo and FileDir. It needs no open document. What Shift+F10
+// opened before, the Windows context menu of the current file, is Windows Context Menu, W in the Context Menu.
+menuHelpContextMenu= CreateMenuItem("Context Menu", "Shift+F10", menuItem_Click, "frame silent");
+Homer.KeyMap.addAlias(Homer.KeyMap.toId("Context Menu"), "Applications");
+menuHelpWindowsContextMenu= CreateMenuItem("Windows Context Menu ...", "", menuItem_Click, "child silent");
 menuHelpSendToMenu= CreateMenuItem("SendTo Menu ...", "Control+F10", menuItem_Click, "child silent");
 menuHelpElevateVersion = CreateMenuItem("Elevate Version", "F11", menuItem_Click, "frame speak");
 // EVERY DOCUMENT ON THE HELP MENU (10 November 2026): the documents EdSharp ships, each an item, as in DbDo and FileDir.
@@ -1339,7 +1344,7 @@ ToolStripMenuItem menuHelpTutorialsTranscript = CreateMenuItem("Tutorials Transc
 ToolStripMenuItem menuHelpAnnouncement = CreateMenuItem("Announcement", "", delegate(object oSender, EventArgs oArgs) { Homer.SuiteCommands.openHelp("Announce.htm"); }, "frame speak");
 ToolStripMenuItem menuHelpDeveloperGuide = CreateMenuItem("Developer Guide", "", delegate(object oSender, EventArgs oArgs) { Homer.SuiteCommands.openHelp("Developer.htm"); }, "frame speak");
 ToolStripMenuItem menuHelpLicense = CreateMenuItem("License", "", delegate(object oSender, EventArgs oArgs) { Homer.SuiteCommands.openHelp("License.htm"); }, "frame speak");
-menuHelp.DropDownItems.AddRange(new ToolStripItem[] {menuHelpAbout, menuHelpDocumentation, menuHelpWhatThisDoes, menuHelpWhereAmI, menuHelpTutorial, menuHelpHistoryOfChanges, menuHelpReadMe, menuHelpHotkeys, menuHelpFrequentlyAskedQuestions, menuHelpTutorialsTranscript, menuHelpAnnouncement, menuHelpDeveloperGuide, menuHelpLicense, menuHelpSamplePrograms, menuHelpCopyLog, menuHelpKeyDescriber, menuHelpHotKeySummary, menuHelpAlternateMenu, menuHelpContextMenu, menuHelpSendToMenu, menuHelpElevateVersion});
+menuHelp.DropDownItems.AddRange(new ToolStripItem[] {menuHelpAbout, menuHelpDocumentation, menuHelpWhatThisDoes, menuHelpWhereAmI, menuHelpTutorial, menuHelpHistoryOfChanges, menuHelpReadMe, menuHelpHotkeys, menuHelpFrequentlyAskedQuestions, menuHelpTutorialsTranscript, menuHelpAnnouncement, menuHelpDeveloperGuide, menuHelpLicense, menuHelpSamplePrograms, menuHelpCopyLog, menuHelpKeyDescriber, menuHelpHotKeySummary, menuHelpAlternateMenu, menuHelpContextMenu, menuHelpWindowsContextMenu, menuHelpSendToMenu, menuHelpElevateVersion});
 //Homer.LbcAsk.message("Help.", menuHelp.DropDownItems.Count);
 
 menuMain.Items.AddRange(new ToolStripItem[] {menuFile, menuEdit, menuDelete, menuNavigate, menuQuery, menuMisc, menuHelp});
@@ -2269,7 +2274,8 @@ static readonly string[] aCommandSummaries = new string[] {
 "History of Changes\tShift+F1, Display list of fixes and improvements",
 "Key Describer Toggle\tControl+F1, Toggle a mode in which pressing a key describes its action",
 "Alternate Menu\tAlt+F10, Pick any command from one list, in menu, name or key order",
-"Context Menu\tShift+F10, Pick a command from those available to Windows Explorer for the current file extension",
+"Context Menu\tShift+F10 or Applications, Pick from a menu of the commands that have no key",
+"Windows Context Menu\t, Open the Windows context menu for the current file",
 "SendTo Menu\tControl+F10, Pick a command from those available as Windows \"Send To\" options",
 "Select All\tControl+A, Select all text",
 "Unselect All\tControl+Shift+A, Clear text selection",
@@ -6983,6 +6989,10 @@ AlternateMenu();
 }
 
 if (menuItem == menuHelpContextMenu) {
+HomerContextMenu();
+}
+
+if (menuItem == menuHelpWindowsContextMenu) {
 sFile = child.File;
 if (!sFile.Contains(@"\")) {
 AddMessage("No disk file is open for this command!");
@@ -9806,6 +9816,16 @@ public void AlternateMenu() {
 List<Homer.AlternateEntry> lEntries = Homer.SuiteCommands.alternateEntries(menuMain, delegate(ToolStripMenuItem mi) { return GetKeySummary(mi)[2]; }, menuHelpAlternateMenu);
 Homer.SuiteCommands.runAlternateEntry(Homer.SuiteCommands.showAlternateMenu(this, lEntries));
 } // AlternateMenu method
+
+// THE HOMER CONTEXT MENU (3 December 2026, kit 1.376.0): every command without a key, from the kit's
+// SuiteCommands.showContextMenu, each with a trigger letter -- Windows Context Menu always W -- grouped as on the menu
+// bar when they will not all fit at the top. It shows at the document, or the window when none is open.
+public void HomerContextMenu() {
+List<Homer.AlternateEntry> lEntries = Homer.SuiteCommands.alternateEntries(menuMain, delegate(ToolStripMenuItem mi) { return GetKeySummary(mi)[2]; }, menuHelpContextMenu);
+Dictionary<string, char> dPinned = new Dictionary<string, char>(StringComparer.OrdinalIgnoreCase);
+dPinned["Windows Context Menu"] = 'W';
+Homer.SuiteCommands.showContextMenu(Homer.SuiteCommands.focusedControl(this), Homer.SuiteCommands.keylessEntries(lEntries), dPinned);
+} // HomerContextMenu method
 
 new void ContextMenu(string sFile) {
 DocumentWindow child = this.Child;

@@ -452,15 +452,79 @@ def liveTests(sProject, fnLog=None, fnSay=None):
     changed, so most builds heard nothing new. The kit's exploreUi now follows them every tidy, trying commands not
     tried before and keeping what each did in notes\\<App>-uiLedger.inix, so the next build learns from it. Its own
     checks (app closed, a reader running, HomerLive, HomerExplore) are its own; a failure is reported, never raised."""
-    lsDone = fixedTests(sProject, fnLog, fnSay)
+    # ONE APP'S LIVE TESTS AT A TIME (3 December 2026). Five build_release cycles started within a minute of each
+    # other at 13:37, and their tidies played keys at the same moments: HomerView's walks ran inside EdSharp's, Edge came
+    # forward in both EdSharp's and DbDo's, and exploreUi read the stolen front as the command's doing. A machine-wide
+    # lock now lets one app's live tests run at a time; the others wait their turn, saying so each minute, for up to
+    # twenty minutes, and then leave their live tests for the next tidy. The lock is Windows' own byte-range lock on
+    # %LOCALAPPDATA%\HomerDev\liveTests.lock, so a process that dies releases it.
+    fnSay = fnSay or sayLine
+    oLock = liveLock(sProject, fnLog, fnSay)
+    if oLock is None:
+        return ["the live tests waited twenty minutes for another app's and were left for the next tidy"]
     try:
-        if sScriptDir not in sys.path: sys.path.insert(0, sScriptDir)
-        import exploreUi
-        lsDone += exploreUi.explore(sProject, fnLog, fnSay)
-    except Exception:
-        if fnLog: fnLog("exploreUi could not run: " + traceback.format_exc())
-        lsDone.append("exploring the commands could not run; the tidy log says why")
-    return lsDone
+        lsDone = fixedTests(sProject, fnLog, fnSay)
+        try:
+            if sScriptDir not in sys.path: sys.path.insert(0, sScriptDir)
+            import exploreUi
+            lsDone += exploreUi.explore(sProject, fnLog, fnSay)
+        except Exception:
+            if fnLog: fnLog("exploreUi could not run: " + traceback.format_exc())
+            lsDone.append("exploring the commands could not run; the tidy log says why")
+        return lsDone
+    finally:
+        liveUnlock(oLock, fnLog)
+
+
+iLiveWaitSeconds = 1200
+
+
+def liveLock(sProject, fnLog, fnSay):
+    """The machine-wide live-test lock, held through an open file; "" where there are no live tests to guard (not
+    Windows), or None when another app held it for iLiveWaitSeconds."""
+    if os.name != "nt": return ""
+    import msvcrt, tempfile
+    sDir = os.path.join(os.environ.get("LOCALAPPDATA", "") or tempfile.gettempdir(), "HomerDev")
+    os.makedirs(sDir, exist_ok=True)
+    sPath, sWho = os.path.join(sDir, "liveTests.lock"), os.path.join(sDir, "liveTests.who")
+    sApp = os.path.basename(os.path.normpath(sProject))
+    fLock = open(sPath, "a+")
+    nStart, nSaid = time.time(), 0.0
+    while True:
+        try:
+            fLock.seek(0)
+            msvcrt.locking(fLock.fileno(), msvcrt.LK_NBLCK, 1)
+            try:
+                with open(sWho, "w", encoding="utf-8") as fOut: fOut.write("%s, process %d, since %s\n" % (sApp, os.getpid(), time.strftime("%H:%M:%S")))
+            except OSError: pass
+            if fnLog: fnLog("live-test lock taken by %s after %.0f s" % (sApp, time.time() - nStart))
+            return fLock
+        except OSError:
+            if time.time() - nStart >= iLiveWaitSeconds:
+                fLock.close()
+                if fnLog: fnLog("live-test lock not had in %d s; the live tests are left for the next tidy" % iLiveWaitSeconds)
+                fnSay("%s's live tests waited twenty minutes for another app's and are left for the next tidy." % sApp)
+                return None
+            if time.time() - nSaid >= 60:
+                sHolder = ""
+                try:
+                    with open(sWho, encoding="utf-8") as fIn: sHolder = fIn.read().strip()
+                except OSError: pass
+                fnSay("%s's live tests wait for another app's to finish%s." % (sApp, (": " + sHolder.split(",")[0]) if sHolder else ""))
+                nSaid = time.time()
+            time.sleep(5)
+
+
+def liveUnlock(oLock, fnLog):
+    if not oLock: return
+    try:
+        import msvcrt
+        oLock.seek(0)
+        msvcrt.locking(oLock.fileno(), msvcrt.LK_UNLCK, 1)
+    except Exception as oError:
+        if fnLog: fnLog("live-test lock release: %s" % oError)
+    try: oLock.close()
+    except Exception: pass
 
 
 def fixedTests(sProject, fnLog=None, fnSay=None):
