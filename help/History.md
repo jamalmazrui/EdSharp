@@ -2,6 +2,11 @@
 
 
 
+## 4 December 2026, late morning -- One UAC question for the whole suite
+
+- **Installed by the Homer Suite installer, EdSharp's setup no longer asks UAC itself.** The suite answers UAC once and runs each app's setup as administrator. EdSharp's setup then waits for you to close its Results box, and the suite starts EdSharp as you.
+- Needs HomerDev 1.378.0.
+
 ## 4 December 2026 -- /default installs the optional tools too
 
 - **`setup /default` now takes every default, as Enter on every screen does:** the optional tools and models marked on the finish page are installed or updated, the Results box is shown, and EdSharp starts when you close it. Until now a silent install skipped every optional component, so the Homer Suite installer installed EdSharp alone, with none of its tools.

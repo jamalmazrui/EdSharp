@@ -1325,6 +1325,7 @@ procedure showResultsSummary();
 var
   iResult: integer;
   sFlag: string;
+  oWait: TExecWait;
 begin
   sFlag := ExpandConstant('{localappdata}\EdSharp\logs\EdSharp_launch.flag');
   //  When the Launch box was marked, setup waits for the Results box to be
@@ -1338,7 +1339,13 @@ begin
       ExecAsOriginalUser(ExpandConstant('{app}\EdSharp.exe'), '', ExpandConstant('{app}'), SW_SHOW, ewNoWait, iResult);
     end
     else
-      Exec(ExpandConstant('{cmd}'), '/c ""' + ExpandConstant('{app}\summarizeSetup.cmd') + '""', ExpandConstant('{app}'), SW_HIDE, ewNoWait, iResult);
+    begin
+      { WAITING FOR THE BOX IN A SILENT RUN (4 December 2026): the Homer Suite installer runs this setup with /silent /default
+        /nolaunch and starts the app itself, as the person, once this setup ends -- so a silent run waits for its Results
+        box to be closed, or the app would start under the box. With screens, setup still does not wait. }
+      if WizardSilent then oWait := ewWaitUntilTerminated else oWait := ewNoWait;
+      Exec(ExpandConstant('{cmd}'), '/c ""' + ExpandConstant('{app}\summarizeSetup.cmd') + '""', ExpandConstant('{app}'), SW_HIDE, oWait, iResult);
+    end;
   except
   end;
 end;
