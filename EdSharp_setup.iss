@@ -343,135 +343,135 @@ Filename: "{cmd}"; \
   Parameters: "/c """"{app}\scripts\installPdfTools.cmd"""" noPause";  \
   WorkingDir: "{app}"; \
   Description: "{code:descDocTools}"; \
-  Flags: postinstall skipifsilent runascurrentuser; Check: docToolsNeedInstall
+  Flags: postinstall runascurrentuser; Check: homerFinishRuns and docToolsNeedInstall
 
 Filename: "{cmd}"; \
   Parameters: "/c """"{app}\scripts\installGitHub.cmd"""" noPause";  \
   WorkingDir: "{app}"; \
   Description: "{code:descGitHub}"; \
-  Flags: postinstall skipifsilent runascurrentuser; Check: gitNeedsInstall
+  Flags: postinstall runascurrentuser; Check: homerFinishRuns and gitNeedsInstall
 
 Filename: "{app}\scripts\installJawsScripts.cmd"; Parameters: "-bQuiet -pathResultFile ""{localappdata}\EdSharp\logs\EdSharp_jaws.result"""; WorkingDir: "{app}"; \
   Description: "{code:labelJaws}"; \
-  Flags: postinstall skipifsilent runasoriginaluser waituntilterminated; Check: isInstallJaws
+  Flags: postinstall runasoriginaluser waituntilterminated; Check: homerFinishRuns and isInstallJaws
 
 Filename: "{cmd}"; \
   Parameters: "/c """"{app}\scripts\installNode.cmd"""" noPause";  \
   WorkingDir: "{app}"; \
   Description: "{code:descNode}"; \
-  Flags: postinstall skipifsilent runascurrentuser; Check: nodeNeedsInstall
+  Flags: postinstall runascurrentuser; Check: homerFinishRuns and nodeNeedsInstall
 
 Filename: "{app}\scripts\installJawsScripts.cmd"; Parameters: "-bNvda -bQuiet"; WorkingDir: "{app}"; \
   Description: "{code:labelNvda}"; \
-  Flags: postinstall skipifsilent runhidden runasoriginaluser waituntilterminated; Check: isInstallNvda
+  Flags: postinstall runhidden runasoriginaluser waituntilterminated; Check: homerFinishRuns and isInstallNvda
 
 Filename: "{cmd}"; \
   Parameters: "/c """"{app}\scripts\installOllama.cmd"""" noPause";  \
   WorkingDir: "{app}"; \
   Description: "{code:descOllama}"; \
-  Flags: postinstall skipifsilent runascurrentuser; Check: ollamaNeedsInstall
+  Flags: postinstall runascurrentuser; Check: homerFinishRuns and ollamaNeedsInstall
 
 Filename: "{cmd}"; \
   Parameters: "/c """"{app}\scripts\installPython.cmd"""" noPause";  \
   WorkingDir: "{app}"; \
   Description: "{code:descPython}"; \
-  Flags: postinstall skipifsilent runascurrentuser; Check: pythonNeedsInstall
+  Flags: postinstall runascurrentuser; Check: homerFinishRuns and pythonNeedsInstall
 
 Filename: "{cmd}"; \
   Parameters: "/c """"{app}\scripts\installCodeModel.cmd"""" noPause";  \
   WorkingDir: "{app}"; \
   Description: "{code:descCodeModel}"; \
-  Flags: postinstall skipifsilent runascurrentuser; Check: codeModelNeedsInstall
+  Flags: postinstall runascurrentuser; Check: homerFinishRuns and codeModelNeedsInstall
 
 Filename: "{cmd}"; \
   Parameters: "/c """"{app}\scripts\installTranslateModel.cmd"""" noPause";  \
   WorkingDir: "{app}"; \
   Description: "{code:descTranslateModel}"; \
-  Flags: postinstall skipifsilent runascurrentuser; Check: translateModelNeedsInstall
+  Flags: postinstall runascurrentuser; Check: homerFinishRuns and translateModelNeedsInstall
 
 ; ---- 2. Update --------------------------------------------------------------
 Filename: "{cmd}"; \
   Parameters: "/c """"{app}\scripts\installGitHub.cmd"""" noPause";  \
   WorkingDir: "{app}"; \
   Description: "{code:descGitHub}"; \
-  Flags: postinstall skipifsilent runascurrentuser; Check: gitNeedsUpdate
+  Flags: postinstall runascurrentuser; Check: homerFinishRuns and gitNeedsUpdate
 
 Filename: "{app}\scripts\installJawsScripts.cmd"; Parameters: "-bQuiet -pathResultFile ""{localappdata}\EdSharp\logs\EdSharp_jaws.result"""; WorkingDir: "{app}"; \
   Description: "{code:labelJaws}"; \
-  Flags: postinstall skipifsilent runasoriginaluser waituntilterminated; Check: isUpdateJaws
+  Flags: postinstall runasoriginaluser waituntilterminated; Check: homerFinishRuns and isUpdateJaws
 
 Filename: "{cmd}"; \
   Parameters: "/c """"{app}\scripts\installNode.cmd"""" noPause";  \
   WorkingDir: "{app}"; \
   Description: "{code:descNode}"; \
-  Flags: postinstall skipifsilent runascurrentuser; Check: nodeNeedsUpdate
+  Flags: postinstall runascurrentuser; Check: homerFinishRuns and nodeNeedsUpdate
 
 Filename: "{app}\scripts\installJawsScripts.cmd"; Parameters: "-bNvda -bQuiet"; WorkingDir: "{app}"; \
   Description: "{code:labelNvda}"; \
-  Flags: postinstall skipifsilent runhidden runasoriginaluser waituntilterminated; Check: isUpdateNvda
+  Flags: postinstall runhidden runasoriginaluser waituntilterminated; Check: homerFinishRuns and isUpdateNvda
 
 Filename: "{cmd}"; \
   Parameters: "/c """"{app}\scripts\installOllama.cmd"""" noPause update";  \
   WorkingDir: "{app}"; \
   Description: "{code:descOllama}"; \
-  Flags: postinstall skipifsilent runascurrentuser; Check: ollamaNeedsUpdate
+  Flags: postinstall runascurrentuser; Check: homerFinishRuns and ollamaNeedsUpdate
 
 Filename: "{cmd}"; \
   Parameters: "/c """"{app}\scripts\installPython.cmd"""" noPause";  \
   WorkingDir: "{app}"; \
   Description: "{code:descPython}"; \
-  Flags: postinstall skipifsilent runascurrentuser; Check: pythonNeedsUpdate
+  Flags: postinstall runascurrentuser; Check: homerFinishRuns and pythonNeedsUpdate
 
 ; ---- 3. Reinstall, unmarked -------------------------------------------------
 Filename: "{cmd}"; \
   Parameters: "/c """"{app}\scripts\installPdfTools.cmd"""" noPause";  \
   WorkingDir: "{app}"; \
   Description: "{code:descDocTools}"; \
-  Flags: postinstall skipifsilent runascurrentuser unchecked; Check: docToolsAreCurrent
+  Flags: postinstall runascurrentuser unchecked; Check: homerFinishRuns and docToolsAreCurrent
 
 Filename: "{cmd}"; \
   Parameters: "/c """"{app}\scripts\installGitHub.cmd"""" noPause";  \
   WorkingDir: "{app}"; \
   Description: "{code:descGitHub}"; \
-  Flags: postinstall skipifsilent runascurrentuser unchecked; Check: gitIsCurrent
+  Flags: postinstall runascurrentuser unchecked; Check: homerFinishRuns and gitIsCurrent
 
 Filename: "{app}\scripts\installJawsScripts.cmd"; Parameters: "-bQuiet -pathResultFile ""{localappdata}\EdSharp\logs\EdSharp_jaws.result"""; WorkingDir: "{app}"; \
   Description: "{code:labelJaws}"; \
-  Flags: postinstall skipifsilent runasoriginaluser waituntilterminated unchecked; Check: isReinstallJaws
+  Flags: postinstall runasoriginaluser waituntilterminated unchecked; Check: homerFinishRuns and isReinstallJaws
 
 Filename: "{cmd}"; \
   Parameters: "/c """"{app}\scripts\installNode.cmd"""" noPause";  \
   WorkingDir: "{app}"; \
   Description: "{code:descNode}"; \
-  Flags: postinstall skipifsilent runascurrentuser unchecked; Check: nodeIsCurrent
+  Flags: postinstall runascurrentuser unchecked; Check: homerFinishRuns and nodeIsCurrent
 
 Filename: "{app}\scripts\installJawsScripts.cmd"; Parameters: "-bNvda -bQuiet"; WorkingDir: "{app}"; \
   Description: "{code:labelNvda}"; \
-  Flags: postinstall skipifsilent runhidden runasoriginaluser waituntilterminated unchecked; Check: isReinstallNvda
+  Flags: postinstall runhidden runasoriginaluser waituntilterminated unchecked; Check: homerFinishRuns and isReinstallNvda
 
 Filename: "{cmd}"; \
   Parameters: "/c """"{app}\scripts\installOllama.cmd"""" noPause reinstall";  \
   WorkingDir: "{app}"; \
   Description: "{code:descOllama}"; \
-  Flags: postinstall skipifsilent runascurrentuser unchecked; Check: ollamaIsCurrent
+  Flags: postinstall runascurrentuser unchecked; Check: homerFinishRuns and ollamaIsCurrent
 
 Filename: "{cmd}"; \
   Parameters: "/c """"{app}\scripts\installPython.cmd"""" noPause";  \
   WorkingDir: "{app}"; \
   Description: "{code:descPython}"; \
-  Flags: postinstall skipifsilent runascurrentuser unchecked; Check: pythonIsCurrent
+  Flags: postinstall runascurrentuser unchecked; Check: homerFinishRuns and pythonIsCurrent
 
 Filename: "{cmd}"; \
   Parameters: "/c """"{app}\scripts\installCodeModel.cmd"""" noPause";  \
   WorkingDir: "{app}"; \
   Description: "{code:descCodeModel}"; \
-  Flags: postinstall skipifsilent runascurrentuser unchecked; Check: codeModelIsCurrent
+  Flags: postinstall runascurrentuser unchecked; Check: homerFinishRuns and codeModelIsCurrent
 
 Filename: "{cmd}"; \
   Parameters: "/c """"{app}\scripts\installTranslateModel.cmd"""" noPause";  \
   WorkingDir: "{app}"; \
   Description: "{code:descTranslateModel}"; \
-  Flags: postinstall skipifsilent runascurrentuser unchecked; Check: translateModelIsCurrent
+  Flags: postinstall runascurrentuser unchecked; Check: homerFinishRuns and translateModelIsCurrent
 
 
 ; ---- After the components: what to do now ----
@@ -484,11 +484,11 @@ Filename: "{cmd}"; \
 Filename: "{cmd}"; \
   Parameters: "/c md ""{localappdata}\EdSharp\logs"" 2>nul & echo launch > ""{localappdata}\EdSharp\logs\EdSharp_launch.flag"""; \
   Description: "Launch EdSharp (desktop hotkey Alt+Control+E)"; \
-  Flags: postinstall skipifsilent runhidden runasoriginaluser
+  Flags: postinstall runhidden runasoriginaluser; Check: homerLaunchWanted
 
 Filename: "{app}\help\EdSharp.htm"; \
   Description: "Open the user guide (F1 in EdSharp)"; \
-  Flags: postinstall skipifsilent shellexec nowait runasoriginaluser unchecked
+  Flags: postinstall shellexec nowait runasoriginaluser unchecked; Check: homerFinishRuns
 
 ; The results summary is NOT listed here. It is not an option -- it always
 ; runs, and it must run last of all -- so it is started from code at the
@@ -1171,9 +1171,11 @@ end;
 
 // Both conditions in one identifier, because a Check clause names one of our
 // functions rather than taking an expression.
+//  NOT IN A /DEFAULT RUN (4 December 2026): there the finish page's own JAWS box runs, as Enter would run it
+//  (homerFinishRuns), so this twin steps aside rather than install the scripts twice.
 function jawsAndSilent(): boolean;
 begin
-  result := haveJaws and WizardSilent;
+  result := haveJaws and WizardSilent and not homerDefaults();
 end;
 
 { The JAWS outcome, read from the result file the script writes -- because
@@ -1410,6 +1412,15 @@ begin
   end;
 end;
 
+function InitializeSetup(): Boolean;
+{ /DEFAULT IS ENTER ON EVERY SCREEN (kit 1.377.0, 4 December 2026): setup /default starts itself again silently
+   (homerStartForDefaults), and that run takes every default box, shows the Results box and then starts the program,
+   as the Homer Suite installer's /silent /default does for each app. }
+begin
+  Result := True;
+  if homerStartForDefaults() then Result := False;
+end;
+
 procedure DeinitializeSetup();
 var
   iJaws: integer;
@@ -1418,7 +1429,9 @@ begin
   // Nothing to report if nothing was installed, and nobody to read it in a
   // silent installation, where a message box would wait forever for a click
   // that a script cannot give.
-  if (not gbInstalled) or WizardSilent then
+  //  A SILENT /DEFAULT RUN SHOWS ITS RESULTS (4 December 2026, kit 1.377.0): homerResultsShown is true with screens,
+  //  and in a /silent /default run, which a person is watching; the launch that follows the box comes with it.
+  if (not gbInstalled) or not homerResultsShown() then
     Exit;
 
   sBreak := Chr(13) + Chr(10);

@@ -2,6 +2,12 @@
 
 
 
+## 4 December 2026 -- /default installs the optional tools too
+
+- **`setup /default` now takes every default, as Enter on every screen does:** the optional tools and models marked on the finish page are installed or updated, the Results box is shown, and EdSharp starts when you close it. Until now a silent install skipped every optional component, so the Homer Suite installer installed EdSharp alone, with none of its tools.
+- **Installed by the Homer Suite installer, it shows its Results box and then starts,** as pressing Enter on every screen would. The suite runs each app's setup with `/silent /default`, and a run like that now shows the box, since a person is watching it. Only `/verysilent` still keeps the box to the setup log.
+- Needs HomerDev 1.377.0.
+
 ## 3 December 2026, night -- Shift+F10 offers every command without a key
 
 - **Shift+F10, or the Applications key, opens the Homer Context Menu:** every command that has no key, each with a letter to press, such as P for Print. The rest are grouped as on the menu bar (Format, Help), each group under its usual letter. Pause on an item to hear its description. DbDo and FileDir do the same.
