@@ -1009,10 +1009,10 @@ public MenuStrip menuMain;
 public ToolStripMenuItem menuFile, menuFileNew, menuFileNewFromClipboard, menuFileOpen, menuFileOpenOtherFormat, menuFileOpenAgain, menuFileRecent, menuFileSetFavorite, menuFileClearFavorite, menuFileListFavorites, menuFileFind, menuFileSave, menuFileSaveAs, menuFileSaveCopy, menuFileExport, menuFileRename, menuFileProperties, menuFileMailBody, menuFilePrint, menuFileRun, menuFileCurrentWindows, menuFileClose, menuFileCloseAllButCurrentWindow, menuFileExit;
 public ToolStripMenuItem menuEdit, menuEditSelectAll, menuEditUnselectAll, menuEditCopy, menuEditCopyAppend, menuEditCopyRichText, menuEditCut, menuEditCutAppend, menuEditPaste, menuEditPasteMarkdown, menuEditMergeFile, menuEditUndo, menuEditRedo, menuEditStartSelection, menuEditCompleteSelection, menuEditReselect, menuEditCopyAll, menuEditSelectChunk, menuEditAppendFromClipboard, menuEditQuote, menuEditUnquote, menuEditUpperCase, menuEditLowerCase, menuEditProperCase, menuEditSwapCase, menuEditYieldEncoding, menuEditJoinLines, menuEditHardLineBreak, menuEditEnterNewLine, menuEditIndentNewLine, menuEditIndentNewLinePrior, menuEditIndent, menuEditOutdent, menuEditAlign, menuEditIndentMode, menuEditJustify, menuEditStyle, menuEditBaseline, menuEditSetSelectionFont, menuEditSaveClipboard, menuEditAppendClipboard, menuEditClearClipboard;
 public ToolStripMenuItem menuDelete, menuDeleteReplaceRegular, menuDeleteReplaceWithRegExp, menuDeleteHardLine, menuDeleteParagraph, menuDeleteLine, menuDeleteRight, menuDeleteLeft, menuDeleteDown, menuDeleteUp, menuDeleteFile, menuDeleteTrimBlanks;
-public ToolStripMenuItem menuNavigate, menuNavigateForwardFind, menuNavigateReverseFind, menuNavigateForwardFindWithRegExp, menuNavigateReverseFindWithRegExp,  menuNavigateForwardFindAtCursor, menuNavigateReverseFindAtCursor, menuNavigateForwardFindAgain, menuNavigateReverseFindAgain, menuNavigateJumpToLine, menuNavigateJumpToLineAgain, menuNavigateGoToPercent, menuNavigateGoToPercentAgain, menuNavigateGoToPart, menuNavigateSetBookmark, menuNavigateClearBookmark, menuNavigateGoToBookmark, menuNavigateHomeCharacter, menuNavigateEndCharacter, menuNavigateStartTag, menuNavigateEndTag,  menuNavigateNextJustify, menuNavigatePriorJustify, menuNavigateNextStyle, menuNavigatePriorStyle, menuNavigateNextBaseline, menuNavigatePriorBaseline, menuNavigateNextFont, menuNavigatePriorFont, menuNavigateRightBrace, menuNavigateNextBlock, menuNavigatePriorBlock, menuNavigateLeftBrace, menuNavigateNextIndent, menuNavigatePriorIndent, menuNavigateNextChunk,  menuNavigatePriorChunk, menuNavigateNextSentence, menuNavigatePriorSentence, menuNavigateNextParagraph, menuNavigatePriorParagraph, menuNavigateNextPart, menuNavigatePriorPart, menuNavigateNextSection, menuNavigatePriorSection, menuNavigateGoToSection, menuNavigateGoToContents, menuNavigateSearchForTopic, menuNavigateGoToStartOfSelection;
+public ToolStripMenuItem menuNavigate, menuNavigateForwardFind, menuNavigateReverseFind, menuNavigateForwardFindWithRegExp, menuNavigateReverseFindWithRegExp,  menuNavigateForwardFindAtCursor, menuNavigateReverseFindAtCursor, menuNavigateForwardFindAgain, menuNavigateReverseFindAgain, menuNavigateJumpToLine, menuNavigateJumpToLineAgain, menuNavigateGoToPercent, menuNavigateGoToPercentAgain, menuNavigateGoToPart, menuNavigateSetBookmark, menuNavigateClearBookmark, menuNavigateGoToBookmark, menuNavigateHomeCharacter, menuNavigateEndCharacter, menuNavigateStartTag, menuNavigateEndTag,  menuNavigateNextJustify, menuNavigatePriorJustify, menuNavigateNextStyle, menuNavigatePriorStyle, menuNavigateNextBaseline, menuNavigatePriorBaseline, menuNavigateNextFont, menuNavigatePriorFont, menuNavigateRightBrace, menuNavigateNextBlock, menuNavigatePriorBlock, menuNavigateLeftBrace, menuNavigateNextIndent, menuNavigatePriorIndent, menuNavigateNextSentence, menuNavigatePriorSentence, menuNavigateNextParagraph, menuNavigatePriorParagraph, menuNavigateNextPart, menuNavigatePriorPart, menuNavigateNextSection, menuNavigatePriorSection, menuNavigateGoToSection, menuNavigateGoToContents, menuNavigateSearchForTopic, menuNavigateGoToStartOfSelection;
 public ToolStripMenuItem menuQuery, menuQueryAddress, menuQueryPosition, menuQueryBraces, menuQueryBlock, menuQueryIndent, menuQueryPath, menuQueryTopic, menuQueryYield, menuQueryStatus, menuQueryCompiler, menuQuerySelected, menuQueryChunk, menuQueryReadAll, menuQueryWindowsOpen, menuQueryClipboard, menuQueryTime, menuQueryStyles;
 public ToolStripMenuItem menuMisc, menuMiscSetDefaultFont, menuMiscConfigurationOptions, menuMiscResetConfiguration, menuMiscGoToFolder, menuMiscGoToSpecialFolder, menuMiscWordWrap, menuMiscUnwrap, menuMiscEnvironmentVariables, menuMiscSpellCheck, menuMiscThesaurus, menuMiscLookupTerm, menuMiscTranslateLanguage, menuMiscGuardDocument, menuMiscNoGuard, menuMiscPyBrace, menuMiscPyDent, menuMiscInferIndent, menuMiscFormatCode, menuMiscRepeatLine, menuMiscSectionBreak, menuMiscPathToClipboard, menuMiscPathList, menuMiscInsertTime, menuMiscCalculateDate, menuMiscHTMLFormat, menuMiscMarkdownToText, menuMiscHtmlToMarkdown, menuMiscHtmlToText, menuMiscPreviewMarkdown, menuMiscPreviewMarkdownBrowser, menuMiscCheckMarkdown, menuMiscRunCodeBlocks, menuMiscChatWithAI, menuMiscChatWithDocument, menuMiscTextConvert, menuMiscTextCombine, menuMiscTextContents, menuMiscYieldWithRegExp, menuMiscExtractWithRegExp, menuMiscRunAtCursor, menuMiscSpecialCharacter, menuMiscEvaluateExpression, menuMiscReplaceTokens, menuMiscTransformFiles, menuMiscGoToEnvironment, menuMiscCompile, menuMiscPickCompiler, menuMiscPromptCommand, menuMiscReviewOutput, menuMiscSaveScript, menuMiscInvokeScript, menuMiscViewScript, menuMiscKeepUniqueItems, menuMiscNumberItems, menuMiscOrderItems, menuMiscReverseItems, menuMiscListDifferentItems, menuMiscQueryCommonItems, menuMiscExplorerFolder, menuMiscCommandPrompt, menuMiscShowInFileDir, menuMiscBurnToCD, menuMiscWebDownload;
-public ToolStripMenuItem menuWindowNext, menuWindowPrior, menuWindowArrangeIcons, menuWindowCascade, menuWindowTileHorizontal, menuWindowTileVertical;
+public ToolStripMenuItem menuWindowNext, menuWindowPrior, menuWindowBack, menuWindowForward, menuWindowArrangeIcons, menuWindowCascade, menuWindowTileHorizontal, menuWindowTileVertical;
 public ToolStripMenuItem menuHelpWhatThisDoes, menuHelpWhereAmI;
 public ToolStripMenuItem menuHelp, menuHelpAbout, menuHelpDocumentation, menuHelpTutorial, menuHelpHistoryOfChanges, menuHelpReadMe, menuHelpHotkeys, menuHelpSamplePrograms, menuHelpCopyLog, menuHelpKeyDescriber, menuHelpHotKeySummary, menuHelpAlternateMenu, menuHelpContextMenu, menuHelpWindowsContextMenu, menuHelpSendToMenu, menuHelpElevateVersion;
 public StatusStrip statusBar;
@@ -1022,6 +1022,8 @@ public EdSharpFrame() {
 SectionBreak = Util.Literalize(App.ReadOption("SectionBreak", SectionBreak));
 this.SuspendLayout();
 this.IsMdiContainer = true;
+// Every window that stays in front is a visit, for Go Back and Go Forward (7 December 2026).
+Homer.WindowHistory.attachFrame(this);
 menuMain = CreateMainMenu();
 //menuMain.ShowItemToolTips = true;
 menuMain.AccessibleRole = AccessibleRole.MenuBar;
@@ -1164,8 +1166,9 @@ menuNavigateRightBrace = CreateMenuItem("Right Brace", "Control+Shift+OemCloseBr
 menuNavigateLeftBrace = CreateMenuItem("Left Brace", "Control+Shift+OemOpenBrackets", menuItem_Click, "child silent");
 menuNavigateNextIndent = CreateMenuItem("Next Indent", "Control+I", menuItem_Click, "child silent");
 menuNavigatePriorIndent = CreateMenuItem("Previous Indent", "Control+Shift+I", menuItem_Click, "child silent");
-menuNavigateNextChunk = CreateMenuItem("Next Chunk", "Alt+Right", menuItem_Click, "child silent");
-menuNavigatePriorChunk = CreateMenuItem("Previous Chunk", "Alt+Left", menuItem_Click, "child silent");
+// NEXT AND PREVIOUS CHUNK RETIRED (7 December 2026, Jamal: "moving by chunk ... has never been used, so drop it and make
+// the keys available"). Alt+RightArrow and Alt+LeftArrow now go forward and back through the windows visited, as in
+// every Homer MDI app. The chunk at the cursor stays: Select Chunk, Say Chunk, Find at Cursor and Run Chunk use it.
 menuNavigateNextSentence = CreateMenuItem("Next Sentence", "Alt+Down", menuItem_Click, "child silent");
 menuNavigatePriorSentence = CreateMenuItem("Previous Sentence", "Alt+Up", menuItem_Click, "child silent");
 menuNavigateNextParagraph = CreateMenuItem("Next Paragraph", "Control+Down", menuItem_Click, "child silent");
@@ -1182,7 +1185,7 @@ menuNavigateGoToSection= CreateMenuItem("Go to Section", "F6", menuItem_Click, "
 menuNavigateGoToContents = CreateMenuItem("Go to Contents", "Shift+F6", menuItem_Click, "child speak");
 menuNavigateSearchForTopic = CreateMenuItem("Search for Topic ...", "Alt+F6", menuItem_Click, "child silent");
 menuNavigateGoToStartOfSelection = CreateMenuItem("Go to Start of Selection", "Alt+Shift+F8", menuItem_Click, "child speak");
-menuNavigate.DropDownItems.AddRange(new ToolStripItem[] {menuNavigateForwardFind, menuNavigateReverseFind, menuNavigateForwardFindWithRegExp, menuNavigateReverseFindWithRegExp,  menuNavigateForwardFindAtCursor, menuNavigateReverseFindAtCursor, menuNavigateForwardFindAgain, menuNavigateReverseFindAgain, menuNavigateJumpToLine, menuNavigateGoToPercent, menuNavigateGoToPart, menuNavigateSetBookmark, menuNavigateClearBookmark, menuNavigateGoToBookmark, menuNavigateHomeCharacter, menuNavigateEndCharacter, menuNavigateStartTag, menuNavigateEndTag,  menuNavigateNextJustify, menuNavigatePriorJustify, menuNavigateNextStyle, menuNavigatePriorStyle, menuNavigateNextBaseline, menuNavigatePriorBaseline, menuNavigateNextFont, menuNavigatePriorFont, menuNavigateRightBrace, menuNavigateLeftBrace, menuNavigateNextIndent, menuNavigatePriorIndent, menuNavigateNextChunk,  menuNavigatePriorChunk, menuNavigateNextSentence, menuNavigatePriorSentence, menuNavigateNextParagraph, menuNavigatePriorParagraph, menuNavigateNextPart, menuNavigatePriorPart, menuNavigateNextSection, menuNavigatePriorSection, menuNavigateGoToSection, menuNavigateGoToContents, menuNavigateSearchForTopic, menuNavigateGoToStartOfSelection});
+menuNavigate.DropDownItems.AddRange(new ToolStripItem[] {menuNavigateForwardFind, menuNavigateReverseFind, menuNavigateForwardFindWithRegExp, menuNavigateReverseFindWithRegExp,  menuNavigateForwardFindAtCursor, menuNavigateReverseFindAtCursor, menuNavigateForwardFindAgain, menuNavigateReverseFindAgain, menuNavigateJumpToLine, menuNavigateGoToPercent, menuNavigateGoToPart, menuNavigateSetBookmark, menuNavigateClearBookmark, menuNavigateGoToBookmark, menuNavigateHomeCharacter, menuNavigateEndCharacter, menuNavigateStartTag, menuNavigateEndTag,  menuNavigateNextJustify, menuNavigatePriorJustify, menuNavigateNextStyle, menuNavigatePriorStyle, menuNavigateNextBaseline, menuNavigatePriorBaseline, menuNavigateNextFont, menuNavigatePriorFont, menuNavigateRightBrace, menuNavigateLeftBrace, menuNavigateNextIndent, menuNavigatePriorIndent, menuNavigateNextSentence, menuNavigatePriorSentence, menuNavigateNextParagraph, menuNavigatePriorParagraph, menuNavigateNextPart, menuNavigatePriorPart, menuNavigateNextSection, menuNavigatePriorSection, menuNavigateGoToSection, menuNavigateGoToContents, menuNavigateSearchForTopic, menuNavigateGoToStartOfSelection});
 //Homer.LbcAsk.message("Navigate.", menuNavigate.DropDownItems.Count);
 
 menuQuery = CreateMenu("&Query");
@@ -1294,6 +1297,9 @@ menuMisc.DropDownItems.AddRange(new ToolStripItem[] {menuMiscSetDefaultFont, men
 // Windows and Close Window on the File menu. Each has a function key or Tab, so none takes a letter.
 menuWindowNext = CreateMenuItem("Next Window", "Control+Tab", menuItem_Click, "child speak");
 menuWindowPrior = CreateMenuItem("Previous Window", "Control+Shift+Tab", menuItem_Click, "child speak");
+// GO BACK AND GO FORWARD (7 December 2026): the windows visited, through the kit's WindowHistory, as in DbDo and FileDir.
+menuWindowBack = CreateMenuItem("Go Back", "Alt+Left", menuItem_Click, "child silent");
+menuWindowForward = CreateMenuItem("Go Forward", "Alt+Right", menuItem_Click, "child silent");
 // RETIRED (25 November 2026, the menu review Jamal asked for): Arrange Icons, Cascade, Tile Horizontal, Tile Vertical and
 // Burn to CD. The four layouts arrange windows on the screen, which a screen reader user does not see, and every window
 // opens maximized; they also held four F11 keys, the version family. Burning a CD is rare work now. They stay made, with
@@ -1304,6 +1310,9 @@ menuWindowTileHorizontal = CreateMenuItem("Tile Horizontal", "", menuItem_Click,
 menuWindowTileVertical = CreateMenuItem("Tile Vertical", "", menuItem_Click, "child speak");
 int iAt = menuFile.DropDownItems.IndexOf(menuFileCurrentWindows) + 1;
 menuFile.DropDownItems.Insert(iAt, menuWindowPrior);
+iAt = menuFile.DropDownItems.IndexOf(menuWindowPrior) + 1;
+menuFile.DropDownItems.Insert(iAt, menuWindowBack);
+menuFile.DropDownItems.Insert(iAt + 1, menuWindowForward);
 menuFile.DropDownItems.Insert(iAt, menuWindowNext);
 
 menuHelp = CreateMenu("&Help");
@@ -2396,8 +2405,6 @@ static readonly string[] aCommandSummaries = new string[] {
 "Home Character\tAlt+Home, Go to first non-blank character of line and read it",
 "Next Word\tControl+RightArrow, Go to next word and read it",
 "Previous Word\tControl+LeftArrow, Go to previous word and read it",
-"Next Chunk\tAlt+RightArrow, Go to next chunk and read it",
-"Previous Chunk\tAlt+LeftArrow, Go to previous chunk and read it",
 "Next Sentence\tAlt+DownArrow, Go to next sentence and read it",
 "Previous Sentence\tAlt+UpArrow, Go to previous sentence and read it",
 "Next Paragraph\tControl+DownArrow, Go to next paragraph and read it",
@@ -2470,6 +2477,8 @@ static readonly string[] aCommandSummaries = new string[] {
 "Environment Variables\tControl+E, Change Windows environment variables for the current process, user, or system",
 "Next Window\tControl+Tab, Cycle to next editing window",
 "Previous Window\tControl+Shift+Tab, Cycle to previous editing window",
+"Go Back\tAlt+LeftArrow, Go back to the window visited before this one",
+"Go Forward\tAlt+RightArrow, Go forward to the window left by Go Back",
 "Say Windows Open\tShift+F4, Say titles of current editing windows",
 "Current Windows\tF4, Activate an editing window from a list of those currently open",
 "Close Window\tControl+F4, Close current editing window",
@@ -4161,32 +4170,9 @@ rtb.Index = 0;
 }
 
 if (menuItem == menuMiscRunAtCursor) {
-if (rtb.SelectionLength == 0) {
-sTitle = "Run Chunk at Cursor";
-object[] a = GetChunk();
-sText = (string) a[1];
-}
-else {
-sTitle = "Run Selected at Cursor";
-sText = rtb.SelectedText;
-}
-
-sLabel = "Path";
-sReplace = "";
-sMatch = "(\r|\n)";
-sText = Util.RegExpReplaceCase(sText, sMatch, sReplace);
-sMatch = "^(\\<| )+";
-sText = Util.RegExpReplaceCase(sText, sMatch, sReplace);
-sMatch = "(\\>| |\\.)+$";
-sText = Util.RegExpReplaceCase(sText, sMatch, sReplace);
-
-if (sText.Contains("://")) sText = sText.Trim(); //do nothing
-else if (sText.ToLower().StartsWith("www.")) sText = "http://" + sText;
-else if (sText.Contains("@") && !sText.ToLower().StartsWith("mailto")) sText = "MailTo:" + sText;
-
-sResult = Homer.LbcAsk.input(sTitle, sLabel, sText).Trim();
-if (sResult.Length == 0) return;
-Process.Start(sResult);
+// ONE RUN AT CURSOR (7 December 2026): the kit's LbcRun, which Shift+F5 also runs in every Lbc text box of every Homer
+// app, so the chunk, the tidying and the confirming box are the same everywhere.
+Homer.LbcRun.atCursor(rtb.SelectedText, rtb.Text, rtb.SelectionStart);
 }
 
 if (menuItem == menuMiscSpecialCharacter) {
@@ -5306,14 +5292,6 @@ rtb.Index = 0;
 else AddMessage(GetDelta(iLevels, i));
 //Util.Say(rtb.RowText);
 Util.Say(rtb.RowText);
-}
-
-if (menuItem == menuNavigateNextChunk) {
-NavigateNextMatch(App.MatchChunk);
-}
-
-if (menuItem == menuNavigatePriorChunk) {
-NavigatePriorMatch(App.MatchChunk);
 }
 
 if (menuItem == menuNavigateNextSentence) {
@@ -6866,6 +6844,14 @@ AddMessage("Done", true);
 }
 if (menuItem == menuWindowNext) {
 NextWindow();
+}
+
+if (menuItem == menuWindowBack) {
+Homer.WindowHistory.goWindow(this, -1);
+}
+
+if (menuItem == menuWindowForward) {
+Homer.WindowHistory.goWindow(this, 1);
 }
 
 if (menuItem == menuWindowPrior) {

@@ -66,7 +66,7 @@ Hear=Section four. Staffing.
 
 [step]
 
-Say=The document's shape is a set of keys too. Control plus Down Arrow is the next paragraph; Alt plus Right Arrow the next chunk, read as you land on it; Control plus Right Arrow the next word.
+Say=The document's shape is a set of keys too. Control plus Down Arrow is the next paragraph; Alt plus Down Arrow the next sentence; Control plus Right Arrow the next word.
 Key=
 Hear=
 

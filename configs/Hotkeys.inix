@@ -159,8 +159,6 @@ End Character=Alt+End, Go to last non-blank character of line and read it
 Home Character=Alt+Home, Go to first non-blank character of line and read it
 Next Word=Control+RightArrow, Go to next word and read it
 Previous Word=Control+LeftArrow, Go to previous word and read it
-Next Chunk=Alt+RightArrow, Go to next chunk and read it
-Previous Chunk=Alt+LeftArrow, Go to previous chunk and read it
 Next Sentence=Alt+DownArrow, Go to next sentence and read it
 Previous Sentence=Alt+UpArrow, Go to previous sentence and read it
 Next Paragraph=Control+DownArrow, Go to next paragraph and read it
@@ -243,6 +241,8 @@ Environment Variables=Control+E, Change Windows environment variables for this p
 
 Next Window=Control+Tab, Switch to the next window
 Previous Window=Control+Shift+Tab, Switch to the previous window
+Go Back=Alt+LeftArrow, Go back to the window visited before this one
+Go Forward=Alt+RightArrow, Go forward to the window left by Go Back
 Say Windows Open=Shift+F4, Say how many windows are open, and their titles
 Current Windows=F4, Switch to a window you pick from the list
 Close Window=Control+F4, Close the current window

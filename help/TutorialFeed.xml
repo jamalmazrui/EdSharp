@@ -5,7 +5,7 @@
     <link>Tutorials.htm</link>
     <description>Spoken walks through EdSharp, the text and code editor for working by ear. Ten walks, each under five minutes, in the order a new person meets them.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 29 Nov 2026 23:27:28 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 07 Dec 2026 15:17:17 +0000</lastBuildDate>
     <itunes:author>Jamal Mazrui</itunes:author>
     <itunes:explicit>false</itunes:explicit>
     <itunes:category text="Technology"/>
@@ -51,8 +51,8 @@
       <description>A long document is open in EdSharp. Full transcript: Tutorials.htm#0d-4-find-your-way-in-a-long-document</description>
       <link>Tutorials.htm#0d-4-find-your-way-in-a-long-document</link>
       <guid isPermaLink="false">homer-tutorial_4_find_your_way_in_a_long_document</guid>
-      <enclosure url="tutorials/4_Find_Your_Way_in_a_Long_Document.mp3" length="1438805" type="audio/mpeg"/>
-      <itunes:duration>00:03:36</itunes:duration>
+      <enclosure url="tutorials/4_Find_Your_Way_in_a_Long_Document.mp3" length="1430717" type="audio/mpeg"/>
+      <itunes:duration>00:03:35</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
     <item>

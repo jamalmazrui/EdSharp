@@ -1,8 +1,8 @@
 ﻿# EdSharp Hotkeys
 
-**Version 5.0.193**  
+**Version 5.0.194**  
 
-Generated from the key file on 4 December 2026. Do not edit this page; edit the key file in configs and build again.
+Generated from the key file on 7 December 2026. Do not edit this page; edit the key file in configs and build again.
 
 Every EdSharp command, given three ways so you can find a command however you think of it. Press Control+F1 to turn on the Key Describer, which says a command's name, key and description instead of running it, and Alt+F10 for the Alternate Menu, which lists every command and finds one by a former name too.
 
@@ -72,6 +72,8 @@ Commands in alphabetical order.
 - **Forward Find at Cursor**, Alt+F3 -- Search forward for chunk or selected text
 - **Forward Find with Regex**, Control+F3 -- Search forward for regular expression in all or selected text
 - **Frequently Asked Questions**, no key -- Open the answers to frequently asked questions
+- **Go Back**, Alt+LeftArrow -- Go back to the window visited before this one
+- **Go Forward**, Alt+RightArrow -- Go forward to the window left by Go Back
 - **Go to Contents**, Shift+F6 -- Go to topic in table of contents from section in body
 - **Go to Environment**, Control+Shift+F12 -- Go to the current compiler's interactive environment
 - **Go to Part**, Alt+Shift+G -- Pick a part to go to
@@ -118,7 +120,6 @@ Commands in alphabetical order.
 - **New from Clipboard**, Control+Shift+N -- Open a new editing window containing clipboard text
 - **Next Alignment**, Control+RightBracket -- Go to next change in justification
 - **Next Baseline**, Control+6 -- Go to next change in baseline
-- **Next Chunk**, Alt+RightArrow -- Go to next chunk and read it
 - **Next Font**, Control+Dash -- Go to next change in font
 - **Next Indent**, Control+I -- Go to the next change in indentation
 - **Next Paragraph**, Control+DownArrow -- Go to next paragraph and read it
@@ -147,7 +148,6 @@ Commands in alphabetical order.
 - **Preview Markdown in Web Browser**, no key -- Show this Markdown as a formatted page in your web browser
 - **Previous Alignment**, Control+LeftBracket -- Go to previous change in justification
 - **Previous Baseline**, Control+Shift+6 -- Go to previous change in baseline
-- **Previous Chunk**, Alt+LeftArrow -- Go to previous chunk and read it
 - **Previous Font**, Control+Shift+Dash -- Go to previous change in font
 - **Previous Indent**, Control+Shift+I -- Go to the previous change in indentation
 - **Previous Paragraph**, Control+UpArrow -- Go to previous paragraph and read it
@@ -275,7 +275,7 @@ The same commands, in alphabetical order of the key that runs them.
 - **Alt+Home** -- Home Character: Go to first non-blank character of line and read it
 - **Alt+I** -- Say Indentation: Say the current line's indentation
 - **Alt+L** -- List Favorites: Open a file from the list of favorites
-- **Alt+LeftArrow** -- Previous Chunk: Go to previous chunk and read it
+- **Alt+LeftArrow** -- Go Back: Go back to the window visited before this one
 - **Alt+LeftBracket** -- Convert to PyDent: Convert PyBrace or Python code to indented PyDent form
 - **Alt+O** -- Open Again: Reload the current file from disk
 - **Alt+P** -- Say Path: Say the full path of the current file
@@ -283,7 +283,7 @@ The same commands, in alphabetical order of the key that runs them.
 - **Alt+PageUp** -- Previous Part: Go to previous match of NavigatePart setting
 - **Alt+Period** -- Next Style: Go to the next change in style
 - **Alt+R** -- Recent Files: Open a file from the list of those recently used
-- **Alt+RightArrow** -- Next Chunk: Go to next chunk and read it
+- **Alt+RightArrow** -- Go Forward: Go forward to the window left by Go Back
 - **Alt+RightBracket** -- Infer Indent: Infer the current document's indent unit, or set it on a second press
 - **Alt+S** -- Save Script: Save all or selected text to a script file
 - **Alt+Shift+0** -- Reset Configuration: Revert to default options, or define a new compiler configuration
@@ -572,20 +572,20 @@ Grouped by the modifier key a command starts with.
 - **Alt+End** -- End Character
 - **Alt+F4** -- Exit EdSharp
 - **Alt+F3** -- Forward Find at Cursor
+- **Alt+LeftArrow** -- Go Back
+- **Alt+RightArrow** -- Go Forward
 - **Alt+Home** -- Home Character
 - **Alt+RightBracket** -- Infer Indent
 - **Alt+V** -- Invoke Script
 - **Alt+B** -- List Bookmarks
 - **Alt+L** -- List Favorites
 - **Alt+F7** -- Lookup Term
-- **Alt+RightArrow** -- Next Chunk
 - **Alt+PageDown** -- Next Part
 - **Alt+DownArrow** -- Next Sentence
 - **Alt+Period** -- Next Style
 - **Alt+O** -- Open Again
 - **Alt+Backslash** -- Open in Explorer
 - **Alt+F12** -- Play Tutorials
-- **Alt+LeftArrow** -- Previous Chunk
 - **Alt+PageUp** -- Previous Part
 - **Alt+UpArrow** -- Previous Sentence
 - **Alt+Comma** -- Previous Style

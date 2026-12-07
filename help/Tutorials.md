@@ -1543,7 +1543,7 @@ Screen reader:
 
 ### Step 11
 
-The document's shape is a set of keys too. Control plus Down Arrow is the next paragraph; Alt plus Right Arrow the next chunk, read as you land on it; Control plus Right Arrow the next word.
+The document's shape is a set of keys too. Control plus Down Arrow is the next paragraph; Alt plus Down Arrow the next sentence; Control plus Right Arrow the next word.
 
 ### Step 12: Alt+A
 

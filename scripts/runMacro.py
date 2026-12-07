@@ -38,6 +38,18 @@ Each line is one of these, matched in this order:
     Wait <seconds>              waits before the next step
     Wait for window <text>      the same as Expect window
 
+A SCRATCH COPY, SO A TEST MAY CHANGE THINGS (5 December 2026, Jamal: "add a script to the next DbDo build_release
+process that opens DbDo; opens the JobTrail database; opens a table; searches for a record; goes to a related record;
+adds a record; closes DbDo"). A test that adds a record must not add it to a database a person keeps, nor to the
+template the app ships. A header line names what to copy, relative to the app's folder:
+
+    Scratch = templates\JobTrail
+
+Before each play the file or folder is copied afresh to logs\<App>-scratch-<macro>, the old copy removed first, and
+{scratch} in any step stands for that copy's full path ({project} for the app's folder), so a step can type it:
+
+    Type "{scratch}\JobTrail.db"
+
 WHAT IS HIDDEN FROM THE PERSON. Nothing in a macro says how long anything takes. Before each key the runner waits for
 the reader to fall quiet; after it, it listens until the reader has finished, up to fifteen seconds; a window is given
 five more seconds to appear. The kit's recordWalk does the pressing, the listening, the recording and the writing
@@ -266,9 +278,9 @@ def translate(lSteps, dCommands, dReader, sApp):
     """([walk step dictionaries], [problems]). Each step: sKey, sType, iPress, sSay, lHear, lWindow, lFocus, nPause."""
     lWalk, lsProblems = [], []
     nPause = 0.0
-    def addStep(sSay, sKey="", sType="", iPress=1):
+    def addStep(sSay, sKey="", sType="", iPress=1, bKeys=False):
         nonlocal nPause
-        lWalk.append({"sKey": sKey, "sType": sType, "iPress": iPress, "sSay": sSay, "lHear": [], "lWindow": [], "lFocus": [], "nPause": nPause})
+        lWalk.append({"sKey": sKey, "sType": sType, "bKeys": bKeys, "iPress": iPress, "sSay": sSay, "lHear": [], "lWindow": [], "lFocus": [], "nPause": nPause})
         nPause = 0.0
     def expect(iLine, sKind, sText):
         if not lWalk:
@@ -285,6 +297,7 @@ def translate(lSteps, dCommands, dReader, sApp):
         lWalk[-1]["lWindow"].append("Alternate Menu")
         addStep(sText + ": filter the list", sKey="Control+F")
         addStep(sText + ": its name", sType=sShown + ",", sKey="Enter")
+        lWalk[-1]["lStopIf"] = ["0 matches"]   # not in the menu now: stop, rather than run whatever is selected
         addStep(sText + ": run it", sKey="Enter", iPress=iPress)
     def runReader(iLine, sName, sText, iPress):
         sScript = re.sub(r"\s+", "", sName).lower()
@@ -323,6 +336,15 @@ def translate(lSteps, dCommands, dReader, sApp):
         elif sVerb == "start":
             if sArg and sArg.lower() != sApp.lower(): lsProblems.append("line %d: this macro plays in %s, not %s" % (iLine, sApp, sArg))
         elif sVerb == "type":
+            # TYPE PUTS TEXT IN; TYPE KEYS PRESSES IT (5 December 2026). Type sets an edit box's text whole, as
+            # recordWalk decides; "Type keys" presses each character, for a walk that tests what keystrokes do,
+            # such as an autocomplete list or a grid's type-ahead search.
+            oKeys = re.match(r'^keys\s+(.+)$', sRest, re.I)
+            if oKeys:
+                sKeysArg = oKeys.group(1).strip()
+                sKeysArg = sKeysArg[1:-1] if len(sKeysArg) >= 2 and sKeysArg[0] == sKeysArg[-1] == '"' else sKeysArg
+                addStep(sText, sType=sKeysArg, bKeys=True)
+                continue
             if not sArg: lsProblems.append("line %d: Type needs text" % iLine); continue
             addStep(sText, sType=sArg)
         elif sVerb == "wait":
@@ -339,13 +361,14 @@ def writeWalk(sPath, lWalk, sMacro, iListen):
     lsLines = ["; written by runMacro from " + sMacro + ", " + sStamp, ""]
     for dStep in lWalk:
         lsLines += ["[step]", "Say=" + dStep["sSay"]]
-        if dStep["sType"]: lsLines.append("Type=" + dStep["sType"])
+        if dStep["sType"]: lsLines.append(("TypeKeys=" if dStep.get("bKeys") else "Type=") + dStep["sType"])
         if dStep["sKey"]: lsLines.append("Key=" + dStep["sKey"])
         if dStep["iPress"] > 1: lsLines.append("Press=" + str(dStep["iPress"]))
         if dStep["nPause"]: lsLines.append("Pause=" + str(dStep["nPause"]))
         lsLines.append("Wait=" + str(iListen + (2 if dStep["iPress"] > 1 else 0)))
         lsLines += ["Hear=" + s for s in dStep["lHear"]]
-        lsLines += ["Window=" + s for s in dStep["lWindow"]] + ["Focus=" + s for s in dStep["lFocus"]] + [""]
+        lsLines += ["Window=" + s for s in dStep["lWindow"]] + ["Focus=" + s for s in dStep["lFocus"]]
+        lsLines += ["StopIf=" + s for s in dStep.get("lStopIf", [])] + [""]
     with open(sPath, "w", encoding="utf-8-sig", newline="\r\n") as fOut:
         fOut.write("\n".join(lsLines))
     return sPath
@@ -382,6 +405,41 @@ def findRecordWalk(sProject):
 
 # ---- playing ----
 
+def scratchCopy(dHeader, sProject, sApp, sMacro, bCopy=True):
+    """(the scratch copy's path, a problem or ""). The header's Scratch names a file or folder in the app's folder; it is
+    copied to logs\\<App>-scratch-<macro>-<stamp>, earlier copies removed first, when bCopy. Without Scratch, ("", "")."""
+    import shutil
+    sSource = dHeader.get("scratch", "").strip()
+    if not sSource: return "", ""
+    sFrom = os.path.normpath(os.path.join(sProject, sSource.replace("\\", os.sep).replace("/", os.sep)))
+    sName = os.path.basename(sFrom.rstrip("\\/"))
+    # A NEW FOLDER EACH PLAY (5 December 2026). The JobTrail walk's fifth play opened its fresh copy of JobTrail.db and
+    # DbDo said "actions, 1 row, filtered: job_id = 3": DbDo remembers each database's last filter by its path, in
+    # %LOCALAPPDATA%, and the copy sat at the same path as the copy the fourth play had filtered. An app may remember
+    # anything by path, so each play's copy gets a path of its own, stamped with the play's time; the earlier copies of
+    # the same macro are removed, so the logs folder holds one.
+    sPrefix = "%s-scratch-%s" % (sApp, os.path.splitext(os.path.basename(sMacro))[0])
+    sTo = os.path.join(sProject, "logs", sPrefix + "-" + sStamp)
+    sPath = sTo if os.path.isdir(sFrom) else os.path.join(sTo, sName)
+    if not os.path.exists(sFrom): return sPath, "Scratch names %s, which is not there" % sFrom
+    if not bCopy: return sPath, ""
+    try:
+        sLogs = os.path.join(sProject, "logs")
+        for sOld in os.listdir(sLogs):
+            sOldPath = os.path.join(sLogs, sOld)
+            if os.path.isdir(sOldPath) and (sOld.lower() == sPrefix.lower() or sOld.lower().startswith(sPrefix.lower() + "-")):
+                shutil.rmtree(sOldPath, ignore_errors=True)
+                logLine("scratch copy: removed the earlier copy %s" % sOldPath)
+        if os.path.isdir(sFrom): shutil.copytree(sFrom, sTo)
+        else:
+            os.makedirs(sTo, exist_ok=True)
+            shutil.copy2(sFrom, sPath)
+        logLine("scratch copy: %s copied to %s" % (sFrom, sTo))
+    except Exception as oError:
+        return sPath, "the scratch copy of %s could not be made: %s" % (sFrom, oError)
+    return sPath, ""
+
+
 def play(sMacro, bCheck=False, bHear=True, bKeep=False, sProject="", bStartProject=False):
     """Plays one macro; returns the exit code."""
     global sLogPath
@@ -406,7 +464,10 @@ def play(sMacro, bCheck=False, bHear=True, bKeep=False, sProject="", bStartProje
     sReader = readerRunning() if os.name == "nt" else ""
     dReader = readerCommands(sReader or "jaws")
     logLine("reader running: %s; %d reader commands known" % (sReader or "none", len(dReader)))
+    sScratch, sScratchProblem = scratchCopy(dHeader, sProject, sApp, sMacro, bCopy=not bCheck)
+    lSteps = [(iLine, sLine.replace("{scratch}", sScratch).replace("{project}", sProject)) for iLine, sLine in lSteps]
     lWalk, lsProblems = translate(lSteps, dCommands, dReader, sApp)
+    if sScratchProblem: lsProblems.append(sScratchProblem)
     for sProblem in lsProblems: logLine("PROBLEM " + sProblem)
     try: iListen = max(1, min(30, int(dHeader.get("listen", "") or iDefaultListen)))
     except ValueError: iListen = iDefaultListen
@@ -434,6 +495,18 @@ def play(sMacro, bCheck=False, bHear=True, bKeep=False, sProject="", bStartProje
     if bStartProject and os.path.isfile(sExe): lCommand += ["--exe", sExe]
     sayLine("Playing %s: %s in %s. Keep your hands off the keyboard; switch windows to stop." % (dHeader.get("name", os.path.basename(sMacro)), countNoun(len(lWalk), "step"), sApp))
     logLine("run: " + subprocess.list2cmdline(lCommand) + " in " + sProject)
+    # A SCRATCH WALK LEAVES THE APP AS IT FOUND IT (kit 1.411.0, 6 December 2026). After the JobTrail walk, every DbDo
+    # start opened the walk's scratch copy in C:\DbDo\logs -- Jamal's own launch after setup included -- since DbDo
+    # remembers the last database in %LOCALAPPDATA%\DbDo\DbDo.inix, and the next walk deletes that copy. So a walk
+    # with a scratch copy saves the app's settings file first and puts it back after, once the app is closed.
+    sSettings = os.path.join(os.environ.get("LOCALAPPDATA", ""), sApp, sApp + ".inix") if sScratch else ""
+    binSettings = None
+    if sSettings and os.path.isfile(sSettings):
+        try:
+            with open(sSettings, "rb") as oFile: binSettings = oFile.read()
+            logLine("settings file saved before the scratch walk: %s (%d bytes)" % (sSettings, len(binSettings)))
+        except OSError as oError:
+            logLine("settings file could not be saved before the walk: %s" % oError)
     try:
         iCode = subprocess.call(lCommand, cwd=sProject)
     except Exception:
@@ -441,6 +514,15 @@ def play(sMacro, bCheck=False, bHear=True, bKeep=False, sProject="", bStartProje
         sayLine("recordWalk could not be started; the log says why.")
         return 2
     logLine("recordWalk exit code %d" % iCode)
+    if binSettings is not None:
+        if appIsOpen(sApp):
+            logLine("settings file not put back: %s is still open, and would write its own on closing" % sApp)
+        else:
+            try:
+                with open(sSettings, "wb") as oFile: oFile.write(binSettings)
+                logLine("settings file put back as it was before the scratch walk: %s" % sSettings)
+            except OSError as oError:
+                logLine("settings file could not be put back: %s" % oError)
     return iCode
 
 
@@ -553,10 +635,20 @@ def fixedTests(sProject, fnLog=None, fnSay=None):
         sys.path.insert(0, sKit)
         import fingerprint
         oCache = fingerprint.Cache(sProject, fnLog=logLine)
-        lsInputs = [sExe, keyFileOf(sProject, sApp), os.path.join(sKit, "runMacro.py"), os.path.join(sKit, "recordWalk.py")]
+        # THE CODE, NOT THE BUILD (5 December 2026, Jamal: "fingerprint the code base, so if no code has changed, there
+        # is no need to open the window at all"). The fingerprint was of exec\<App>.exe, which every build makes anew
+        # with a new version stamped in, so sayBasics played after every build, edited or not. It is now the app's
+        # code and settings (fingerprint.codeFiles: its programs, scripts, key file, templates' settings and these
+        # tests), the kit's version, and the two scripts that play a test.
+        lsInputs = fingerprint.codeFiles(sProject) + [os.path.join(sKit, "runMacro.py"), os.path.join(sKit, "recordWalk.py")]
+        sKitVersion = ""
+        try:
+            with open(os.path.join(os.path.dirname(sKit), "version.txt"), encoding="utf-8-sig") as fIn: sKitVersion = fIn.read().strip()
+        except OSError: pass
+        logLine("live tests are fingerprinted by %d code files and kit %s" % (len(lsInputs), sKitVersion or "of unknown version"))
         lsDue = []
         for sTest in lsTests:
-            sPrint = oCache.fingerprint([s for s in lsInputs + [sTest] if s and os.path.isfile(s)])
+            sPrint = oCache.fingerprint([s for s in lsInputs + [sTest] if s and os.path.isfile(s)], ["kit " + sKitVersion])
             sKey = "live test " + os.path.basename(sTest)
             if oCache.isCurrent(sKey, sPrint, []): logLine("%s: passed with these files before; not played again" % sKey)
             else: lsDue.append((sTest, sKey, sPrint))

@@ -2,6 +2,13 @@
 
 
 
+## 7 December 2026 -- Back and forward through windows, and Run at Cursor everywhere
+
+- **Alt+LeftArrow and Alt+RightArrow go back and forward through the windows you visited**, as in a web browser and in DbDo and FileDir. Go Back and Go Forward are on the File menu, beside Next Window.
+- **Next Chunk and Previous Chunk are retired.** They were never used. The chunk at the cursor stays: Select Chunk, Say Chunk, Find at Cursor and Run at Cursor still use it.
+- **Run at Cursor is the suite's.** Shift+F5 works as before here, and now also in a text box of any dialog in any Homer program.
+- **EdSharp says when a newer version is out.** At start it checks the web without a sound; when a newer release is there, it says "Press F11 to elevate version."
+
 ## 4 December 2026, late morning -- One UAC question for the whole suite
 
 - **Installed by the Homer Suite installer, EdSharp's setup no longer asks UAC itself.** The suite answers UAC once and runs each app's setup as administrator. EdSharp's setup then waits for you to close its Results box, and the suite starts EdSharp as you.
