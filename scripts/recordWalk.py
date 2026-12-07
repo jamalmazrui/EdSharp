@@ -49,6 +49,9 @@ step under results\recordWalk-<stamp>. Exit code 0 when every step was heard as 
 """
 
 import argparse, ctypes, datetime, difflib, glob, json, os, platform, re, shutil, subprocess, sys, time, traceback, urllib.request, wave, zipfile
+# A TEST LAUNCH SAYS NOTHING ABOUT VERSIONS (kit 1.413.0): every Homer app now says "Latest version" or "F11 to elevate"
+# four seconds after it opens, which would land in a walk's recording. The apps this script starts inherit this.
+os.environ["HomerLaunchCheck"] = "0"
 
 iDefaultWait, iSampleRate, nMatchNeeded = 4, 16000, 0.6
 # Listening (3 November 2026): chunks of a quarter second; speech is a chunk louder than 0.01 (JAWS peaked 0.13 to 0.22);

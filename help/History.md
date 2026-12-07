@@ -2,6 +2,10 @@
 
 
 
+## 7 December 2026, morning -- The version answer at start
+
+- **The version answer at start is "F11 to elevate" or "Latest version".** A few seconds after the window opens, it says "F11 to elevate" when a newer release is on the web, and "Latest version" when this one is the newest; offline, nothing.
+
 ## 7 December 2026 -- Back and forward through windows, and Run at Cursor everywhere
 
 - **Alt+LeftArrow and Alt+RightArrow go back and forward through the windows you visited**, as in a web browser and in DbDo and FileDir. Go Back and Go Forward are on the File menu, beside Next Window.

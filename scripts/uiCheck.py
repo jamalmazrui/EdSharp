@@ -68,6 +68,9 @@ import subprocess
 import sys
 import time
 import traceback
+# A TEST LAUNCH SAYS NOTHING ABOUT VERSIONS (kit 1.413.0): every Homer app now says "Latest version" or "F11 to elevate"
+# four seconds after it opens, which would land in a walk's recording. The apps this script starts inherit this.
+os.environ["HomerLaunchCheck"] = "0"
 
 fStartSeconds = 8.0        # how long a program may take to show its window
 fStepSeconds = 0.6         # settle time after a keystroke
