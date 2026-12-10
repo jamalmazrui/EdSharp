@@ -175,20 +175,28 @@ rem 2026). A file that large was fetched, built or recorded, and the guard exist
 rem swept in by a folder line. But a project may mean to publish one: DbDo ships its 67 MB RadioTrail catalog, so the
 rem repository carries it too. A line naming that one file, not a folder holding it, is the deliberate choice, and it
 rem passes up to GitHub's own limit of 100 MB; over that, GitHub would refuse the push, so it stops here instead.
+rem A FILE THE REPOSITORY ALREADY CARRIES PASSES TOO (1.432.0, 9 December 2026). PodcastDirectories' 13 MB
+rem LibriVoxAudiobooks.htm was published long ago; when its durations were rewritten, the guard took the change for a
+rem fetched file and refused the whole commit. A changed file (git's status M) was published on purpose once, so only
+rem new files (status A) need naming in RepoFiles.txt; GitHub's 100 MB limit still applies to both.
 set "sBig="
-for /f "delims=" %%F in ('git diff --cached --name-only --diff-filter=AM') do (
-  if exist "%%F" if %%~zF GTR 10485760 (
+for /f "tokens=1,* delims=	" %%S in ('git diff --cached --name-status --diff-filter=AM') do (
+  if exist "%%T" if %%~zT GTR 10485760 (
     set "bNamed="
-    if exist "RepoFiles.txt" findstr /x /i /c:"%%F" "RepoFiles.txt" >nul 2>&1 && set "bNamed=1"
-    if %%~zF GTR 104857600 (
+    if /i "%%S"=="M" (
+      set "bNamed=1"
+      echo LARGE, CHANGED, already in the repository: %%T, %%~zT bytes>> "%log%"
+    )
+    if exist "RepoFiles.txt" findstr /x /i /c:"%%T" "RepoFiles.txt" >nul 2>&1 && set "bNamed=1"
+    if %%~zT GTR 104857600 (
       set "bNamed="
-      echo OVER GITHUB'S 100 MB LIMIT: %%F, %%~zF bytes>> "%log%"
+      echo OVER GITHUB'S 100 MB LIMIT: %%T, %%~zT bytes>> "%log%"
     )
     if defined bNamed (
       set "bLargeUpload=1"
-      echo LARGE BY NAME, pushed as RepoFiles.txt says: %%F, %%~zF bytes>> "%log%"
+      echo LARGE, pushed as already published or named in RepoFiles.txt: %%T, %%~zT bytes>> "%log%"
     ) else (
-      set "sBig=!sBig! "%%F""
+      set "sBig=!sBig! "%%T""
     )
   )
 )

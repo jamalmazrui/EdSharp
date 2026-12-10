@@ -1328,6 +1328,28 @@ def checkReaderKeys():
     return finding("reader keys", "fail", "; ".join(lsBad))
 
 
+def checkColors():
+    """SYSTEM COLORS, NOT FIXED ONES (1.426.0, from Community-Access's desktop accessibility skills: "Never hardcode
+    colors"). A control given a fixed back or fore color keeps it when a low-vision user turns on a Windows contrast
+    theme, so text can vanish into its background. Lbc and the kit's classes use the system's colors; this warns when
+    an app's own code sets a fixed one. A warning, not a failure: a color may be deliberate, and a person decides."""
+    lsHits = []
+    reCs = re.compile(r"\b(?:Back|Fore)Color\s*=\s*(?:System\.Drawing\.)?Color\.(?!Empty\b|Transparent\b)\w+")
+    rePy = re.compile(r"\bSet(?:Background|Foreground)Colou?r\s*\(\s*(?:wx\.Colou?r\s*\(|wx\.(?:BLACK|WHITE|RED|GREEN|BLUE)\b|[\"'])")
+    for sPath in sourceFiles():
+        sText = readText(sPath)
+        if isLibrary(sPath, sText): continue
+        rePattern = reCs if sPath.lower().endswith(".cs") else rePy
+        for iLine, sLine in enumerate(sText.splitlines(), 1):
+            sCode = sLine.strip()
+            if sCode.startswith(("//", "#", "*")): continue
+            if rePattern.search(sCode): lsHits.append("%s line %d" % (os.path.relpath(sPath, sRoot), iLine))
+    for sHit in lsHits: logLine("COLORS: a fixed color at " + sHit)
+    if not lsHits: return finding("colors", "pass", "no fixed back or fore color in the app's own code, so contrast themes apply")
+    return finding("colors", "warn", "%s %s a fixed color, which a contrast theme cannot change; use SystemColors: %s"
+                   % (countNoun(len(lsHits), "line"), "sets" if len(lsHits) == 1 else "set", "; ".join(lsHits[:6])))
+
+
 def checkLbcMessages():
     """EVERY DIALOG ANSWERS SHIFT+F1 AND CONTROL+SLASH (1.258.0, 18 November 2026, the author's ruling: "Shift+F1 and
     Control+Slash should work in every dialog"). A Windows message box answers neither, and six launch apps showed
@@ -2499,6 +2521,54 @@ def checkWalk():
     return finding("walk", "pass", "the newest walk, %d day%s old, %s" % (int(nDays), "" if int(nDays) == 1 else "s", sHeard))
 
 
+# THE CYCLE'S BUILD IS NOT RUN TWICE (kit 1.419.0, 7 December 2026). build_release ran the app's build, then tidy, then
+# push, whose gate is this check -- and an app's accept.inix names its build as a check ("the build runs clean against
+# the kit"), so DbDo built twice in every cycle: 8 minutes in the build step and 6 more inside push, with the same
+# files. build_release now records a pass of its build step (check --record-build), with the fingerprint of every file
+# git carries, taken just after the build. An accept check that runs the app's build is counted as passed when that
+# record holds for exactly the files present now; anything tidy or a person changed since makes the build run again, as
+# do --fresh and --build. Run on its own, push still builds, since no cycle recorded a build.
+sBuildRunPattern = r'^"?(?:\.\\)?build\.(?:cmd|bat)"?(?:\s|$)'  # the app's own build, never build_release or buildBooks
+
+
+def cycleBuildCache():
+    """The kit's fingerprint cache and the fingerprint of every carried file now, or (None, "") without the kit."""
+    try:
+        import kind
+        sKitForCache = kind.findKit([sRoot])
+        if not sKitForCache: return None, ""
+        sys.path.insert(0, os.path.join(sKitForCache, "scripts"))
+        import fingerprint
+        oCache = fingerprint.Cache(sRoot, logLine)
+        lsInputs = gitCarriedFiles(sRoot) or [sRoot]
+        return oCache, oCache.fingerprint(lsInputs, ["cycle build", platform.python_version()])
+    except Exception as oError:
+        logLine("cycle build: no fingerprint, so the build runs: %s" % oError)
+        return None, ""
+
+
+def recordCycleBuild():
+    """build_release calls this after its build step passes."""
+    oCache, sPrint = cycleBuildCache()
+    if oCache is None: return 1
+    oCache.record("cycle build", sPrint, [])
+    logLine("cycle build recorded: fingerprint %s" % sPrint[:12])
+    return 0
+
+
+def cycleBuildCurrent(sRun, bFresh):
+    """Whether an accept check running the build may count the cycle's recorded build instead."""
+    if bFresh or not re.match(sBuildRunPattern, sRun.strip(), re.I): return False
+    oCache, sPrint = cycleBuildCache()
+    if oCache is None: return False
+    bCurrent = oCache.isCurrent("cycle build", sPrint, [])
+    logLine("cycle build: %s (fingerprint %s)" % ("current, so not run again" if bCurrent else "files changed since, or no record, so it runs", sPrint[:12]))
+    return bCurrent
+
+
+bAcceptFresh = False
+
+
 def checkAccept():
     """The app's own acceptance criteria, which only the app can state."""
     sPath = os.path.join(sRoot, "accept.inix")
@@ -2532,6 +2602,10 @@ def checkAccept():
         sWants = dCheck.get("wants", "")
         if not sRun:
             logLine("ACCEPT: %s has no Run line" % sName)
+            continue
+        if not sWants and iExpect == 0 and cycleBuildCurrent(sRun, bAcceptFresh):
+            logLine("ACCEPT: %s -> reused: build_release's build passed with exactly these files: pass" % sName)
+            iPassed += 1
             continue
         iCode, sOut = runCommand([], sShell=sRun)
         bOk = (iCode == iExpect) and (sWants == "" or sWants in sOut)
@@ -2619,8 +2693,12 @@ def main():
     oParser.add_argument("--quiet", action="store_true", help="write the report, say little")
     oParser.add_argument("--fresh", action="store_true",
                          help="run every check even when a pass with exactly these files is on record")
+    oParser.add_argument("--record-build", action="store_true",
+                         help="record that the build just passed, for this cycle's push check; build_release runs it")
     dArguments = oParser.parse_args()
     if dArguments.path: sRoot = os.path.abspath(dArguments.path)
+    global bAcceptFresh
+    bAcceptFresh = bool(dArguments.fresh or dArguments.build)
 
     oLog = open(sLogPath, "w", encoding="utf-8")
     logLine("check start pid=%d" % os.getpid())
@@ -2630,6 +2708,10 @@ def main():
     logFact("project", sRoot)
     logFact("arguments", " ".join(sys.argv[1:]))
     logLine("settings build=%s quiet=%s" % (dArguments.build, dArguments.quiet))
+    if dArguments.record_build:
+        iRecorded = recordCycleBuild()
+        logLine("check end, build recorded" if iRecorded == 0 else "check end, build not recorded")
+        return iRecorded
 
     # FOUR KINDS OF HOMER RESOURCE (1.45.0). check gathers evidence about an
     # app. The kit has its own checker; a page or a collection has no program,
@@ -2752,6 +2834,7 @@ def main():
         checkSuite()
         checkConversions()
         checkLaunchWords()
+        checkColors()
         checkLbcMessages()
         checkReaderKeys()
         checkHelpKeysDocumented()

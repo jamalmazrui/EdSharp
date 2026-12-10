@@ -46,6 +46,9 @@ its own:
   Wants   a string that must appear somewhere in the window's accessibility tree
   Title   a window with this title must exist (a * at the end matches a prefix)
   Escape  yes to press Escape afterwards, for a step that opened a dialog
+  Focus   text the focused control's name, kind, help or automation id must hold,
+          checked last, after Escape, so a step that opens and closes a dialog
+          confirms focus came back to where it was (1.426.0)
   Wait    seconds to wait before looking, when something is slow
   Note    for the report; never sent
 
@@ -292,6 +295,13 @@ def failureText(oError):
     return str(oError)
 
 
+def focusNow():
+    """What UI Automation says has keyboard focus, read by recordWalk's own focusNow, so the two tools agree."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import recordWalk
+    return recordWalk.focusNow()
+
+
 def titleExists(Application, sTitle):
     """Is a window with this title open? A trailing * matches a prefix."""
     from pywinauto import Desktop
@@ -392,12 +402,23 @@ def runTest(Application, dTest, bKeep):
                             "%r is not in the window; %s found there" %
                             (sWants, countNoun(len(lsText), "name")))
 
-            if not sTitle and not sWants:
+            sFocus = dStep.get("focus", "")
+            if not sTitle and not sWants and not sFocus:
                 finding(sName, sStep, "pass", "keys sent: %s" % sKeys)
 
             if dStep.get("escape", "").lower() in ("yes", "y", "1", "true"):
                 window.type_keys("{ESC}", set_foreground=True)
                 time.sleep(fStepSeconds)
+
+            # FOCUS COMES BACK (1.426.0, from Community-Access's desktop accessibility skills, which count focus lost
+            # after a dialog closes or an item is deleted among the serious faults): checked after Escape, so a step
+            # can open a dialog, close it, and confirm the screen reader user is where they started.
+            if sFocus:
+                sNow = focusNow()
+                if sFocus.lower() in sNow.lower():
+                    finding(sName, sStep, "pass", "focus is on %s" % sNow)
+                else:
+                    finding(sName, sStep, "fail", "focus should hold %r but is on %s" % (sFocus, sNow))
         except Exception as oError:
             logLine("STEP FAILED: %s" % traceback.format_exc())
             finding(sName, sStep, "fail", failureText(oError))

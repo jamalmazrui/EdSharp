@@ -774,6 +774,22 @@ def axeScan(sCli, iPid, sFolder, sScanId):
     return oAxe.axeScan(sCli, iPid, sFolder, sScanId)
 
 
+def readerNow():
+    """Which screen reader is running, as a sentence for the report (kit 1.426.0). JAWS and NVDA behave differently,
+    so a walk is run under both before a release (from Community-Access's desktop testing skill), and each report
+    must say which one it heard."""
+    dReaders = {"jfw.exe": "JAWS", "narrator.exe": "Narrator", "nvda.exe": "NVDA"}
+    try:
+        sTasks = subprocess.run(["tasklist", "/fo", "csv", "/nh"], capture_output=True, text=True, timeout=20).stdout.lower()
+    except Exception as exceptionError:
+        logLine("tasklist failed: " + str(exceptionError))
+        return "The screen reader running could not be told."
+    lsFound = [sName for sExe, sName in sorted(dReaders.items(), key=lambda t: t[1]) if '"' + sExe + '"' in sTasks]
+    logLine("screen readers running: " + (", ".join(lsFound) or "none"))
+    if not lsFound: return "No screen reader was running, so nothing a reader says could be heard."
+    return "Screen reader running: " + " and ".join(lsFound) + "."
+
+
 def focusNow():
     """What UI Automation says has keyboard focus: name, kind, help text and automation id."""
     try:
@@ -1016,7 +1032,17 @@ def wordsOf(sText):
     # SYMBOLS AS WORDS (HomerDev 1.322.0, 29 November 2026): the recognizer writes what a reader says as "0 percent" as
     # "0%", so a walk expecting "percent" heard nothing of it. A symbol a reader speaks as a word is read as that word.
     sText = (sText or "").replace("%", " percent ")  # not "+": a key name such as Control+F1 is heard without "plus"
-    return re.findall(r"[a-z0-9]+", sText.lower())
+    # NUMBERS AS DIGITS (kit 1.414.0, 7 December 2026): the recognizer writes a small number now as a digit, now as a
+    # word -- the JobTrail walk heard "three rows" for "3 rows" and "one to four" for "Record 1 of 4" -- so a number
+    # word counts as its digits on both sides.
+    return [dNumberWords.get(s, s) for s in re.findall(r"[a-z0-9]+", sText.lower())]
+
+
+dNumberWords = {s: str(i) for i, s in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen "
+                                                 "fourteen fifteen sixteen seventeen eighteen nineteen twenty".split())}
+# SOUNDALIKES (kit 1.416.0, 7 December 2026): at JAWS's rate the recognizer wrote "free rows" for "3 rows". Each is read as
+# its number on both sides, so a walk whose own line has "for" still matches what is heard.
+dNumberWords.update({"won": "1", "too": "2", "free": "3", "for": "4", "fore": "4"})
 
 
 def hearMatch(sExpected, sHeard):
@@ -1026,6 +1052,11 @@ def hearMatch(sExpected, sHeard):
     3 and 4 lines of 10 on runs where JAWS said every line. A word now counts when a heard word is at least 75%
     alike, and order no longer matters within a step."""
     lWant, lGot = wordsOf(sExpected), wordsOf(sHeard)
+    # "X OF Y" HEARD AS ONE NUMBER (kit 1.419.0, 7 December 2026): the JobTrail walk's reader said "Record 1 of 4" and
+    # the recognizer wrote "record 104", as it writes "one oh four"; the step scored 25% though DbDo's log had the line.
+    # A heard three-digit number with 0 in the middle also counts as its first digit, "of" and its last.
+    for sGot in list(lGot):
+        if len(sGot) == 3 and sGot.isdigit() and sGot[1] == "0": lGot += [sGot[0], "of", sGot[2]]
     if not lWant: return 1.0
     iFound = 0
     for sWant in lWant:
@@ -1294,7 +1325,7 @@ def main():
     lsReport.extend(["# recordWalk: " + oArgs.app + ", " + os.path.basename(oArgs.walk), "",
                      "Recorded " + datetime.datetime.now().strftime("%d %B %Y at %H:%M") + ". Each step: the key pressed, what the walk expected, "
                      "what was heard, what UI Automation says has focus, and what " + oArgs.app + " itself said.", ""])
-    sIdentity = appIdentity(oArgs.app + ".exe")
+    sIdentity = appIdentity(oArgs.app + ".exe") + " " + readerNow()
     lsReport.extend([sIdentity, ""])
     logLine(sIdentity)
     sAxeCli, iAxeErrors = "", 0
