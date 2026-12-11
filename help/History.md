@@ -2,6 +2,11 @@
 
 
 
+## 10 December 2026, night -- Shift+F1 on an item of a list
+
+- **Walk 9, the Conclusion, now shows the help keys instead of only naming them.** With the Key Describer on, F1, Alt+Shift+F1, Control+Shift+F1, Alt+F1, Shift+F1, Control+Slash, Alt+F12 and Shift+F10 each say what they do without doing it; the commands with no key are on the Help menu and in Alt+F10.
+- **Shift+F1 says what the item you are on is,** in EdSharp's pick lists. In Recent Files, List Favorites, Go to Folder and Go to Special Folder, a file's size or a folder's contents, and when it changed. In Export and Import, what a format makes and the tools tried in order; in Pick Compiler, the command it runs; in the Windows Context Menu, what an action does; and in the Send To Menu, where it sends the file. EdSharp needs HomerDev 1.441.0 to build.
+
 ## 7 December 2026, morning -- The version answer at start
 
 - **The version answer at start is "F11 to elevate" or "Latest version".** A few seconds after the window opens, it says "F11 to elevate" when a newer release is on the web, and "Latest version" when this one is the newest; offline, nothing.

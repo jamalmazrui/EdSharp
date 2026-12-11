@@ -201,7 +201,7 @@ Previous Baseline=Control+Shift+6, Go to previous change in baseline
 Next Font=Control+Dash, Go to next change in font
 Previous Font=Control+Shift+Dash, Go to previous change in font
 Say Styles=Alt+Slash, Say the styles at the cursor, or set them on a second press
-What This Does=Shift+F1, Say what the control with focus does
+What This Does=Shift+F1, Say what the control with focus does, or what the item you are on in a list is
 Where Am I=Control+Slash, Say where you are, what has focus and its keys
 
 Infer Indent=Alt+RightBracket, Infer the current document's indent unit, or set it on a second press

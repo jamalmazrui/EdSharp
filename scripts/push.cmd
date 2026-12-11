@@ -188,6 +188,13 @@ for /f "tokens=1,* delims=	" %%S in ('git diff --cached --name-status --diff-fil
       echo LARGE, CHANGED, already in the repository: %%T, %%~zT bytes>> "%log%"
     )
     if exist "RepoFiles.txt" findstr /x /i /c:"%%T" "RepoFiles.txt" >nul 2>&1 && set "bNamed=1"
+    rem A PAGE BUILT FROM ITS MARKDOWN BESIDE IT, kit 1.442.0 of 10 December 2026: the Alpha Anywhere and IntelliJ
+    rem IDEA guides passed 10 MB as .htm pages, written by the build from the .md of the same name, not fetched; such a
+    rem page is published like any guide, up to GitHub's 100 MB limit below.
+    if /i "%%~xT"==".htm" if exist "%%~dpnT.md" (
+      set "bNamed=1"
+      echo LARGE, a page built from its Markdown beside it: %%T, %%~zT bytes>> "%log%"
+    )
     if %%~zT GTR 104857600 (
       set "bNamed="
       echo OVER GITHUB'S 100 MB LIMIT: %%T, %%~zT bytes>> "%log%"

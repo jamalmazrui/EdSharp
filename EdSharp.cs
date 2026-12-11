@@ -2816,7 +2816,11 @@ hl.Add("Other");
 aValues = hl.ToArray();
 
 sTitle = "Export " + sExt + " to ";
-sResult = Homer.LbcAsk.pick(sTitle, aValues, aDisplay, false, 0);
+// Shift+F1 on a format: what it makes and the tools tried, from the kit's conversion table (10 December 2026).
+string sExportFrom = sExt;
+sResult = Homer.LbcAsk.pick(sTitle, aValues, aDisplay, false, 0, delegate(string sItem) {
+return sItem == "Other" ? "Asks for any other format, by its extension." : Homer.Conversion.targetHint(sExportFrom, sItem);
+});
 //Homer.LbcAsk.message(sResult);
 if (sResult.Length == 0) return;
 
@@ -6187,7 +6191,11 @@ sResult = App.ReadData("Compiler", "Default");
 int i = Array.IndexOf(aResults, sResult);
 //Homer.LbcAsk.message(i);
 if (i == -1) i = 0;
-sResult = Homer.LbcAsk.pick("Pick Compiler", aResults, false, i);
+// SHIFT+F1 ON A COMPILER (10 December 2026): the command line it runs, from the Compilers section.
+sResult = Homer.LbcAsk.pick("Pick Compiler", aResults, null, false, i, delegate(string sItem) {
+string sCompilerCommand = Ini.ReadValue(App.IniFile, "Compilers", sItem, "");
+return sCompilerCommand.Length > 0 ? "Runs " + sCompilerCommand : "";
+});
 if (sResult.Length == 0) return;
 
 sFile = App.CompilerFile(App.ReadData("Compiler", "Default"));
@@ -9700,7 +9708,7 @@ iIndex = 0;
 
 App.WriteData("FileFindMatch", sMatch);
 App.WriteData("FileFindFilter", sFilter);
-sName = Homer.LbcAsk.pick("Pick", aNames, true, iIndex);
+sName = Homer.LbcAsk.pick("Pick", aNames, null, true, iIndex, Homer.LbcHints.valuesHint(aNames, aPaths));
 if (sName.Length == 0) return;
 
 int iName = Array.IndexOf(aNames, sName);
@@ -9830,7 +9838,7 @@ aVerbs[aVerbs.Length - 1] = "Open With...";
 string[] aNames = new string[aVerbs.Length];
 for (int iVerb = 0; iVerb < aVerbs.Length; iVerb++) aNames[iVerb] = aVerbs[iVerb].Replace("&", "");
 
-string sName = Homer.LbcAsk.pick("Context Menu", aNames, true, 0);
+string sName = Homer.LbcAsk.pick("Context Menu", aNames, null, true, 0, Homer.LbcHints.verbHint);
 if (sName.Length == 0) return;
 
 int i = Array.IndexOf(aNames, sName);
@@ -9850,7 +9858,7 @@ string[]aLinks = Directory.GetFiles(sDir);
 string sNameList = "";
 foreach (string s in aLinks) sNameList += Path.GetFileNameWithoutExtension(s) + "\n";
 string[]aNames = sNameList.Trim().Split('\n');
-string sName = Homer.LbcAsk.pick("SendTo Menu", aNames, true, 0);
+string sName = Homer.LbcAsk.pick("SendTo Menu", aNames, null, true, 0, Homer.LbcHints.sendToHint);
 if (sName.Length == 0) return;
 
 int i = Array.IndexOf(aNames, sName);
@@ -11851,7 +11859,10 @@ int iDefaultPick = 0;
 for (int iPick = 0; iPick < aDisplay.Length; iPick++) {
 if (aDisplay[iPick] == sLastTarget) { iDefaultPick = iPick; break; }
 }
-sResult = Homer.LbcAsk.pick(sTitle, aResults, aDisplay, true, iDefaultPick);
+string sImportFrom = sExt;
+sResult = Homer.LbcAsk.pick(sTitle, aResults, aDisplay, true, iDefaultPick, delegate(string sItem) {
+return Homer.Conversion.targetHint(sImportFrom, sItem);
+});
 //Homer.LbcAsk.message(sResult);
 if (sResult.Length == 0) return "";
 

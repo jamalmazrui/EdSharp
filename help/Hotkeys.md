@@ -1,8 +1,8 @@
 ﻿# EdSharp Hotkeys
 
-**Version 5.0.196**  
+**Version 5.0.198**  
 
-Generated from the key file on 9 December 2026. Do not edit this page; edit the key file in configs and build again.
+Generated from the key file on 10 December 2026. Do not edit this page; edit the key file in configs and build again.
 
 Every EdSharp command, given three ways so you can find a command however you think of it. Press Control+F1 to turn on the Key Describer, which says a command's name, key and description instead of running it, and Alt+F10 for the Alternate Menu, which lists every command and finds one by a former name too.
 
@@ -236,7 +236,7 @@ Commands in alphabetical order.
 - **Upper Case**, Control+U -- Convert current or selected characters to upper case
 - **Web Client Utilities**, JAWS+Control+Space -- Pick a web client utility to run, with JAWS
 - **Web Download**, Alt+Shift+W -- Download files linked from a web page or the current document
-- **What This Does**, Shift+F1 -- Say what the control with focus does
+- **What This Does**, Shift+F1 -- Say what the control with focus does, or what the item you are on in a list is
 - **Where Am I**, Control+Slash -- Say where you are, what has focus and its keys
 - **Windows Context Menu**, no key -- Open the Windows context menu for the current file
 - **Word Wrap**, Control+W -- Word wrap lines
@@ -446,7 +446,7 @@ The same commands, in alphabetical order of the key that runs them.
 - **JAWS+Control+Space** -- Web Client Utilities: Pick a web client utility to run, with JAWS
 - **Shift+Backspace** -- Say Chunk: Say chunk at cursor
 - **Shift+Enter** -- Indent New Line: Start new line with same indentation as current one
-- **Shift+F1** -- What This Does: Say what the control with focus does
+- **Shift+F1** -- What This Does: Say what the control with focus does, or what the item you are on in a list is
 - **Shift+F10 or Applications** -- Context Menu: Pick from a menu of the commands that have no key
 - **Shift+F12** -- Chat about Document: Ask the AI model on this computer about the selection or document
 - **Shift+F2** -- Rename: Rename the current file on disk

@@ -2463,19 +2463,111 @@ Screen reader:
 
 - A mode in which every key says what it does instead of doing it. Control plus F1 turns it on and off.
 
-### Step 24
+### Step 24: Control+F1
 
-F1 opens the guide, the whole of EdSharp in one document, from inside the program. Shift plus F1 says what the control with focus does. Control plus Shift plus F1 opens the history of changes. Alt plus F1 says the version. Alt plus F12 opens the quick starts by role.
+Last, help: built in, and the same in every Homer program. With the Key Describer on, Control plus F1, each help key says what it does instead of doing it.
 
-### Step 25
+Screen reader:
+
+- Key Describer On
+
+### Step 25: F1
+
+The guide.
+
+Screen reader:
+
+- Documentation|F1|Open the EdSharp guide.
+
+The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+### Step 26: Alt+Shift+F1
+
+The quick start.
+
+Screen reader:
+
+- ReadMe|Alt plus Shift plus F1|Open the quick start.
+
+The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+### Step 27: Control+Shift+F1
+
+What changed, newest first.
+
+Screen reader:
+
+- History of Changes|Control plus Shift plus F1|Open the history of EdSharp's changes, newest first.
+
+The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+### Step 28: Alt+F1
+
+The version.
+
+Screen reader:
+
+- About|Alt plus F1|Say EdSharp's version and release date.
+
+The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+### Step 29: Shift+F1
+
+What the control or the item with focus is.
+
+Screen reader:
+
+- What This Does|Shift plus F1|Say what the control with focus does, or what the item you are on in a list is.
+
+The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+### Step 30: Control+Slash
+
+Where you are; pressed twice, every key, in a window you can search.
+
+Screen reader:
+
+- Where Am I|Control plus slash|Say where you are, what has focus and its keys.
+
+The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+### Step 31: Alt+F12
+
+These walks.
+
+Screen reader:
+
+- Play Tutorials|Alt plus F12|Play the spoken tutorials.
+
+The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+### Step 32: Shift+F10
+
+Commands that have no key, each with a letter.
+
+Screen reader:
+
+- Context Menu|Shift plus F10|Pick from a menu of the commands that have no key.
+
+The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+### Step 33: Control+F1
+
+Control plus F1 again, and keys act again. The commands with no key, such as Hotkeys, the tutorials' text and this version's announcement, are on the Help menu and in Alt plus F10.
+
+Screen reader:
+
+- No Key Describer
+
+### Step 34
 
 The ReadMe is the short start; the guide is the reference; Hotkeys lists every key three ways; the FAQ holds the questions people actually ask. All are in the help folder of the installation, and on the project's GitHub page.
 
-### Step 26
+### Step 35
 
 F11 checks for a newer version and offers to install it. The project is at github dot com, slash JamalMazrui, slash EdSharp. Control plus F12 copies this session's log to the clipboard, ready to attach to a report of a problem.
 
-### Step 27
+### Step 36
 
 EdSharp is one of the Homer Tools, free programs for working by ear: EdSharp for text, FileDir for files, DbDo for data. They share their keys and their player, so learning one is most of learning the next.
 

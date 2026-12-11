@@ -1,0 +1,22 @@
+﻿; itemHints.inix -- a live test of a new feature: Shift+F1 on an item of a pick list says what that item is.
+;
+; WHY (10 December 2026, Jamal: "Go ahead ... consistently and comprehensively"). Kit 1.441.0 describes a file standing
+; behind the name a list shows, so EdSharp's Recent Files says a file's size and when it changed with no code of its own.
+;
+; New = the day the feature came: the kit plays a test this new after any change to EdSharp's code, for three weeks.
+; Play it by hand with: scripts\runMacro scripts\tests\itemHints.inix
+
+FileTask = macroScript
+App = EdSharp
+Name = Shift+F1 says what a recent file is
+Listen = 8
+New = 2026-12-10
+
+[steps]
+; RECENT FILES lists files by name; Shift+F1 says the file's size and the day it changed. A file since deleted says
+; nothing of its own, so the list's hint is accepted too.
+Recent Files
+Expect window Recent Files
+Press Shift+F1
+Expect speech changed | file | choices
+Press Escape

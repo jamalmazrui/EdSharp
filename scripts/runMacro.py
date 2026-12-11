@@ -609,6 +609,36 @@ def liveUnlock(oLock, fnLog):
     except Exception: pass
 
 
+iFeatureDays = 21
+iGuardEvery = 3
+
+
+def readSimpleInix(sPath):
+    """{section: {field: value}} from a small .inix kept by a script; {} when there is none."""
+    dOut, sSection = {}, ""
+    if not os.path.isfile(sPath): return dOut
+    with open(sPath, encoding="utf-8-sig", errors="replace") as fIn:
+        for sRaw in fIn.read().splitlines():
+            sLine = sRaw.strip()
+            if not sLine or sLine.startswith(";"): continue
+            if sLine.startswith("[") and sLine.endswith("]"): sSection = sLine[1:-1].strip(); dOut.setdefault(sSection, {}); continue
+            if sSection and "=" in sLine:
+                sField, sValue = sLine.split("=", 1)
+                dOut[sSection][sField.strip().lower()] = sValue.strip()
+    return dOut
+
+
+def writeSimpleInix(sPath, dSections, sComment=""):
+    lsLines = [sComment, ""] if sComment else []
+    for sSection in sorted(dSections, key=str.lower):
+        lsLines.append("[" + sSection + "]")
+        for sField, sValue in dSections[sSection].items():
+            if sValue != "": lsLines.append("%s=%s" % (sField, str(sValue).replace("\r", " ").replace("\n", " | ")))
+        lsLines.append("")
+    os.makedirs(os.path.dirname(sPath), exist_ok=True)
+    with open(sPath, "w", encoding="utf-8-sig", newline="\r\n") as fOut: fOut.write("\n".join(lsLines))
+
+
 def fixedTests(sProject, fnLog=None, fnSay=None):
     """Plays the app's scripts\\tests\\*.inix macros whose fingerprint changed since their last pass. Returns a list of
     one-line results; never raises, so tidy goes on whatever happens here."""
@@ -646,12 +676,60 @@ def fixedTests(sProject, fnLog=None, fnSay=None):
             with open(os.path.join(os.path.dirname(sKit), "version.txt"), encoding="utf-8-sig") as fIn: sKitVersion = fIn.read().strip()
         except OSError: pass
         logLine("live tests are fingerprinted by %d code files and kit %s" % (len(lsInputs), sKitVersion or "of unknown version"))
-        lsDue = []
+        # NEW FEATURES FIRST, OLD TESTS NOW AND THEN (kit 1.437.0, 10 December 2026). Jamal: the UI testing "seems
+        # redundant with similar things being tried each run ... Priority should go to a new feature." Every test played
+        # whenever the app's code changed, which is every build, so DbDo's JobTrail walk and Say basics took nine minutes
+        # of each tidy and taught nothing new. A test now plays when:
+        #   1. the test itself is new or changed (its own file's fingerprint), whatever else changed;
+        #   2. it is a feature test -- New = yyyy-mm-dd in its header, within iFeatureDays of today -- and the code changed;
+        #   3. or, as a guard, it is the one test played longest ago, at most iGuardEvery days since, and the code changed:
+        #      one such test a build, so each old test is heard about once a fortnight.
+        # notes\<App>-liveTests.inix keeps each test's file fingerprint and the day it last played.
+        sState = os.path.join(sProject, "notes", sApp + "-liveTests.inix")
+        dState = readSimpleInix(sState)
+        lsDue, lGuards = [], []
+        oToday = datetime.date.today()
         for sTest in lsTests:
+            # THE TEST FILE'S OWN PRINT FIRST (kit 1.439.0): a fingerprint call leaves its file list behind for isCurrent to
+            # say what changed, so the whole-input print must come last. Taken the other way round, DbDo's build of
+            # 10 December 2026 said every input but the test was "gone".
+            sFilePrint = oCache.fingerprint([sTest], [])
             sPrint = oCache.fingerprint([s for s in lsInputs + [sTest] if s and os.path.isfile(s)], ["kit " + sKitVersion])
             sKey = "live test " + os.path.basename(sTest)
-            if oCache.isCurrent(sKey, sPrint, []): logLine("%s: passed with these files before; not played again" % sKey)
-            else: lsDue.append((sTest, sKey, sPrint))
+            sName = os.path.basename(sTest)
+            dOne = dState.setdefault(sName, {})
+            dHeader, _ = readMacro(sTest)
+            oNew = None
+            try: oNew = datetime.date.fromisoformat((dHeader.get("new", "") or "").strip()[:10])
+            except ValueError: oNew = None
+            bFeature = oNew is not None and 0 <= (oToday - oNew).days <= iFeatureDays
+            # A TEST PLAYED BEFORE THIS RECORD BEGAN is not new: its fingerprint is taken now, and the day it last passed is
+            # read from the fingerprint store, so the first tidy with this kit plays only what is due, not every test.
+            dJob = oCache.d.get("jobs", {}).get(sKey) or {}
+            if not dOne.get("fileprint") and dJob:
+                dOne["fileprint"] = sFilePrint
+                dOne["played"] = (dJob.get("when", "") or "")[:16].replace("T", " ")
+            try: oLast = datetime.date.fromisoformat(dOne.get("played", "")[:10])
+            except ValueError: oLast = None
+            if dOne.get("fileprint", "") != sFilePrint:
+                logLine("%s: the test is new or changed, so it plays" % sKey)
+                lsDue.append((sTest, sKey, sPrint, "new or changed test"))
+            elif oCache.isCurrent(sKey, sPrint, []):
+                logLine("%s: passed with these files before; not played again" % sKey)
+            elif bFeature:
+                logLine("%s: a feature test (new %s) and the code changed, so it plays" % (sKey, oNew.isoformat()))
+                lsDue.append((sTest, sKey, sPrint, "feature test"))
+            else:
+                iAgo = (oToday - oLast).days if oLast else 9999
+                lGuards.append((iAgo, sTest, sKey, sPrint))
+                logLine("%s: an older test, last played %s; a guard candidate" % (sKey, dOne.get("played", "") or "never"))
+        lGuards.sort(key=lambda t: -t[0])
+        if lGuards and lGuards[0][0] >= iGuardEvery:
+            iAgo, sTest, sKey, sPrint = lGuards[0]
+            lsDue.append((sTest, sKey, sPrint, "guard, last played %s" % ("never" if iAgo == 9999 else countNoun(iAgo, "day") + " ago")))
+        for iAgo, sTest, sKey, sPrint in lGuards[1:] if lGuards and lGuards[0][0] >= iGuardEvery else lGuards:
+            logLine("%s: not played this build; the rotation plays one older test a build" % sKey)
+        writeSimpleInix(sState, dState, "; " + os.path.basename(sState) + " -- runMacro's record of each live test: its file's fingerprint and the day it last played.")
         if not lsDue: return lsDone
         if appIsOpen(sApp):
             fnSay("%s is open, so %s for a tidy when it is closed." % (sApp, "its live test waits" if len(lsDue) == 1 else "its %d live tests wait" % len(lsDue)))
@@ -659,9 +737,13 @@ def fixedTests(sProject, fnLog=None, fnSay=None):
         if not readerRunning():
             fnSay("No screen reader is running, so %s's live tests wait for a tidy with JAWS or NVDA running." % sApp)
             return lsDone
-        for sTest, sKey, sPrint in lsDue:
-            fnSay("Live test %s: %s will open, and keys will be pressed in it for about a minute. Keep your hands off the keyboard." % (os.path.splitext(os.path.basename(sTest))[0], sApp))
+        for sTest, sKey, sPrint, sWhy in lsDue:
+            fnSay("Live test %s (%s): %s will open, and keys will be pressed in it for about a minute. Keep your hands off the keyboard." % (os.path.splitext(os.path.basename(sTest))[0], sWhy, sApp))
             iCode = play(sTest, sProject=sProject, bStartProject=True)
+            dOne = dState.setdefault(os.path.basename(sTest), {})
+            dOne.update({"fileprint": oCache.fingerprint([sTest], []), "played": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "why": sWhy,
+                         "result": "passed" if iCode == 0 else "did not pass (exit %d)" % iCode})
+            writeSimpleInix(sState, dState, "; " + os.path.basename(sState) + " -- runMacro's record of each live test: its file's fingerprint and the day it last played.")
             if iCode == 0:
                 oCache.record(sKey, sPrint, [])
                 lsDone.append("live test %s passed" % os.path.basename(sTest))

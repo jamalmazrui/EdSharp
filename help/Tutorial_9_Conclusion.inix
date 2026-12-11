@@ -150,9 +150,71 @@ Hear=A mode in which every key says what it does instead of doing it. Control pl
 
 [step]
 
-Say=F1 opens the guide, the whole of EdSharp in one document, from inside the program. Shift plus F1 says what the control with focus does. Control plus Shift plus F1 opens the history of changes. Alt plus F1 says the version. Alt plus F12 opens the quick starts by role.
-Key=
-Hear=
+Say=Last, help: built in, and the same in every Homer program. With the Key Describer on, Control plus F1, each help key says what it does instead of doing it.
+Key=Control+F1
+Hear=Key Describer On
+
+[step]
+
+Say=The guide.
+Key=F1
+Hear=Documentation|F1|Open the EdSharp guide.
+Note=The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=The quick start.
+Key=Alt+Shift+F1
+Hear=ReadMe|Alt plus Shift plus F1|Open the quick start.
+Note=The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=What changed, newest first.
+Key=Control+Shift+F1
+Hear=History of Changes|Control plus Shift plus F1|Open the history of EdSharp's changes, newest first.
+Note=The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=The version.
+Key=Alt+F1
+Hear=About|Alt plus F1|Say EdSharp's version and release date.
+Note=The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=What the control or the item with focus is.
+Key=Shift+F1
+Hear=What This Does|Shift plus F1|Say what the control with focus does, or what the item you are on in a list is.
+Note=The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=Where you are; pressed twice, every key, in a window you can search.
+Key=Control+Slash
+Hear=Where Am I|Control plus slash|Say where you are, what has focus and its keys.
+Note=The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=These walks.
+Key=Alt+F12
+Hear=Play Tutorials|Alt plus F12|Play the spoken tutorials.
+Note=The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=Commands that have no key, each with a letter.
+Key=Shift+F10
+Hear=Context Menu|Shift plus F10|Pick from a menu of the commands that have no key.
+Note=The Key Describer speaks the command, its key and what it does, and runs nothing (10 December 2026). Confirm the wording with a live run: buildTutorials -live.
+
+[step]
+
+Say=Control plus F1 again, and keys act again. The commands with no key, such as Hotkeys, the tutorials' text and this version's announcement, are on the Help menu and in Alt plus F10.
+Key=Control+F1
+Hear=No Key Describer
 
 [step]
 
