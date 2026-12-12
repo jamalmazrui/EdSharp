@@ -2,6 +2,11 @@
 
 
 
+## 12 December 2026, morning -- antonyms and anagrams
+
+- **Look Up Synonyms adds antonyms.** After the synonyms come the words of opposite meaning, each read as "opposite of" the word with its sense, the antonyms Jamal's TermIt once got from Microsoft Word.
+- **Find Anagrams is new,** on the Misc menu and the Context Menu (Shift+F10). It lists every word spelled with exactly the letters of the word at the cursor, or of letters you type, from the same free WordNet word list, and inserts or copies the one you pick. It replaces TermIt's anagram finder, which needed Word.
+
 ## 12 December 2026 -- Office files from templates
 
 - **New from Template, on the File menu, starts a Word document, PowerPoint presentation or Excel workbook.** Pick Document, Presentation or Workbook, choose where to save, and a Markdown file opens that already shows what that format can hold. Press Control+Shift+X, and Export Format opens on the right format, so Enter makes the Office file. Your own templates go in %LOCALAPPDATA%\EdSharp\templates\office, which the Folder button opens. It has no key yet.

@@ -1011,7 +1011,7 @@ public ToolStripMenuItem menuEdit, menuEditSelectAll, menuEditUnselectAll, menuE
 public ToolStripMenuItem menuDelete, menuDeleteReplaceRegular, menuDeleteReplaceWithRegExp, menuDeleteHardLine, menuDeleteParagraph, menuDeleteLine, menuDeleteRight, menuDeleteLeft, menuDeleteDown, menuDeleteUp, menuDeleteFile, menuDeleteTrimBlanks;
 public ToolStripMenuItem menuNavigate, menuNavigateForwardFind, menuNavigateReverseFind, menuNavigateForwardFindWithRegExp, menuNavigateReverseFindWithRegExp,  menuNavigateForwardFindAtCursor, menuNavigateReverseFindAtCursor, menuNavigateForwardFindAgain, menuNavigateReverseFindAgain, menuNavigateJumpToLine, menuNavigateJumpToLineAgain, menuNavigateGoToPercent, menuNavigateGoToPercentAgain, menuNavigateGoToPart, menuNavigateSetBookmark, menuNavigateClearBookmark, menuNavigateGoToBookmark, menuNavigateHomeCharacter, menuNavigateEndCharacter, menuNavigateStartTag, menuNavigateEndTag,  menuNavigateNextJustify, menuNavigatePriorJustify, menuNavigateNextStyle, menuNavigatePriorStyle, menuNavigateNextBaseline, menuNavigatePriorBaseline, menuNavigateNextFont, menuNavigatePriorFont, menuNavigateRightBrace, menuNavigateNextBlock, menuNavigatePriorBlock, menuNavigateLeftBrace, menuNavigateNextIndent, menuNavigatePriorIndent, menuNavigateNextSentence, menuNavigatePriorSentence, menuNavigateNextParagraph, menuNavigatePriorParagraph, menuNavigateNextPart, menuNavigatePriorPart, menuNavigateNextSection, menuNavigatePriorSection, menuNavigateGoToSection, menuNavigateGoToContents, menuNavigateSearchForTopic, menuNavigateGoToStartOfSelection;
 public ToolStripMenuItem menuQuery, menuQueryAddress, menuQueryPosition, menuQueryBraces, menuQueryBlock, menuQueryIndent, menuQueryPath, menuQueryTopic, menuQueryYield, menuQueryStatus, menuQueryCompiler, menuQuerySelected, menuQueryChunk, menuQueryReadAll, menuQueryWindowsOpen, menuQueryClipboard, menuQueryTime, menuQueryStyles;
-public ToolStripMenuItem menuMisc, menuMiscSetDefaultFont, menuMiscConfigurationOptions, menuMiscResetConfiguration, menuMiscGoToFolder, menuMiscGoToSpecialFolder, menuMiscWordWrap, menuMiscUnwrap, menuMiscEnvironmentVariables, menuMiscSpellCheck, menuMiscThesaurus, menuMiscLookupTerm, menuMiscTranslateLanguage, menuMiscGuardDocument, menuMiscNoGuard, menuMiscPyBrace, menuMiscPyDent, menuMiscInferIndent, menuMiscFormatCode, menuMiscRepeatLine, menuMiscSectionBreak, menuMiscPathToClipboard, menuMiscPathList, menuMiscInsertTime, menuMiscCalculateDate, menuMiscHTMLFormat, menuMiscMarkdownToText, menuMiscHtmlToMarkdown, menuMiscHtmlToText, menuMiscPreviewMarkdown, menuMiscPreviewMarkdownBrowser, menuMiscCheckMarkdown, menuMiscRunCodeBlocks, menuMiscChatWithAI, menuMiscChatWithDocument, menuMiscTextConvert, menuMiscTextCombine, menuMiscTextContents, menuMiscYieldWithRegExp, menuMiscExtractWithRegExp, menuMiscRunAtCursor, menuMiscSpecialCharacter, menuMiscEvaluateExpression, menuMiscReplaceTokens, menuMiscTransformFiles, menuMiscGoToEnvironment, menuMiscCompile, menuMiscPickCompiler, menuMiscPromptCommand, menuMiscReviewOutput, menuMiscSaveScript, menuMiscInvokeScript, menuMiscViewScript, menuMiscKeepUniqueItems, menuMiscNumberItems, menuMiscOrderItems, menuMiscReverseItems, menuMiscListDifferentItems, menuMiscQueryCommonItems, menuMiscExplorerFolder, menuMiscCommandPrompt, menuMiscShowInFileDir, menuMiscBurnToCD, menuMiscWebDownload;
+public ToolStripMenuItem menuMisc, menuMiscSetDefaultFont, menuMiscConfigurationOptions, menuMiscResetConfiguration, menuMiscGoToFolder, menuMiscGoToSpecialFolder, menuMiscWordWrap, menuMiscUnwrap, menuMiscEnvironmentVariables, menuMiscSpellCheck, menuMiscThesaurus, menuMiscLookupTerm, menuMiscTranslateLanguage, menuMiscGuardDocument, menuMiscNoGuard, menuMiscPyBrace, menuMiscPyDent, menuMiscInferIndent, menuMiscFormatCode, menuMiscRepeatLine, menuMiscSectionBreak, menuMiscPathToClipboard, menuMiscPathList, menuMiscInsertTime, menuMiscCalculateDate, menuMiscHTMLFormat, menuMiscMarkdownToText, menuMiscHtmlToMarkdown, menuMiscHtmlToText, menuMiscPreviewMarkdown, menuMiscPreviewMarkdownBrowser, menuMiscCheckMarkdown, menuMiscRunCodeBlocks, menuMiscChatWithAI, menuMiscChatWithDocument, menuMiscTextConvert, menuMiscTextCombine, menuMiscTextContents, menuMiscYieldWithRegExp, menuMiscExtractWithRegExp, menuMiscRunAtCursor, menuMiscSpecialCharacter, menuMiscEvaluateExpression, menuMiscReplaceTokens, menuMiscTransformFiles, menuMiscGoToEnvironment, menuMiscCompile, menuMiscPickCompiler, menuMiscPromptCommand, menuMiscReviewOutput, menuMiscSaveScript, menuMiscInvokeScript, menuMiscViewScript, menuMiscKeepUniqueItems, menuMiscNumberItems, menuMiscOrderItems, menuMiscReverseItems, menuMiscListDifferentItems, menuMiscQueryCommonItems, menuMiscExplorerFolder, menuMiscCommandPrompt, menuMiscShowInFileDir, menuMiscBurnToCD, menuMiscWebDownload, menuMiscFindAnagrams;
 public ToolStripMenuItem menuWindowNext, menuWindowPrior, menuWindowBack, menuWindowForward, menuWindowArrangeIcons, menuWindowCascade, menuWindowTileHorizontal, menuWindowTileVertical;
 public ToolStripMenuItem menuHelpWhatThisDoes, menuHelpWhereAmI;
 public ToolStripMenuItem menuHelp, menuHelpAbout, menuHelpDocumentation, menuHelpTutorial, menuHelpHistoryOfChanges, menuHelpReadMe, menuHelpHotkeys, menuHelpSamplePrograms, menuHelpCopyLog, menuHelpKeyDescriber, menuHelpHotKeySummary, menuHelpAlternateMenu, menuHelpContextMenu, menuHelpWindowsContextMenu, menuHelpSendToMenu, menuHelpElevateVersion;
@@ -1230,6 +1230,8 @@ menuMiscUnwrap = CreateMenuItem("Unwrap Lines", "Control+Shift+W", menuItem_Clic
 menuMiscEnvironmentVariables = CreateMenuItem("&Environment Variables ...", "Control+E", menuItem_Click, "frame speak");
 menuMiscSpellCheck = CreateMenuItem("Spell Check", "F7", menuItem_Click, "child speak");
 menuMiscThesaurus = CreateMenuItem("Look Up Synonyms", "Shift+F7", menuItem_Click, "child speak");
+// FIND ANAGRAMS (12 December 2026, from Jamal's TermIt anagram finder). No key: the Context Menu offers it.
+menuMiscFindAnagrams = CreateMenuItem("Find Anagrams ...", "", menuItem_Click, "child silent");
 menuMiscLookupTerm = CreateMenuItem("Lookup Term", "Alt+F7", menuItem_Click, "frame silent");
 menuMiscTranslateLanguage = CreateMenuItem("Translate Language", "Alt+Shift+F7", menuItem_Click, "frame speak");
 menuMiscGuardDocument = CreateMenuItem("Guard Document", "Control+F7", menuItem_Click, "child speak");
@@ -1293,7 +1295,7 @@ menuMiscCommandPrompt = CreateMenuItem("Open Command Prompt", "Control+Oem5", me
 menuMiscShowInFileDir = CreateMenuItem("Show in FileDir", "Control+Shift+Oem5", menuItem_Click, "child silent");
 menuMiscBurnToCD = CreateMenuItem("Burn to CD", "", menuItem_Click, "child speak");
 menuMiscWebDownload = CreateMenuItem("Web Download", "Alt+Shift+W", menuItem_Click, "frame speak");
-menuMisc.DropDownItems.AddRange(new ToolStripItem[] {menuMiscSetDefaultFont, menuMiscConfigurationOptions, menuMiscResetConfiguration, menuMiscGoToFolder, menuMiscGoToSpecialFolder, menuMiscWordWrap, menuMiscUnwrap, menuMiscEnvironmentVariables, menuMiscSpellCheck, menuMiscThesaurus, menuMiscLookupTerm, menuMiscTranslateLanguage, menuMiscGuardDocument, menuMiscNoGuard, menuMiscPyBrace, menuMiscPyDent, menuMiscInferIndent, menuMiscFormatCode, menuMiscRepeatLine, menuMiscSectionBreak, menuMiscPathToClipboard, menuMiscPathList, menuMiscInsertTime, menuMiscCalculateDate, menuMiscHTMLFormat, menuMiscMarkdownToText, menuMiscHtmlToMarkdown, menuMiscHtmlToText, menuMiscPreviewMarkdown, menuMiscPreviewMarkdownBrowser, menuMiscCheckMarkdown, menuMiscRunCodeBlocks, menuMiscChatWithAI, menuMiscChatWithDocument, menuMiscTextConvert, menuMiscTextCombine, menuMiscTextContents, menuMiscYieldWithRegExp, menuMiscExtractWithRegExp, menuMiscRunAtCursor, menuMiscSpecialCharacter, menuMiscEvaluateExpression, menuMiscReplaceTokens, menuMiscTransformFiles, menuMiscGoToEnvironment, menuMiscCompile, menuMiscPickCompiler, menuMiscPromptCommand, menuMiscReviewOutput, menuMiscSaveScript, menuMiscInvokeScript, menuMiscViewScript, menuMiscKeepUniqueItems, menuMiscNumberItems, menuMiscOrderItems, menuMiscReverseItems, menuMiscListDifferentItems, menuMiscQueryCommonItems, menuMiscExplorerFolder, menuMiscCommandPrompt, menuMiscShowInFileDir, menuMiscWebDownload, menuFilePrint});
+menuMisc.DropDownItems.AddRange(new ToolStripItem[] {menuMiscSetDefaultFont, menuMiscConfigurationOptions, menuMiscResetConfiguration, menuMiscGoToFolder, menuMiscGoToSpecialFolder, menuMiscWordWrap, menuMiscUnwrap, menuMiscEnvironmentVariables, menuMiscSpellCheck, menuMiscThesaurus, menuMiscFindAnagrams, menuMiscLookupTerm, menuMiscTranslateLanguage, menuMiscGuardDocument, menuMiscNoGuard, menuMiscPyBrace, menuMiscPyDent, menuMiscInferIndent, menuMiscFormatCode, menuMiscRepeatLine, menuMiscSectionBreak, menuMiscPathToClipboard, menuMiscPathList, menuMiscInsertTime, menuMiscCalculateDate, menuMiscHTMLFormat, menuMiscMarkdownToText, menuMiscHtmlToMarkdown, menuMiscHtmlToText, menuMiscPreviewMarkdown, menuMiscPreviewMarkdownBrowser, menuMiscCheckMarkdown, menuMiscRunCodeBlocks, menuMiscChatWithAI, menuMiscChatWithDocument, menuMiscTextConvert, menuMiscTextCombine, menuMiscTextContents, menuMiscYieldWithRegExp, menuMiscExtractWithRegExp, menuMiscRunAtCursor, menuMiscSpecialCharacter, menuMiscEvaluateExpression, menuMiscReplaceTokens, menuMiscTransformFiles, menuMiscGoToEnvironment, menuMiscCompile, menuMiscPickCompiler, menuMiscPromptCommand, menuMiscReviewOutput, menuMiscSaveScript, menuMiscInvokeScript, menuMiscViewScript, menuMiscKeepUniqueItems, menuMiscNumberItems, menuMiscOrderItems, menuMiscReverseItems, menuMiscListDifferentItems, menuMiscQueryCommonItems, menuMiscExplorerFolder, menuMiscCommandPrompt, menuMiscShowInFileDir, menuMiscWebDownload, menuFilePrint});
 //Homer.LbcAsk.message("Misc.", menuMisc.DropDownItems.Count);
 
 // NO WINDOW MENU (21 November 2026, Jamal's ruling, as in DbDo and FileDir): the window commands join Current
@@ -2480,6 +2482,7 @@ static readonly string[] aCommandSummaries = new string[] {
 "Go to Environment\tControl+Shift+F12, Go to interactive environment of current compiler",
 "Spell Check\tF7, Spell check all or selected text",
 "Look Up Synonyms\tShift+F7, Look up synonyms for word at cursor",
+"Find Anagrams\t, Find the words spelled with the letters of the word at the cursor, or of letters you type",
 "Lookup Term\tAlt+F7, Look up information from dictionary.com, thesaurus.com, and wikipedia.org",
 "Translate Language\tAlt+Shift+F7, Translate the selection, or the whole document, between two languages using the AI model on this computer; the translation opens in a new window",
 "Say Path\tAlt+P, Say full path of current file",
@@ -3892,6 +3895,10 @@ SpellCheck();
 
 if (menuItem == menuMiscThesaurus) {
 Thesaurus();
+}
+
+if (menuItem == menuMiscFindAnagrams) {
+FindAnagrams();
 }
 
 if (menuItem == menuMiscLookupTerm) {
@@ -9027,6 +9034,67 @@ rtb.Index = iStart;
 // database is read by a small Python helper that EdSharp installs on
 // request, the same way the PDF reader is installed; when it is absent,
 // the Word thesaurus still answers for anyone who has Word.
+// FindAnagrams (12 December 2026, from Jamal's TermIt anagram finder, which tried every ordering of the letters against
+// Microsoft Word's spelling checker). The same WordNet word list Look Up Synonyms reads gives the words spelled with
+// exactly the letters asked, found by their letters sorted, so a long word takes no longer than a short one. The
+// letters start as the selection or the word at the cursor, and can be changed. Insert puts the word picked at the
+// cursor, replacing a selection; Copy puts it on the clipboard.
+public void FindAnagrams() {
+string sTitle = "Find Anagrams";
+HomerRichTextBox rtb = this.Child.RTB;
+string sLetters = "";
+if (rtb.SelectionLength > 0) sLetters = rtb.SelectedText.Trim();
+else {
+string sLine = rtb.RowText;
+int iColumn = rtb.Column - 1;
+if (sLine.Length > 0) {
+if (iColumn >= sLine.Length) iColumn = sLine.Length - 1;
+if (iColumn < 0) iColumn = 0;
+int iFrom = iColumn, iTo = iColumn;
+while (iFrom > 0 && Char.IsLetter(sLine[iFrom - 1])) iFrom--;
+while (iTo < sLine.Length && Char.IsLetter(sLine[iTo])) iTo++;
+sLetters = sLine.Substring(iFrom, iTo - iFrom).Trim();
+}
+}
+sLetters = Homer.LbcAsk.input(sTitle, "&Letters", sLetters, "AnagramLetters").Trim();
+if (sLetters.Length == 0) return;
+string sHelper = Path.Combine(App.ProgramDir, @"configs\convert\wordNet.py");
+if (!File.Exists(sHelper)) { Homer.LbcAsk.message(sTitle, "The word list helper was not found at:\n" + sHelper); return; }
+AddMessage("Finding anagrams of " + sLetters);
+string sOutput = Util.GetProgramOutput("python", "\"" + sHelper + "\" --anagram \"" + sLetters.Replace("\"", "") + "\"");
+if (sOutput == null) sOutput = "";
+sOutput = sOutput.Trim();
+Homer.Log.info(sTitle + ": " + sLetters + " -> " + (sOutput.Length > 200 ? sOutput.Substring(0, 200) + "..." : sOutput));
+if (sOutput.StartsWith("NOTINSTALLED")) {
+Homer.LbcAsk.message(sTitle, "The free word list is not installed yet.\n\nRun installPdfTools.cmd in the EdSharp program folder; it installs the word list with the PDF reader.");
+return;
+}
+List<object> lValues = new List<object>();
+List<string> lDisplay = new List<string>();
+if (!sOutput.StartsWith("NOWORD")) {
+foreach (string sLine in sOutput.Replace("\r\n", "\n").Split('\n')) {
+if (sLine.Trim().Length == 0) continue;
+string[] aParts = sLine.Split('\t');
+lValues.Add(aParts[0]);
+lDisplay.Add((aParts.Length > 1) ? aParts[1] : aParts[0]);
+}
+}
+if (lValues.Count == 0) { AddMessage("No anagrams of " + sLetters); return; }
+string sCount = lValues.Count + (lValues.Count == 1 ? " word" : " words");
+object[] aChoice = Dialog.PickAndChoose(sTitle + ": " + sCount + " from " + sLetters, lValues.ToArray(), lDisplay.ToArray(), new string[] {"&Insert", "Cop&y"}, false, 0);
+if (aChoice.Length == 0) return;
+string sChosen = aChoice[0].ToString();
+string sButton = ((string) aChoice[1]).Replace("&", "");
+if (sButton == "Copy") {
+try { Clipboard.SetText(sChosen); AddMessage("Copied " + sChosen); }
+catch (Exception ex) { Homer.LbcAsk.message(sTitle, ex.Message); }
+return;
+}
+rtb.SelectedText = sChosen;
+rtb.Modified = true;
+AddMessage("Inserted " + sChosen);
+} // FindAnagrams method
+
 public void Thesaurus() {
 if (App.ReadOption("Thesaurus", "WordNet").Trim().ToLower() == "word") { ThesaurusWord(); return; }
 HomerRichTextBox rtb = this.Child.RTB;

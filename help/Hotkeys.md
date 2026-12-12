@@ -1,6 +1,6 @@
 ﻿# EdSharp Hotkeys
 
-**Version 5.0.200**  
+**Version 5.0.201**  
 
 Generated from the key file on 12 December 2026. Do not edit this page; edit the key file in configs and build again.
 
@@ -67,6 +67,7 @@ Commands in alphabetical order.
 - **Export Format**, Control+Shift+X -- Export document to another format
 - **Extract with Regex**, Control+Shift+E -- Copy every match of a regular expression in the text, into a new window
 - **File Find**, Alt+Shift+F -- Find files by name and content in this folder and below, and open one
+- **Find Anagrams**, no key -- Find the words spelled with the letters of the word at the cursor, or of letters you type
 - **Format Code**, Control+4 -- Arrange indentation and other stylistic conventions in a C-like language
 - **Forward Find**, Control+F -- Search forward for string in all or selected text
 - **Forward Find at Cursor**, Alt+F3 -- Search forward for chunk or selected text

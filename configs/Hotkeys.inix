@@ -129,6 +129,7 @@ Go to Environment=Control+Shift+F12, Go to the current compiler's interactive en
 
 Spell Check=F7, Spell check all or selected text
 Look Up Synonyms=Shift+F7, Look up synonyms for word at cursor
+Find Anagrams=, Find the words spelled with the letters of the word at the cursor, or of letters you type
 Lookup Term=Alt+F7, Look up information from dictionary.com, thesaurus.com, and wikipedia.org
 Translate Language=Alt+Shift+F7, Translate the selection or the document into another language
 

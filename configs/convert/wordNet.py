@@ -26,6 +26,20 @@ Special first words instead of a list:
 
 Install the database with installPdfTools.cmd in the EdSharp folder,
 which installs the thesaurus alongside the PDF reader.
+
+ANTONYMS (12 December 2026, from Jamal's TermIt, which asked Microsoft
+Word): after the synonyms come the words of opposite meaning, each
+read as "opposite of <word>" with its sense, so "heavy" offers "light".
+
+ANAGRAMS (12 December 2026, from TermIt's anagram finder, which tried
+every ordering of the letters against Word's spelling checker):
+
+    python wordNet.py --anagram letters
+
+prints every word in WordNet spelled with exactly those letters, one
+per line as "<word><TAB><word>", or NOWORD when there is none. Words
+are matched by their letters sorted, so twelve letters take no longer
+than four, where trying every ordering would take hours.
 """
 
 import sys
@@ -37,10 +51,48 @@ def describe(sPos):
     return dNames.get(sPos, sPos)
 
 
+def loadWordNet():
+    """WordNet, downloading its data the first time; None when it cannot be had."""
+    try:
+        from nltk.corpus import wordnet
+        wordnet.synsets("test")
+        return wordnet
+    except Exception:
+        try:
+            import nltk
+            nltk.download("wordnet", quiet=True)
+            nltk.download("omw-1.4", quiet=True)
+            from nltk.corpus import wordnet
+            wordnet.synsets("test")
+            return wordnet
+        except Exception:
+            return None
+
+
+def anagrams(sLetters):
+    """Every single word in WordNet made of exactly these letters, other than the letters as given."""
+    sLetters = "".join(c for c in sLetters.lower() if c.isalpha())
+    if not sLetters:
+        print("NOWORD")
+        return 0
+    wordnet = loadWordNet()
+    if wordnet is None:
+        print("NOTINSTALLED")
+        return 0
+    sKey = "".join(sorted(sLetters))
+    lsFound = sorted(set(s.lower() for s in wordnet.all_lemma_names() if s.isalpha() and len(s) == len(sLetters)
+                         and "".join(sorted(s.lower())) == sKey and s.lower() != sLetters), key=str.lower)
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    print("\n".join(s + "\t" + s for s in lsFound) if lsFound else "NOWORD")
+    return 0
+
+
 def main():
     if len(sys.argv) < 2:
         print(__doc__)
         return 2
+    if sys.argv[1].lower() == "--anagram":
+        return anagrams(sys.argv[2] if len(sys.argv) > 2 else "")
     sWord = sys.argv[1].strip().lower()
     if not sWord:
         print("NOWORD")
@@ -80,6 +132,18 @@ def main():
                 continue
             setSeen.add(sKey)
             lLines.append(sName + "\t" + sName + " -- " + sPos + ": " + sDefinition)
+
+    # Antonyms after every synonym: the opposite word, read with the sense it is opposite in.
+    for oSense in lSenses:
+        sPos = describe(oSense.pos())
+        for oLemma in oSense.lemmas():
+            for oOpposite in oLemma.antonyms():
+                sName = oOpposite.name().replace("_", " ")
+                sKey = ("antonym|" + sName).lower()
+                if sKey in setSeen:
+                    continue
+                setSeen.add(sKey)
+                lLines.append(sName + "\t" + sName + " -- opposite of " + oLemma.name().replace("_", " ") + ", " + sPos + ": " + oOpposite.synset().definition())
 
     if not lLines:
         # A word can have senses but no other lemmas: report the senses
