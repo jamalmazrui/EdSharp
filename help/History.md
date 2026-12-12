@@ -2,6 +2,10 @@
 
 
 
+## 11 December 2026, afternoon -- Shift+F1 in menus
+
+- **Shift+F1 on a menu item says its description.** Open any menu, or the Context Menu with Shift+F10, arrow to a command, and press Shift+F1: you hear what it does in full, the summary and then the longer description where there is one, as the Alternate Menu shows them. On a submenu it says how many items it holds. It works through the menu's own keyboard events, a supported part of Windows Forms, with nothing reaching below it.
+
 ## 10 December 2026, night -- Shift+F1 on an item of a list
 
 - **Walk 9, the Conclusion, now shows the help keys instead of only naming them.** With the Key Describer on, F1, Alt+Shift+F1, Control+Shift+F1, Alt+F1, Shift+F1, Control+Slash, Alt+F12 and Shift+F10 each say what they do without doing it; the commands with no key are on the Help menu and in Alt+F10.

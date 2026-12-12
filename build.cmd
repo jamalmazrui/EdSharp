@@ -57,7 +57,8 @@ if exist "!homerDev!\version.txt" set /p homerVer=<"!homerDev!\version.txt"
 rem 1.362.0 (2 December 2026): Homer.Timing, the kit's paced progress, for Chat with AI's wait.
 rem 1.369.0 (3 December 2026): Homer.MenuSpeech, which says a menu item's description after a pause on it, and the suite
 rem catalog's Mail File.
-set "kitNeeded=1.413.0"
+rem 1.451.0 (11 December 2026): MenuSpeech.watchHelp, Shift+F1 on a menu item, in the menu bar and the Context Menu.
+set "kitNeeded=1.451.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul
 if errorlevel 1 (
   echo EdSharp needs HomerDev !kitNeeded! or later, and the kit is !homerVer!.

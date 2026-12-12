@@ -1362,6 +1362,15 @@ statusBar = CreateStatusBar();
 // this.Controls.AddRange(new Control[] {menuMain, statusBar});
 this.Controls.AddRange(new Control[] {statusBar, menuMain});
 this.MainMenuStrip = menuMain;
+// SHIFT+F1 ON A MENU ITEM (11 December 2026): the item's description, through the kit's MenuSpeech, which watches the
+// menu's own KeyDown, a supported Windows Forms event; the Context Menu (Shift+F10) is the kit's and watches itself.
+Homer.MenuSpeech.fDescribeItem = delegate(ToolStripItem oItem) {
+ToolStripMenuItem mi = oItem as ToolStripMenuItem;
+if (mi == null || mi.HasDropDownItems || string.IsNullOrEmpty(mi.Name)) return "";
+string sDescription = GetKeySummary(mi)[2];
+return sDescription == "No description available" ? "" : sDescription;
+};
+Homer.MenuSpeech.watchHelp(menuMain);
 // No MdiWindowListItem: with no Window menu, F4 (Current Windows) lists the open windows.
 Homer.KeyMap.addFormerName("Edit Script", "View Script");
 Homer.KeyMap.addFormerName("Merge File", "Paste File");

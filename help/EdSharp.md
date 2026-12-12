@@ -753,7 +753,7 @@ Press F4 to switch to one of the editing windows that are open, from a list.  Pr
 
 Use the Alternate Menu command, Alt+F10, to execute a command from a single, alphebetized list.
 
-The Context Menu, Shift+F10 or the Applications key, offers every command that has no key of its own, each with a letter to press: Windows Context Menu is W, Print is P, and the rest are grouped as on the menu bar, so Shift+F10, F, then M is Markdown to Plain Text on the Format group. The same key does the same in DbDo and FileDir.
+The Context Menu, Shift+F10 or the Applications key, offers every command that has no key of its own, each with a letter to press: Windows Context Menu is W, Print is P, and the rest are grouped as on the menu bar, so Shift+F10, F, then M is Markdown to Plain Text on the Format group. The same key does the same in DbDo and FileDir. In any menu, the Context Menu included, Shift+F1 on a command says its full description.
 
 The Windows Context Menu command, Shift+F10 then W, lets you choose an action for the current file from those Windows offers for its type, as set in the registry.  It includes the OpenWith action, which sets the default program for files of this type.  The Send To Menu, Control+F10, lets you pick one of the SendTo shortcuts, put there by various programs, to use on the current file.
 
