@@ -2,6 +2,13 @@
 
 
 
+## 12 December 2026 -- Office files from templates
+
+- **New from Template, on the File menu, starts a Word document, PowerPoint presentation or Excel workbook.** Pick Document, Presentation or Workbook, choose where to save, and a Markdown file opens that already shows what that format can hold. Press Control+Shift+X, and Export Format opens on the right format, so Enter makes the Office file. Your own templates go in %LOCALAPPDATA%\EdSharp\templates\office, which the Folder button opens. It has no key yet.
+- **Export Format offers Word, PowerPoint, Excel and the other formats the Homer kit makes.** Since 19 October, when entries the kit serves left the settings, a Markdown file reached docx, pptx and xlsx only through Other.
+- **A Markdown workbook keeps every table and its numbers.** Through the kit, each table becomes its own sheet named by the heading above it, plain numbers are numbers, and formulas work when the file says `formulas: yes`.
+- **Markdown is .md only.** The .mdx conversions are retired: the kit makes inix tables in any .md file. Needs HomerDev 1.453.0.
+
 ## 11 December 2026, afternoon -- Shift+F1 in menus
 
 - **Shift+F1 on a menu item says its description.** Open any menu, or the Context Menu with Shift+F10, arrow to a command, and press Shift+F1: you hear what it does in full, the summary and then the longer description where there is one, as the Alternate Menu shows them. On a submenu it says how many items it holds. It works through the menu's own keyboard events, a supported part of Windows Forms, with nothing reaching below it.

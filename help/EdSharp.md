@@ -17,6 +17,7 @@ MIT License\
 - [Invoking Scripts](#invoking-scripts)
 - [Working with Structured Text](#working-with-structured-text)
 - [Word Processing](#word-processing)
+- [Making Office Files](#making-office-files)
 - [Doing Math](#doing-math)
 - [Programming](#programming)
 - [Scripting Add-Ins](#scripting-add-ins)
@@ -382,6 +383,36 @@ Use the Set Style command, on the Edit menu, to set or clear bold, italic, or un
 Navigation commands let you move forward or backward to a change in formatting.  Control+RightBracket goes to the next justification change, and Control+LeftBracket goes to the previous one.  Control+6 goes to the next baseline change, and Control+Shift+6 goes to the previous one.  Alt+Period goes to the next style change, and Alt+Comma goes to the previous one.  Control+Dash goes to the next font change and Control+Shift+Dash goes to the previous one.  The cursor stops at the character with different formatting.  The new formatting is announced and current context is read.
 
 Press Alt+Slash, Say Styles, to hear how the text at the cursor looks: any style, alignment or baseline that differs from normal, then the font and color.
+
+## Making Office Files
+
+EdSharp makes Word documents, PowerPoint presentations and Excel workbooks from plain Markdown, with no Office needed. You write in an ordinary text window, where every word is easy to read and edit, and EdSharp builds the Office file. The Office files it makes are built for screen readers: real headings, slide titles, table headers and a document language.
+
+### Starting from a Template
+
+Choose New from Template on the File menu. A list names each template and what it makes:
+
+- **Document** makes a Word document (.docx): a title block, headings, bulleted and numbered lists, tables, a quotation and a footnote.
+- **Presentation** makes a PowerPoint presentation (.pptx): a title slide, section slides, slides with bullets, two columns, a table and speaker notes.
+- **Workbook** makes an Excel workbook (.xlsx): each table its own sheet, numbers Excel can add up, and formulas.
+
+Press Enter on one, and EdSharp asks where to save the new file, in your Documents folder at first. It copies the template there and opens it. Each template explains itself in a note at its top, which does not appear in the Office file. Replace its words with your own and save.
+
+### Making the Office File
+
+Press Control+Shift+X, Export Format. For a file made from a template, the list opens on its format, docx, pptx or xlsx, so Enter makes it. You can export any Markdown file the same way, choosing the format yourself.
+
+### What Each Format Takes from the Markdown
+
+- **Word:** the title, subtitle, author and date at the top become the title block. Each line starting with one number sign becomes a Heading 1, two a Heading 2, and so on. Tables keep their header row, and a line starting `Table:` under a table is its caption.
+- **PowerPoint:** one number sign starts a section with a slide of its own. Two number signs start a slide, and their words are its title, so every slide has a title a screen reader can find. Text between `::: notes` and `:::` becomes the speaker notes.
+- **Excel:** each table becomes a worksheet named by the heading just above it. A cell holding a plain number, such as 1200 or 4.50, becomes a number; one with a leading zero, such as a zip code, stays as you typed it. A cell starting with an equals sign, such as `=SUM(B2:B4)`, is a formula when the line `formulas: yes` is at the top of the file.
+
+In any of them, a table can also be written as records in a fenced block marked `inix`, one section a row, which is easier to edit when cells hold a lot of text. The Document template shows one.
+
+### Your Own Templates
+
+The Folder button of New from Template opens your own templates folder, in %LOCALAPPDATA%\EdSharp\templates\office. Any Markdown file you put there is listed too. A file with the same name as one that comes with EdSharp is listed in its place, so you can copy a template there and change it into your own house style. Updates to EdSharp never touch that folder.
 
 ## Doing Math
 You can press Control+Equals to evaluate mathematical expressions in JScript code, either on the current line or in selected text.  Control+Shift+F12 goes to another, more interactive environment, such as the interactive console of Python or iPython.  The latter is particularly useful for learning the library of the .NET Framework and testing expressions that may be incorporated in programming code, including EdSharp scripts.  It may also be used as a simple, speech-friendly calculator.

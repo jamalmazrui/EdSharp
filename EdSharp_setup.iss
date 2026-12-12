@@ -253,6 +253,9 @@ Source: "help\lgpl.txt";           DestDir: "{app}\help"; Flags: ignoreversion s
 Source: "templates\scripts\*"; DestDir: "{app}\templates\scripts"; Flags: recursesubdirs ignoreversion skipifsourcedoesntexist; Excludes: ".git,.venv,__pycache__,*.pyc,venv"
 Source: "configs\convert\*";  DestDir: "{app}\configs\convert";  Excludes: "pandoc.exe,*.sln,*.vcproj,*.vcxproj,*.vcxproj.filters,*.suo,*.user,*.c,*.asm,*.cs,*.obj,*.zip,temp.htm,temp.txt,.git,.venv,__pycache__,*.pyc,venv"; Flags: recursesubdirs ignoreversion skipifsourcedoesntexist
 Source: "templates\samples\*"; DestDir: "{app}\templates\samples"; Flags: recursesubdirs ignoreversion skipifsourcedoesntexist; Excludes: ".git,.venv,__pycache__,*.pyc,venv"
+; New from Template's Markdown templates for Word, PowerPoint and Excel (12 December 2026). A person's own go in
+; %LOCALAPPDATA%\EdSharp\templates\office, which the installer never touches.
+Source: "templates\office\*.md"; DestDir: "{app}\templates\office"; Flags: ignoreversion skipifsourcedoesntexist
 ; The spelling dictionary: two plain files the spell checker reads.
 Source: "data\dictionaries\*"; DestDir: "{app}\data\dictionaries"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "exec\WeCantSpell.Hunspell.dll"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
@@ -283,6 +286,9 @@ Type: files; Name: "{app}\Hotkeys.inix"
 Type: files; Name: "C:\temp\EdSharp_jaws.result"
 ; The converters the Homer kit replaced (19 October 2026), removed from an earlier installation.
 Type: files; Name: "{app}\configs\convert\any2htm.cmd"
+; Homer Markdown is .md only (12 December 2026); the kit makes inix tables in any .md file.
+Type: files; Name: "{app}\configs\convert\mdx2docx.cmd"
+Type: files; Name: "{app}\configs\convert\mdx2htm.cmd"
 Type: files; Name: "{app}\configs\convert\any2md.cmd"
 Type: files; Name: "{app}\configs\convert\any2txt.cmd"
 Type: files; Name: "{app}\configs\convert\doc2txt.bat"

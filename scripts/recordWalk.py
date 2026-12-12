@@ -328,21 +328,34 @@ def checkMenus(lMenus):
     return lFindings
 
 def menuWalkSteps(lMenus, iAlternate):
-    """The walk's lines for what was read: each item heard by name, submenus entered and left."""
+    """The walk's lines for what was read: each item heard by name, submenus entered and left.
+    EACH MENU OPENED AFRESH (kit 1.451.1, 11 December 2026). The walk went Escape, Right Arrow from one menu to the next,
+    but after Escape the menu bar stays in its open mode, so Right Arrow opened the next menu with its first item already
+    chosen, and the walk's first Down Arrow skipped to the second: DbDo's menu walk of 11 December heard every item of
+    every menu after File one step early, 84 of 223 lines NOT HEARD, though each item was there. Each menu is now opened
+    as the menu reader opens it, from outside the bar: Escape twice, F10, Right Arrow to the menu, Down Arrow.
+    SHIFT+F1 IN A MENU (kit 1.451.1). On each menu's first item the walk presses Shift+F1, which MenuSpeech.watchHelp
+    answers with the item's full description, and after the menu bar the same in the Context Menu (Shift+F10). The walk
+    cannot know each description, so these steps expect nothing: the report shows what was heard and what the app said."""
     lLines = []
     def step(sKey, sSay, sHear="", iWait=2):
         lLines.extend(["[step]", "Say=" + sSay, "Key=" + sKey, "Wait=" + str(iWait)] + (["Hear=" + sHear] if sHear else []) + [""])
-    step("F10", "F10, the menu bar.", lMenus[0]["name"] if lMenus else "", 3)
     for iMenu, dMenu in enumerate(lMenus):
-        if iMenu > 0: step("Right", "The " + dMenu["name"] + " menu.", dMenu["name"])
+        step("F10", "F10, the menu bar.", lMenus[0]["name"] if iMenu == 0 else "", 3)
+        for iRight in range(1, iMenu + 1): step("Right", "The " + lMenus[iRight]["name"] + " menu's name.", lMenus[iRight]["name"] if iRight == iMenu else "")
         for iItem, dItem in enumerate(dMenu["items"]):
             step("Down", "%s menu, %s." % (dMenu["name"], dItem["name"]), dItem["name"], 3 if iItem == 0 else 2)
+            if iItem == 0: step("Shift+F1", "Shift+F1 on %s: its full description." % dItem["name"], "", 4)
             if dItem["items"]:
                 for iSub, dSub in enumerate(dItem["items"]):
                     step("Right" if iSub == 0 else "Down", "%s submenu, %s." % (dItem["name"], dSub["name"]), dSub["name"])
                 step("Left", "Back to %s." % dItem["name"], dItem["name"])
         step("Escape", "The " + dMenu["name"] + " menu closed.", dMenu["name"])
-    step("Escape", "Leaving the menu bar.")
+        step("Escape", "Leaving the menu bar.")
+    step("Shift+F10", "Shift+F10, the Context Menu.", "", 4)
+    step("Down", "Context Menu, its second command.")
+    step("Shift+F1", "Shift+F1 in the Context Menu: the command's full description.", "", 4)
+    step("Escape", "The Context Menu closed.")
     step("Alt+F10", "Alt+F10, the Alternate Menu.", "Alternate Menu", 4)
     for iItem in range(2, max(2, iAlternate) + 1): step("Down", "Alternate Menu, command %d." % iItem)
     step("End", "Alternate Menu, the last command.")

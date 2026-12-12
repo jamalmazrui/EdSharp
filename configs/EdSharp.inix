@@ -33,14 +33,14 @@
 ;     ACE. Import: csv2inix, md2inix, xlsx2inix. Export: inix2csv,
 ;     inix2md, inix2xlsx. xlsx2csv also uses it now, so that
 ;     conversion no longer needs Office either.
-;   * The .mdx format (Markdown with embedded inix tables): a fenced
-;     code block whose info string is "inix" holds records the
-;     field = value way, and expansion turns each block into a real
-;     Markdown table (a grid table when cells are multi-line) before
-;     pandoc renders docx or HTML. mdx2md shows the expansion;
-;     mdx2htm and mdx2docx chain it with pandoc. A block's optional
-;     [Global] section may set caption and fields; with no Global,
-;     every field appears in first-seen order.
+;   * Inix tables in Markdown: a fenced code block whose info string
+;     is "inix" holds records the field = value way, and the Homer
+;     kit's conversions turn each block into a real Markdown table (a
+;     grid table when cells are multi-line) before Pandoc makes docx,
+;     pptx or HTML. This works in any .md file; Homer Markdown is .md
+;     only (12 December 2026). A block's optional [Global] section may
+;     set caption and fields; with no Global, every field appears in
+;     first-seen order.
 ;   * PANDOC IS FOUND ON THE PATH, NOT KEPT IN THIS FOLDER (26 September
 ;     2026). Every conversion says plain "pandoc". Shared components --
 ;     Pandoc, Python, Node, Ollama -- install machine-wide to their own
@@ -75,7 +75,7 @@
 ;     extension selects PDF) and need a LaTeX engine like MiKTeX.
 [Import]
 ; THE KIT CONVERTS FIRST (19 October 2026): the entries here are only for targets the Homer kit's
-; conversions do not cover, such as MediaWiki, LaTeX and MDX. Entries the kit serves were removed;
+; conversions do not cover, such as MediaWiki and LaTeX. Entries the kit serves were removed;
 ; a line here for one of its routes would never be reached.
 adoc2htm=pandoc "%SourceLong%" -f asciidoc -t html -s -o %Target%
 adoc2md=pandoc "%SourceLong%" -f asciidoc -t gfm -o %Target%
@@ -95,8 +95,6 @@ md2mw=pandoc "%SourceLong%" -f gfm -t mediawiki -o %Target%
 md2rst=pandoc "%SourceLong%" -f gfm -t rst -o %Target%
 md2tex=pandoc "%SourceLong%" -f gfm -t latex -s -o %Target%
 md2inix=%ProgDir%\configs\convert\inixVert.exe "%SourceLong%" %Target% /quiet
-mdx2htm=%ProgDir%\configs\convert\mdx2htm.cmd "%ProgDirLong%" "%SourceLong%" "%TargetLong%"
-mdx2md=%ProgDir%\configs\convert\inixVert.exe "%SourceLong%" %Target% /quiet
 ; PDF conversion goes one way for every target: pdf2md.cmd reads the
 ; PDF with the free PyMuPDF reader and writes RICH Markdown -- headings,
 ; lists, tables, emphasis -- and EdSharp turns that into HTML or plain
@@ -152,9 +150,6 @@ html2rst=pandoc "%SourceLong%" -f html -t rst -o %Target%
 html2tex=pandoc "%SourceLong%" -f html -t latex -s -o %Target%
 md2docxrefs=pandoc "%SourceLong%" -f markdown -t docx --citeproc -o %Target%
 inix2xlsx=%ProgDir%\configs\convert\inixVert.exe "%SourceLong%" %Target% /quiet
-mdx2docx=%ProgDir%\configs\convert\mdx2docx.cmd "%ProgDirLong%" "%SourceLong%" "%TargetLong%"
-mdx2htm=%ProgDir%\configs\convert\mdx2htm.cmd "%ProgDirLong%" "%SourceLong%" "%TargetLong%"
-mdx2md=%ProgDir%\configs\convert\inixVert.exe "%SourceLong%" %Target% /quiet
 md2epub3=pandoc "%SourceLong%" -f gfm -t epub3 -o %Target%
 md2mw=pandoc "%SourceLong%" -f gfm -t mediawiki -o %Target%
 md2rst=pandoc "%SourceLong%" -f gfm -t rst -o %Target%

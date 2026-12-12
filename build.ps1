@@ -478,7 +478,9 @@ try {
   # notes\retired\convert, never deleted, and each move is logged. ROLLBACK: move them back.
   $sConvertDir = Join-Path $sScriptDir "configs\convert"
   $sRetiredConvert = Join-Path $sScriptDir "notes\retired\convert"
-  foreach ($sName in @("2htm", "any2htm.cmd", "any2md.cmd", "any2txt.cmd", "doc2txt.bat", "doc2txt.cmd", "OfficeConvert", "pdf2md.cmd", "pdfRich.py", "sheet2md.cmd")) {
+  # mdx2docx.cmd and mdx2htm.cmd joined the list on 12 December 2026: Homer Markdown is .md only, and the kit's own
+  # conversions make inix tables in any .md file before Pandoc runs (kit 1.452.0).
+  foreach ($sName in @("2htm", "any2htm.cmd", "any2md.cmd", "any2txt.cmd", "doc2txt.bat", "doc2txt.cmd", "mdx2docx.cmd", "mdx2htm.cmd", "OfficeConvert", "pdf2md.cmd", "pdfRich.py", "sheet2md.cmd")) {
     $sOldPath = Join-Path $sConvertDir $sName
     if (-not (Test-Path -LiteralPath $sOldPath)) { continue }
     New-Item -ItemType Directory -Force -Path $sRetiredConvert | Out-Null

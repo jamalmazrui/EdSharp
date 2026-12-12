@@ -1006,7 +1006,7 @@ public static string EOD = LB + DD + LB + "End of Document" + LB;
 
 public static Dictionary<Keys, ToolStripMenuItem> hashKey = new Dictionary<Keys, ToolStripMenuItem>();
 public MenuStrip menuMain;
-public ToolStripMenuItem menuFile, menuFileNew, menuFileNewFromClipboard, menuFileOpen, menuFileOpenOtherFormat, menuFileOpenAgain, menuFileRecent, menuFileSetFavorite, menuFileClearFavorite, menuFileListFavorites, menuFileFind, menuFileSave, menuFileSaveAs, menuFileSaveCopy, menuFileExport, menuFileRename, menuFileProperties, menuFileMailBody, menuFilePrint, menuFileRun, menuFileCurrentWindows, menuFileClose, menuFileCloseAllButCurrentWindow, menuFileExit;
+public ToolStripMenuItem menuFile, menuFileNew, menuFileNewFromClipboard, menuFileNewFromTemplate, menuFileOpen, menuFileOpenOtherFormat, menuFileOpenAgain, menuFileRecent, menuFileSetFavorite, menuFileClearFavorite, menuFileListFavorites, menuFileFind, menuFileSave, menuFileSaveAs, menuFileSaveCopy, menuFileExport, menuFileRename, menuFileProperties, menuFileMailBody, menuFilePrint, menuFileRun, menuFileCurrentWindows, menuFileClose, menuFileCloseAllButCurrentWindow, menuFileExit;
 public ToolStripMenuItem menuEdit, menuEditSelectAll, menuEditUnselectAll, menuEditCopy, menuEditCopyAppend, menuEditCopyRichText, menuEditCut, menuEditCutAppend, menuEditPaste, menuEditPasteMarkdown, menuEditMergeFile, menuEditUndo, menuEditRedo, menuEditStartSelection, menuEditCompleteSelection, menuEditReselect, menuEditCopyAll, menuEditSelectChunk, menuEditAppendFromClipboard, menuEditQuote, menuEditUnquote, menuEditUpperCase, menuEditLowerCase, menuEditProperCase, menuEditSwapCase, menuEditYieldEncoding, menuEditJoinLines, menuEditHardLineBreak, menuEditEnterNewLine, menuEditIndentNewLine, menuEditIndentNewLinePrior, menuEditIndent, menuEditOutdent, menuEditAlign, menuEditIndentMode, menuEditJustify, menuEditStyle, menuEditBaseline, menuEditSetSelectionFont, menuEditSaveClipboard, menuEditAppendClipboard, menuEditClearClipboard;
 public ToolStripMenuItem menuDelete, menuDeleteReplaceRegular, menuDeleteReplaceWithRegExp, menuDeleteHardLine, menuDeleteParagraph, menuDeleteLine, menuDeleteRight, menuDeleteLeft, menuDeleteDown, menuDeleteUp, menuDeleteFile, menuDeleteTrimBlanks;
 public ToolStripMenuItem menuNavigate, menuNavigateForwardFind, menuNavigateReverseFind, menuNavigateForwardFindWithRegExp, menuNavigateReverseFindWithRegExp,  menuNavigateForwardFindAtCursor, menuNavigateReverseFindAtCursor, menuNavigateForwardFindAgain, menuNavigateReverseFindAgain, menuNavigateJumpToLine, menuNavigateJumpToLineAgain, menuNavigateGoToPercent, menuNavigateGoToPercentAgain, menuNavigateGoToPart, menuNavigateSetBookmark, menuNavigateClearBookmark, menuNavigateGoToBookmark, menuNavigateHomeCharacter, menuNavigateEndCharacter, menuNavigateStartTag, menuNavigateEndTag,  menuNavigateNextJustify, menuNavigatePriorJustify, menuNavigateNextStyle, menuNavigatePriorStyle, menuNavigateNextBaseline, menuNavigatePriorBaseline, menuNavigateNextFont, menuNavigatePriorFont, menuNavigateRightBrace, menuNavigateNextBlock, menuNavigatePriorBlock, menuNavigateLeftBrace, menuNavigateNextIndent, menuNavigatePriorIndent, menuNavigateNextSentence, menuNavigatePriorSentence, menuNavigateNextParagraph, menuNavigatePriorParagraph, menuNavigateNextPart, menuNavigatePriorPart, menuNavigateNextSection, menuNavigatePriorSection, menuNavigateGoToSection, menuNavigateGoToContents, menuNavigateSearchForTopic, menuNavigateGoToStartOfSelection;
@@ -1030,6 +1030,9 @@ menuMain.AccessibleRole = AccessibleRole.MenuBar;
 menuFile = CreateMenu("&File");
 menuFileNew = CreateMenuItem("&New", "Control+N", menuItem_Click, "frame speak");
 menuFileNewFromClipboard = CreateMenuItem("New from Clipboard", "Control+Shift+N", menuItem_Click, "frame speak");
+// New from Template (12 December 2026): no key yet -- every N and T combination that fits the Homer key rules is
+// taken -- so it waits for Jamal to approve one; the Alternate Menu and this File menu reach it meanwhile.
+menuFileNewFromTemplate = CreateMenuItem("New from Template ...", "", menuItem_Click, "frame silent");
 menuFileOpen = CreateMenuItem("&Open ...", "Control+O", menuItem_Click, "frame speak");
 menuFileOpenOtherFormat = CreateMenuItem("Open Other Format ...", "Control+Shift+O", menuItem_Click, "frame speak");
 menuFileOpenAgain = CreateMenuItem("Open Again", "Alt+O", menuItem_Click, "child speak");
@@ -1057,7 +1060,7 @@ menuFileCurrentWindows = CreateMenuItem("Current Windows ...", "F4", menuItem_Cl
 menuFileClose = CreateMenuItem("Close Window", "Control+F4", menuItem_Click, "child speak");
 menuFileCloseAllButCurrentWindow = CreateMenuItem("Close All but Current Window", "Control+Shift+F4", menuItem_Click, "child speak");
 menuFileExit = CreateMenuItem("Exit EdSharp", "Alt+F4", menuItem_Click, "frame speak");
-menuFile.DropDownItems.AddRange(new ToolStripItem[] {menuFileNew, menuFileNewFromClipboard, menuFileOpen, menuFileOpenOtherFormat, menuFileOpenAgain, menuFileRecent, menuFileSetFavorite, menuFileClearFavorite, menuFileListFavorites, menuFileFind, menuFileSave, menuFileSaveAs, menuFileSaveCopy, menuFileExport, menuFileRename, menuFileProperties, menuFileMailBody, menuFileRun, menuFileCurrentWindows, menuFileClose, menuFileCloseAllButCurrentWindow, menuFileExit});
+menuFile.DropDownItems.AddRange(new ToolStripItem[] {menuFileNew, menuFileNewFromClipboard, menuFileNewFromTemplate, menuFileOpen, menuFileOpenOtherFormat, menuFileOpenAgain, menuFileRecent, menuFileSetFavorite, menuFileClearFavorite, menuFileListFavorites, menuFileFind, menuFileSave, menuFileSaveAs, menuFileSaveCopy, menuFileExport, menuFileRename, menuFileProperties, menuFileMailBody, menuFileRun, menuFileCurrentWindows, menuFileClose, menuFileCloseAllButCurrentWindow, menuFileExit});
 //Homer.LbcAsk.message("File.", menuFile.DropDownItems.Count);
 
 menuEdit = CreateMenu("&Edit");
@@ -1927,6 +1930,93 @@ foreach (string sSubDir in aDirs) collectSamples(sSubDir, Path.GetFileName(sSubD
 // programs already explain themselves on their first line, so the list
 // takes the description from the sample rather than from a table
 // someone must remember to update.
+// ---- New from Template (12 December 2026) ----
+// WHY. Jamal wanted EdSharp's way of making Office files promoted: write Markdown, press Control+Shift+X, and get a
+// Word document, a PowerPoint presentation or an Excel workbook. A template is a Markdown file that already shows
+// what each target can hold -- headings, lists, tables, notes, slides, sheets, formulas -- and explains itself in a
+// note that does not reach the Office file.
+// WHERE. The templates EdSharp ships are in templates\office in the program folder, replaced at every install. A
+// person's own go in templates\office under %LOCALAPPDATA%\EdSharp, which the Folder button opens; one there with the
+// same name as a shipped template is listed in its place, so a copy can be edited into a house style.
+// WHAT IT DOES. The pick list names each template and what it makes, from the description in its front matter. Open
+// asks where to save the new file -- Documents, named after the template -- copies the template there and opens it,
+// so Export Format has a file to work from at once. Its front matter's export line (docx, pptx or xlsx) is the
+// format Export Format then offers first.
+void newFromTemplate() {
+string sProgramDir = Path.Combine(App.ProgramDir, @"templates\office");
+string sUserDir = Path.Combine(App.DataDir, @"templates\office");
+try { if (!Directory.Exists(sUserDir)) Directory.CreateDirectory(sUserDir); }
+catch (Exception ex) { Util.Log("newFromTemplate: " + sUserDir + " could not be made: " + ex.Message); }
+SortedDictionary<string, string> dTemplates = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+foreach (string sDir in new string[] {sProgramDir, sUserDir}) {
+if (!Directory.Exists(sDir)) continue;
+foreach (string sFile in Directory.GetFiles(sDir, "*.md")) {
+if (Path.GetFileName(sFile).ToLower() == "readme.md") continue;
+dTemplates[Path.GetFileNameWithoutExtension(sFile)] = sFile;
+}
+}
+if (dTemplates.Count == 0) {
+Homer.LbcAsk.message("New from Template", "No templates were found in:\n" + sProgramDir + "\n" + sUserDir);
+return;
+}
+List<object> lPaths = new List<object>();
+List<string> lDisplay = new List<string>();
+foreach (KeyValuePair<string, string> kv in dTemplates) {
+string sWhat = frontMatterValue(kv.Value, "description");
+string sMine = kv.Value.StartsWith(sUserDir, StringComparison.OrdinalIgnoreCase) ? ", yours" : "";
+lPaths.Add(kv.Value);
+lDisplay.Add(kv.Key + sMine + (sWhat.Length > 0 ? " -- " + sWhat : ""));
+}
+object[] aPicked = Dialog.PickAndChoose("New from Template", lPaths.ToArray(), lDisplay.ToArray(), new string[] {"&Open", "&Folder"}, false, 0);
+if (aPicked.Length == 0) return;
+string sTemplate = aPicked[0].ToString();
+string sButton = ((string) aPicked[1]).Replace("&", "");
+if (sButton == "Folder") {
+try { Process.Start("explorer.exe", "\"" + sUserDir + "\""); }
+catch (Exception ex) { Homer.LbcAsk.message("New from Template", ex.Message); }
+return;
+}
+string sDocuments = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+string sTarget = Dialog.SaveFile("Save the new file as", Path.Combine(sDocuments, Path.GetFileName(sTemplate)));
+if (sTarget.Length == 0) return;
+if (Path.GetExtension(sTarget).Length == 0) sTarget += ".md";
+try {
+if (!string.Equals(Path.GetFullPath(sTarget), Path.GetFullPath(sTemplate), StringComparison.OrdinalIgnoreCase)) File.Copy(sTemplate, sTarget, true);
+}
+catch (Exception ex) {
+Homer.LbcAsk.message("New from Template", "The template could not be copied to " + sTarget + ": " + ex.Message);
+return;
+}
+Util.Log("newFromTemplate: " + sTemplate + " copied to " + sTarget);
+OpenOrActivateWindow(sTarget, 0);
+string sExport = frontMatterValue(sTarget, "export");
+if (sExport.Length > 0) AddMessage("Control+Shift+X exports it to " + sExport);
+} // newFromTemplate method
+
+// frontMatterValue: a key's value from a Markdown file's front matter, the lines between the opening --- and the
+// next --- or ..., without quotes; "" when the file has no front matter or no such key.
+public static string frontMatterValue(string sFile, string sKey) {
+try {
+bool bInside = false;
+int iLine = 0;
+foreach (string sLine in File.ReadLines(sFile)) {
+string sTrim = sLine.Trim().TrimStart('\uFEFF');
+iLine++;
+if (!bInside) {
+if (sTrim.Length == 0) continue;
+if (sTrim != "---") return "";
+bInside = true;
+continue;
+}
+if (sTrim == "---" || sTrim == "..." || iLine > 60) return "";
+Match m = Regex.Match(sTrim, "^" + Regex.Escape(sKey) + @"\s*:\s*(.*)$", RegexOptions.IgnoreCase);
+if (m.Success) return m.Groups[1].Value.Trim().Trim('"', '\'').Trim();
+}
+}
+catch (Exception) {}
+return "";
+} // frontMatterValue method
+
 string describeSample(string sFile) {
 try {
 foreach (string sLine in File.ReadLines(sFile)) {
@@ -2364,6 +2454,7 @@ static readonly string[] aCommandSummaries = new string[] {
 "Recent Files\tAlt+R, Open a file from the list of those recently used",
 "New\tControl+N, Open a new editing window",
 "New from Clipboard\tControl+Shift+N, Open a new editing window containing clipboard text",
+"New from Template\t, Start a Markdown file for a Word document, PowerPoint presentation or Excel workbook from a template",
 "Open\tControl+O, Open file",
 "Open Other Format\tControl+Shift+O, Open file in another format and convert it to text",
 "Open Again\tAlt+O, Reload the current file from disk",
@@ -2654,6 +2745,11 @@ Child.RTB.Text = Util.GetClipboardText();
 child.RTB.Modified = true;
 }
 
+if (menuItem == menuFileNewFromTemplate) {
+newFromTemplate();
+return;
+}
+
 if (menuItem == menuFileOpen) {
 
 string sDir = "";
@@ -2805,6 +2901,14 @@ hl.removeLike(sMatch);
 sMatch = "^" + sExt + @"2\w+";
 hl2 = hl2.findLike(sMatch);
 hl.AddRange(hl2);
+// THE KIT'S ROUTES ARE OFFERED HERE TOO (12 December 2026). Import has offered them since kit 1.76.0, but Export
+// listed only [Export]'s own entries, and the 19 October clean-up removed the ones the kit serves -- md2docx, md2pptx,
+// md2xlsx among them -- so a Markdown file could reach Word, PowerPoint or Excel only through Other. Every target
+// the kit can make from this file's type is offered, as <ext>2<target>, the way the [Export] entries are named.
+// htm and rtf are left to the plain entries below, so no format is listed twice.
+foreach (string sExportKitTo in new string[] {"csv", "docx", "epub", "inix", "odt", "pdf", "pptx", "tsv", "txt", "xlsx"}) {
+if (sExportKitTo != sExt && sExt.Length > 0 && Homer.Conversion.canConvert("x." + sExt, "x." + sExportKitTo)) hl.Add(sExt + "2" + sExportKitTo);
+}
 hl.AddRange("asc|doc|htm|mac|rtf|unx");
 // do not offer original format, since already available with Control+O
 if (sExt.Length > 0 && !hl.Contains(sExt)) hl.Add(sExt + "2" + sExt);
@@ -2825,9 +2929,18 @@ hl.Add("Other");
 aValues = hl.ToArray();
 
 sTitle = "Export " + sExt + " to ";
+// THE TEMPLATE'S FORMAT FIRST (12 December 2026): a Markdown file whose front matter says export: docx, pptx or
+// xlsx -- every New from Template file does -- opens this list on that format, so Enter makes it.
+int iExportFirst = 0;
+string sExportWanted = (sExt == "md") ? frontMatterValue(child.File, "export").ToLower() : "";
+if (sExportWanted.Length > 0) {
+for (int iExportItem = 0; iExportItem < aValues.Length; iExportItem++) {
+if (aValues[iExportItem].ToLower() == sExportWanted || aValues[iExportItem].ToLower() == sExt + "2" + sExportWanted) { iExportFirst = iExportItem; break; }
+}
+}
 // Shift+F1 on a format: what it makes and the tools tried, from the kit's conversion table (10 December 2026).
 string sExportFrom = sExt;
-sResult = Homer.LbcAsk.pick(sTitle, aValues, aDisplay, false, 0, delegate(string sItem) {
+sResult = Homer.LbcAsk.pick(sTitle, aValues, aDisplay, false, iExportFirst, delegate(string sItem) {
 return sItem == "Other" ? "Asks for any other format, by its extension." : Homer.Conversion.targetHint(sExportFrom, sItem);
 });
 //Homer.LbcAsk.message(sResult);
@@ -5781,7 +5894,7 @@ if (menuItem == menuMiscRunCodeBlocks) {
 // the database after the language (three backticks, sql, then a path),
 // and with no path a .db file with the document's own base name in the
 // document's folder is assumed. Query results arrive as a real
-// Markdown table, so the .mdx pipeline carries them into docx and HTML
+// Markdown table, so the kit's conversions carry them into docx and HTML
 // as real tables. A fenced block whose info string is jscript runs
 // through the built-in JScript .NET evaluator, and whatever text it
 // returns is inserted as it is. Results live between output-begins and
@@ -11832,7 +11945,7 @@ if (hl.Contains(sExt) && hl.Contains(sExt + "2txt")) hl.Remove(sExt);
 // push exactly that entry, against its own comment.) And only TEXT
 // formats belong in an import target list, since importing means
 // bringing the document into the editor as text.
-string[] aTextTargets = new string[] {"txt", "md", "mdx", "htm", "html", "xhtml", "rtf", "brf", "csv"};
+string[] aTextTargets = new string[] {"txt", "md", "htm", "html", "xhtml", "rtf", "brf", "csv"};
 Homer.HomerList hlText = new Homer.HomerList();
 foreach (string sEntry in hl.ToArray()) {
 string sTargetPart = Util.RegExpReplaceCase(sEntry, @"^\w+2", "");
