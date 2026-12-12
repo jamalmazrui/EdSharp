@@ -59,7 +59,8 @@ rem 1.369.0 (3 December 2026): Homer.MenuSpeech, which says a menu item's descri
 rem catalog's Mail File.
 rem 1.451.0 (11 December 2026): MenuSpeech.watchHelp, Shift+F1 on a menu item, in the menu bar and the Context Menu.
 rem 1.453.0 (12 December 2026): a Markdown file to a workbook, a sheet per table; Homer Markdown is .md only.
-set "kitNeeded=1.455.0"
+rem 1.456.0 (12 December 2026): Control+F2 picks a value in Edit Settings, LbcAsk.settingsDialog with SettingPicker.
+set "kitNeeded=1.456.0"
 powershell -NoProfile -Command "if ([version]'!homerVer!' -lt [version]'!kitNeeded!') { exit 1 } else { exit 0 }" >nul
 if errorlevel 1 (
   echo EdSharp needs HomerDev !kitNeeded! or later, and the kit is !homerVer!.

@@ -2,6 +2,16 @@
 
 
 
+## 12 December 2026, afternoon -- encodings kept, and picking settings
+
+- **A file is saved in the encoding it was opened with,** byte order mark or not, unless YieldEncoding says otherwise. A file with a byte order mark used to be saved in whatever encoding YieldEncoding named instead.
+- **YieldEncoding=utf8b and YieldEncoding=utf8n choose how files are saved:** UTF-8 with a byte order mark, or without one. Each file is still read by its own bytes, so a Western European file no longer loses its accented letters when one of these is set. utf16 and utf16be work the same way. A code page, such as ansi or 1252, still decides both reading and saving.
+- **utf8n no longer changes line breaks.** It used to turn them into line feeds; now line breaks always follow the file.
+- **EdSharp detects encodings again.** The free Ude library, which names a file's encoding from its bytes, had stopped being built in, so every file that was not UTF-8 was taken to be Western European. The build now fetches it, so a Cyrillic, Greek or Japanese file without a byte order mark opens correctly and is saved as it came in.
+- **UTF-16 without a byte order mark opens correctly,** recognized by its zero bytes, rather than as UTF-8 with a gap between every letter.
+- **Control+F2 picks a value in Edit Settings.** In YieldEncoding, ExtensionDefault, Mailer, SpellChecker, Thesaurus and the yes-or-no settings, Control+F2, F4 or Alt+DownArrow opens a list of the choices, each with what it means. Needs HomerDev 1.456.0.
+- **Transform Files reads and saves each file the same way,** and Status, Alt+Z twice, says the encoding a save will write when it differs from the one the file was opened with.
+
 ## 12 December 2026, morning -- antonyms and anagrams
 
 - **Look Up Synonyms adds antonyms.** After the synonyms come the words of opposite meaning, each read as "opposite of" the word with its sense, the antonyms Jamal's TermIt once got from Microsoft Word.

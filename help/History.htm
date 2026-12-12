@@ -192,6 +192,11 @@
 <li><a href="#edsharp-history" id="toc-edsharp-history">EdSharp
 History</a>
 <ul>
+<li><a
+href="#12-december-2026-afternoon----encodings-kept-and-picking-settings"
+id="toc-12-december-2026-afternoon----encodings-kept-and-picking-settings">12
+December 2026, afternoon -- encodings kept, and picking
+settings</a></li>
 <li><a href="#12-december-2026-morning----antonyms-and-anagrams"
 id="toc-12-december-2026-morning----antonyms-and-anagrams">12 December
 2026, morning -- antonyms and anagrams</a></li>
@@ -516,6 +521,39 @@ id="toc-earlier-in-august-2026">Earlier in August 2026</a></li>
 </nav>
 <main>
 <h1 id="edsharp-history">EdSharp History</h1>
+<h2
+id="12-december-2026-afternoon----encodings-kept-and-picking-settings">12
+December 2026, afternoon -- encodings kept, and picking settings</h2>
+<ul>
+<li><strong>A file is saved in the encoding it was opened with,</strong>
+byte order mark or not, unless YieldEncoding says otherwise. A file with
+a byte order mark used to be saved in whatever encoding YieldEncoding
+named instead.</li>
+<li><strong>YieldEncoding=utf8b and YieldEncoding=utf8n choose how files
+are saved:</strong> UTF-8 with a byte order mark, or without one. Each
+file is still read by its own bytes, so a Western European file no
+longer loses its accented letters when one of these is set. utf16 and
+utf16be work the same way. A code page, such as ansi or 1252, still
+decides both reading and saving.</li>
+<li><strong>utf8n no longer changes line breaks.</strong> It used to
+turn them into line feeds; now line breaks always follow the file.</li>
+<li><strong>EdSharp detects encodings again.</strong> The free Ude
+library, which names a file's encoding from its bytes, had stopped being
+built in, so every file that was not UTF-8 was taken to be Western
+European. The build now fetches it, so a Cyrillic, Greek or Japanese
+file without a byte order mark opens correctly and is saved as it came
+in.</li>
+<li><strong>UTF-16 without a byte order mark opens correctly,</strong>
+recognized by its zero bytes, rather than as UTF-8 with a gap between
+every letter.</li>
+<li><strong>Control+F2 picks a value in Edit Settings.</strong> In
+YieldEncoding, ExtensionDefault, Mailer, SpellChecker, Thesaurus and the
+yes-or-no settings, Control+F2, F4 or Alt+DownArrow opens a list of the
+choices, each with what it means. Needs HomerDev 1.456.0.</li>
+<li><strong>Transform Files reads and saves each file the same
+way,</strong> and Status, Alt+Z twice, says the encoding a save will
+write when it differs from the one the file was opened with.</li>
+</ul>
 <h2 id="12-december-2026-morning----antonyms-and-anagrams">12 December
 2026, morning -- antonyms and anagrams</h2>
 <ul>

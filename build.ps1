@@ -85,6 +85,8 @@ $sReverseMarkdownVersion = "4.7.1"
 # Windows, which refused every interface offered to it on the developer's
 # own machine; this needs nothing from Windows at all.
 $sHunspellVersion = "7.0.1"
+# UDE.CSharp, the Mozilla universal charset detector ported to C#: 1.1.0 is its last release (2013), so the pin is final.
+$sUdeVersion = "1.1.0"
 
 
 # The support sources; since the name-collision lesson they compile INTO
@@ -857,7 +859,41 @@ try {
   }
   if (Test-Path -LiteralPath $sTektosyne) { $lArguments += "/r:Tektosyne.dll" }
   else { throw "Tektosyne.dll is missing and cannot be fetched. It should be in the repository; look for it in notes\other and put it beside EdSharp.cs." }
-  if (Test-Path -LiteralPath (Join-Path $sScriptDir "Ude.dll")) { $lArguments += "/r:Ude.dll" }
+  # UDE, THE ENCODING DETECTOR, IS FETCHED AND COMPILED IN (12 December 2026, Jamal: "make sure that you still have
+  # the code that uses a Nuget package to autodetect a file encoding"). Ude.dll was referenced only when it happened to
+  # be here, and the HAVEUDE symbol that turns the detection on in EdSharp.cs was never defined, so the detector was
+  # dead code. Now the build restores Ude.dll from exec, or fetches the UDE.CSharp package from nuget.org as FileDir's
+  # build does, references it and defines HAVEUDE. A build without it stops: an EdSharp that cannot tell a Cyrillic
+  # file from a Western European one would not do what the guide says.
+  $sUdeFile = Join-Path $sScriptDir "Ude.dll"
+  if (-not (Test-Path -LiteralPath $sUdeFile)) {
+    $sUdeKept = Join-Path $sExecDir "Ude.dll"
+    if (Test-Path -LiteralPath $sUdeKept) { Copy-Item -LiteralPath $sUdeKept -Destination $sUdeFile -Force; writeLog "Ude.dll restored from $sUdeKept" }
+  }
+  if (-not (Test-Path -LiteralPath $sUdeFile)) {
+    $sUdeTemp = Join-Path $env:TEMP ("ude_" + [guid]::NewGuid().ToString("N"))
+    try {
+      New-Item -ItemType Directory -Path $sUdeTemp -Force | Out-Null
+      $sUdePackage = Join-Path $sUdeTemp "package.zip"
+      $sUdeUrl = "https://www.nuget.org/api/v2/package/UDE.CSharp/$sUdeVersion"
+      writeLog "Fetching UDE.CSharp $sUdeVersion from $sUdeUrl"
+      Invoke-WebRequest -Uri $sUdeUrl -OutFile $sUdePackage -UseBasicParsing -ErrorAction Stop
+      Expand-Archive -LiteralPath $sUdePackage -DestinationPath $sUdeTemp -Force -ErrorAction Stop
+      # An old package: its Ude.dll may sit in lib itself or in a net4 folder, so the net4 copy is preferred and any taken.
+      $oUde = Get-ChildItem -Path (Join-Path $sUdeTemp "lib") -Recurse -Filter "Ude.dll" | Where-Object { $_.FullName -match "net4" } | Sort-Object FullName -Descending | Select-Object -First 1
+      if (-not $oUde) { $oUde = Get-ChildItem -Path (Join-Path $sUdeTemp "lib") -Recurse -Filter "Ude.dll" | Sort-Object FullName -Descending | Select-Object -First 1 }
+      if (-not $oUde) { throw "The UDE.CSharp package holds no Ude.dll." }
+      Copy-Item -LiteralPath $oUde.FullName -Destination $sUdeFile -Force
+      writeLog "Ude.dll taken from $($oUde.FullName)"
+    } catch {
+      writeLog "ERROR fetching UDE.CSharp: $($_.Exception.Message)"
+    } finally {
+      Remove-Item -LiteralPath $sUdeTemp -Recurse -Force -ErrorAction SilentlyContinue
+    }
+  }
+  if (-not (Test-Path -LiteralPath $sUdeFile)) { throw "Ude.dll is missing and could not be fetched from the UDE.CSharp package on nuget.org, so EdSharp could not detect encodings. The log says what was tried." }
+  $lArguments += @("/r:Ude.dll", "/define:HAVEUDE")
+  writeLog "Ude.dll referenced and HAVEUDE defined: encoding detection is compiled in."
   # Hunspell is referenced only when present, and the spell checking code
   # that uses it is compiled only then, so a build without the library
   # still succeeds -- it simply falls back to the Windows checker.

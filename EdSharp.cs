@@ -822,18 +822,23 @@ break;
 } // WndProc event handler
 
 public Encoding GetYieldEncoding() {
-// The YieldEncoding option is the explicit encoding the user wants for both
-// reading and writing a document. Blank returns null, which lets the open
-// path auto-detect and the save path default to UTF-8 with BOM (utf8b).
+// The YieldEncoding option names an encoding outright. Blank returns null.
 // Friendly names are recognized in addition to a numeric code page or any
-// .NET encoding name.
+// .NET encoding name: utf8b (UTF-8 with a byte order mark; utf8 means the same),
+// utf8n (UTF-8 with no mark), utf16 (or utf16le, unicode), utf16be, and ansi.
+//
+// THE SETTING NO LONGER TOUCHES LINE BREAKS (12 December 2026): utf8n used to set
+// line-feed line breaks as well, and since Transform Files asks for this encoding,
+// asking was enough to change how the open document would be saved. The n in utf8n
+// means no byte order mark, nothing more; line breaks follow the file (issue 7).
+return EncodingFromName(App.ReadOption("YieldEncoding", ""));
+} // GetYieldEncoding method
+
+public static Encoding EncodingFromName(string sEncoding) {
 Encoding en = null;
-string sEncoding = App.ReadOption("YieldEncoding", "").Trim();
+sEncoding = sEncoding.Trim();
 string sKey = sEncoding.Replace("-", "").Replace("_", "").ToLower();
-if (sKey == "utf8n") {
-en = new UTF8Encoding(false);
-this.IsUnixLineBreak = true;
-}
+if (sKey == "utf8n") en = new UTF8Encoding(false);
 else if (sKey == "utf8b" || sKey == "utf8") en = new UTF8Encoding(true);
 else if (sKey == "utf16" || sKey == "utf16le" || sKey == "unicode") en = Encoding.Unicode;
 else if (sKey == "utf16be") en = Encoding.BigEndianUnicode;
@@ -845,11 +850,53 @@ else en = Encoding.GetEncoding(sEncoding);
 }
 catch (Exception ex) {
 Homer.LbcAsk.message("Error", ex.Message);
-en = new UTF8Encoding(true);
+en = null;
 }
 }
 return en;
-} // GetYieldEncoding method
+} // EncodingFromName method
+
+// READING AND SAVING ARE DECIDED SEPARATELY (12 December 2026, Jamal: "make a file opened in a
+// certain encoding default to the same encoding when saving. I think EdSharp's yield-encoding
+// setting is supposed to address that. Make it work." and "the code also tried to support a utf8n
+// encoding. Please support both."). Two kinds of YieldEncoding value do different jobs:
+//   - A UNICODE FORM (utf8b, utf8n, utf16, utf16be) says how files are SAVED. Reading still goes by
+//     the file's own bytes, because reading a Western European file as UTF-8 would turn its accented
+//     letters into replacement characters, and a mark already says what a file is. So with utf8b, an
+//     ASCII file opens as ASCII and is saved with a mark; with utf8n, a marked file loses its mark.
+//   - A CODE PAGE (ansi, 1252, 437, windows-1251 and so on) says how files are READ, since bytes alone
+//     cannot tell one code page from another, and the file is saved in that code page too. A file
+//     that starts with a byte order mark is still read and saved as what the mark says, as the guide
+//     has always promised.
+//   - BLANK, the default, keeps every file in the encoding it was opened with, byte order mark or
+//     not; a new file is saved as UTF-8 with a mark, the Homer standard.
+// The encoding's name and code page, and for UTF-8 whether it has a byte order mark.
+public static string DescribeEncoding(Encoding en) {
+return en.EncodingName + " = " + en.CodePage
+ + (en.GetPreamble().Length > 0 ? ", with a byte order mark" : (en.CodePage == 65001 ? ", without a byte order mark" : ""));
+} // DescribeEncoding method
+
+public static bool IsUnicodeForm(Encoding en) {
+if (en == null) return false;
+int iCode = en.CodePage;
+return iCode == 65001 || iCode == 1200 || iCode == 1201 || iCode == 12000 || iCode == 12001;
+} // IsUnicodeForm method
+
+// The encoding to read a file with, or null to go by its bytes.
+public static Encoding ReadEncodingFor(string sFile, Encoding enSetting) {
+if (enSetting == null || IsUnicodeForm(enSetting)) return null;
+Encoding enMarked = Util.GetMarkedEncoding(sFile);
+if (enMarked != null) return enMarked;
+return enSetting;
+} // ReadEncodingFor method
+
+// The encoding to save a file with: a Unicode form named by the setting, or else the one it was read with.
+public static Encoding SaveEncodingFor(Encoding enRead, Encoding enSetting) {
+if (IsUnicodeForm(enSetting)) return enSetting;
+if (enRead != null) return enRead;
+if (enSetting != null) return enSetting;
+return new UTF8Encoding(true);
+} // SaveEncodingFor method
 
 public void LoadTextOrRtfFile(string sFile) {
 bool bLiteral = false;
@@ -873,7 +920,7 @@ try {
 if (!bLiteral && Path.GetExtension(sFile).ToLower() == ".rtf") this.RTB.LoadFile(sFile, RichTextBoxStreamType.RichText);
 //else this.RTB.LoadFile(sFile, RichTextBoxStreamType.UnicodePlainText);
 else {
-Encoding en = GetYieldEncoding();
+Encoding en = ReadEncodingFor(sFile, GetYieldEncoding());
 string sText = Util.File2String(sFile, ref en);
 this.RTB.Text = sText;
 // Homer.LbcAsk.message(sText.Length, this.RTB.TextLength);
@@ -937,9 +984,8 @@ throw;
 //else if (Util.IsUnicode(this.RTB.Text)) Util.String2File(this.RTB.Text, sFile);
 //else this.RTB.SaveFile(sFile, RichTextBoxStreamType.PlainText);
 else {
-Encoding en = this.YieldEncoding;
-if (en == null) en = GetYieldEncoding();
-if (en == null) en = new UTF8Encoding(true);
+// this.YieldEncoding is the encoding the file was opened with, or null for a new document.
+Encoding en = SaveEncodingFor(this.YieldEncoding, GetYieldEncoding());
 string sText = this.RTB.Text;
 if (!this.IsUnixLineBreak) sText = Util.Convert2WinLineBreak(sText);
 sWarn = Homer.Util.writeTextSafely(sFile, sText, en, sBak);
@@ -985,6 +1031,36 @@ set {
 value.Activate();
 }
 } // Child property
+
+// The pick list for one Edit Settings field, or null when the field is free text (12 December 2026). The yes-or-no
+// settings are those the shipped defaults set to Y or N; the rest have the values EdSharp acts on.
+public static Homer.LbcAsk.SettingPicker SettingPickerFor(string sKey) {
+switch (sKey.ToLower()) {
+case "extensiondefault": return Homer.LbcAsk.choicePicker("htm\tweb page", "md\tMarkdown", "rtf\trich text", "txt\tplain text");
+case "extraspeech":
+case "hardpageaddress":
+case "keepbackup":
+case "maximizewindow":
+case "openprevious":
+case "useindentmodedefault":
+case "wordwrap": return Homer.LbcAsk.yesNoPicker();
+case "mailer": return Homer.LbcAsk.choicePicker("Windows\tthe Windows default mail program", "Word\tMicrosoft Word");
+case "spellchecker": return Homer.LbcAsk.choicePicker("Hunspell\tthe free dictionary that comes with EdSharp", "Windows\tthe Windows spell checker", "Word\tMicrosoft Word");
+case "thesaurus": return Homer.LbcAsk.choicePicker("WordNet\tthe free thesaurus", "Word\tMicrosoft Word");
+case "yieldencoding": return Homer.LbcAsk.choicePicker(
+"\tkeeps each file in the encoding it was opened with",
+"1250\tCentral European code page",
+"1251\tCyrillic code page",
+"1252\tWestern European code page",
+"437\tthe original DOS code page",
+"ansi\tthe code page of the Windows region",
+"utf16\tsaves UTF-16, little-endian",
+"utf16be\tsaves UTF-16, big-endian",
+"utf8b\tsaves UTF-8 with a byte order mark",
+"utf8n\tsaves UTF-8 without a byte order mark");
+}
+return null;
+} // SettingPickerFor method
 
 public bool FindWithRegExp = false;
 // True after Search for Topic, so Search Next (F3) finds the next topic rather than the last find.
@@ -2187,8 +2263,12 @@ if (!File.Exists(sSourceFile)) continue;
 iFileCount++;
 
 AddMessage(Path.GetFileName(sSourceFile));
-Encoding en = App.Frame.Child.GetYieldEncoding();
+// Read and save each file as an open document would be (12 December 2026): its own encoding,
+// unless YieldEncoding names another. EncodingFromName needs no open document, as this did.
+Encoding enSetting = DocumentWindow.EncodingFromName(App.ReadOption("YieldEncoding", ""));
+Encoding en = DocumentWindow.ReadEncodingFor(sSourceFile, enSetting);
 string sSourceBody = Util.File2String(sSourceFile, ref en);
+en = DocumentWindow.SaveEncodingFor(en, enSetting);
 bool bWasCrlf = sSourceBody.Contains("\r\n");
 sSourceBody = sSourceBody.Replace("\r\n", "\n");
 bool bChanged = false;
@@ -5676,9 +5756,14 @@ sText = (rtb.Modified ? "Modified" : "Unmodified") + ", " + (rtb.WordWrap ? "Wra
 }
 else {
 if (child == null || child.YieldEncoding == null) sText = "No disk file with encoding information is open.";
-else sText = "Encoding " + child.YieldEncoding.EncodingName + " = " + child.YieldEncoding.CodePage
- + (child.YieldEncoding.GetPreamble().Length > 0 ? ", with a byte order mark" : (child.YieldEncoding.CodePage == 65001 ? ", without a byte order mark" : ""))
- + (child.IsUnixLineBreak ? ", line feed line breaks" : "");
+else {
+// WHAT A SAVE WILL WRITE, WHEN IT DIFFERS (12 December 2026): with YieldEncoding set to a Unicode form, a file is
+// read as it is and saved in that form, so Status names both.
+Encoding enSave = DocumentWindow.SaveEncodingFor(child.YieldEncoding, child.GetYieldEncoding());
+sText = "Encoding " + DocumentWindow.DescribeEncoding(child.YieldEncoding);
+if (enSave.CodePage != child.YieldEncoding.CodePage || enSave.GetPreamble().Length != child.YieldEncoding.GetPreamble().Length) sText += ", saved as " + DocumentWindow.DescribeEncoding(enSave);
+sText += (child.IsUnixLineBreak ? ", line feed line breaks" : "");
+}
 }
 AddMessage(sText);
 }
@@ -6078,7 +6163,11 @@ aValues[i] = App.ReadOption(aResults[i], aDefaults[i]);
 // The two files are buttons beside OK: Settings file, the main one, and the current compiler's (A4).
 string sCompiler = App.ReadData("Compiler", "Default");
 string sFileButton;
-string[] a = Homer.LbcAsk.settingsDialog("Edit Settings", aLabels, aValues, new string[] {"Settings &file", sCompiler + " file"}, out sFileButton);
+// CONTROL+F2 PICKS A VALUE (12 December 2026, kit 1.456.0): a setting with fixed choices, or yes or no, answers
+// Control+F2, F4 and Alt+DownArrow with a pick list, as every Homer app's Edit Settings does now.
+Homer.LbcAsk.SettingPicker[] aPickers = new Homer.LbcAsk.SettingPicker[aResults.Length];
+for (int i = 0; i < aResults.Length; i++) aPickers[i] = SettingPickerFor(aResults[i].Replace("&", ""));
+string[] a = Homer.LbcAsk.settingsDialog("Edit Settings", aLabels, aValues, new string[] {"Settings &file", sCompiler + " file"}, aPickers, out sFileButton);
 if (sFileButton == "") {
 for (int i = 0; i < a.Length; i++) App.WriteOption(aResults[i], a[i]);
 }
@@ -13106,6 +13195,17 @@ Dictionary<string, int> dBom = GetBomDictionary();
 return GetFileEncoding(sFile, dBom);
 } // GetFileEncoding method
 
+// The encoding a byte order mark at the start of the file names, or null when it has none.
+public static Encoding GetMarkedEncoding(string sFile) {
+string sBom = GetBomStringFromFile(sFile);
+Dictionary<string, int> dBom = App.BomDictionary;
+if (dBom == null) dBom = GetBomDictionary();
+string sBest = "";
+foreach (string s in dBom.Keys) if (s.Length > sBest.Length && s.Length > 0 && sBom.StartsWith(s)) sBest = s;
+if (sBest.Length == 0) return null;
+return Encoding.GetEncoding(dBom[sBest]);
+} // GetMarkedEncoding method
+
 public static Encoding GetFileEncoding(string sFile, Dictionary<string, int> dBom) {
 // A byte-order mark is definitive, so it wins. Without one, fall back to
 // content detection (DetectEncodingNoBom), which prefers UTF-8 with BOM.
@@ -13127,7 +13227,7 @@ public static Encoding DetectEncodingNoBom(string sFile) {
 // A FILE COMES OUT AS IT WENT IN (28 November 2026, GitHub issue 7: "a file should
 // come out of EdSharp in the same encoding it went in as, unless something specific
 // has been done to change it"). Every file without a byte-order mark used to resolve
-// to UTF-8 WITH one, since the Ude detector below is not compiled in, so an ASCII
+// to UTF-8 WITH one, since the Ude detector below was not compiled in, so an ASCII
 // file was saved with three new bytes at its start, and a windows-1252 file had each
 // accented letter read as a replacement character. Now the bytes decide, and only
 // arithmetic is used, no guessing:
@@ -13138,17 +13238,34 @@ public static Encoding DetectEncodingNoBom(string sFile) {
 //     has always said, since such bytes cannot be UTF-8.
 // A new file EdSharp creates is still written in the Homer standard, UTF-8 with a
 // mark, and the YieldEncoding option still names an encoding outright.
+// UDE IS COMPILED IN AGAIN (12 December 2026, Jamal: "make sure that you still have the code that uses a Nuget
+// package to autodetect a file encoding"): the build fetches the UDE.CSharp package, references Ude.dll and defines
+// HAVEUDE, and stops if it cannot, so for bytes that are not UTF-8 the detector names the code page -- Cyrillic,
+// Greek, Shift-JIS and the rest -- where the Windows region's code page was assumed before. Whatever it names
+// becomes the document's encoding, which a save writes again (see SaveEncodingFor).
 byte[] aAll = null;
 try { aAll = System.IO.File.ReadAllBytes(sFile); }
 catch { return new UTF8Encoding(true); }
-bool bAscii = true;
-foreach (byte b in aAll) if (b >= 128) { bAscii = false; break; }
+// ZERO BYTES MEAN A WIDE ENCODING (12 December 2026): a zero byte is below 128 and valid UTF-8, so UTF-16 text
+// without a mark passed both tests below and opened as UTF-8 with a zero between every letter. Text never holds a
+// zero byte otherwise, so where they fall decides it: mostly at odd positions is UTF-16 little-endian, mostly at
+// even ones big-endian. Arithmetic again, no guessing; Ude is asked only when the zeros say neither.
+int iZeroOdd = 0, iZeroEven = 0;
+int iScan = Math.Min(aAll.Length, 65536);
+for (int i = 0; i < iScan; i++) if (aAll[i] == 0) { if (i % 2 == 1) iZeroOdd++; else iZeroEven++; }
+bool bZeros = iZeroOdd + iZeroEven > 0;
+if (bZeros && iZeroOdd > iZeroEven * 4) return new UnicodeEncoding(false, false);
+if (bZeros && iZeroEven > iZeroOdd * 4) return new UnicodeEncoding(true, false);
+bool bAscii = !bZeros;
+if (bAscii) foreach (byte b in aAll) if (b >= 128) { bAscii = false; break; }
 if (bAscii) return new UTF8Encoding(false);
+if (!bZeros) {
 try {
 new UTF8Encoding(false, true).GetString(aAll);
 return new UTF8Encoding(false);
 }
 catch (DecoderFallbackException) { }
+}
 Encoding enUtf8b = Encoding.Default;
 #if HAVEUDE
 try {

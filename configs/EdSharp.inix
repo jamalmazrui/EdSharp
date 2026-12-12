@@ -187,7 +187,7 @@ tt2txt=pandoc "%SourceLong%" -f t2t -t plain -o %Target%
 ; --- Personal overrides (examples; put these in your DATA-folder ---
 ; --- EdSharp.inix, not here, since upgrades replace this file) -----
 ; [Options]
-; YieldEncoding=
+; YieldEncoding=     (blank keeps each file's own encoding; utf8b or utf8n saves UTF-8 with or without a byte order mark; ansi, 1252 or another code page reads and saves in it)
 ; ViewLevels="brl:1 brf:1 docx:0"
 ; [Compiler Python]
 ; CompileCommand="py -3 "%Source%" 2>&1"
