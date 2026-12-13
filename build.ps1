@@ -431,6 +431,17 @@ try {
     }
   }
 
+  # ---- 2c1b. FetchUde.ps1 is retired (12 December 2026) ----
+  # The build now fetches Ude itself, from the UDE.CSharp package, and compiles the detection in, so the old fetch
+  # script, left at the top of the project and packed into the installer by the last build, goes to notes\retired.
+  $sOldUde = Join-Path $sScriptDir "FetchUde.ps1"
+  if (Test-Path -LiteralPath $sOldUde) {
+    $sRetiredDir = Join-Path $sScriptDir "notes\retired"
+    New-Item -ItemType Directory -Force -Path $sRetiredDir | Out-Null
+    Move-Item -LiteralPath $sOldUde -Destination (Join-Path $sRetiredDir "FetchUde.ps1") -Force
+    writeLog "retired FetchUde.ps1 into notes\retired; the build fetches Ude itself"
+  }
+
   # ---- 2c2. templates\snippets is templates\scripts (10 November 2026) ----
   # EdSharp and DbDo both invoke scripts, so the folder took that word. The new folder comes in EdSharp.zip; once it
   # holds every file the old one does, the old one is removed, logged file by file; until then it is left alone.

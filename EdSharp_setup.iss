@@ -154,7 +154,7 @@ Source: "EdSharp.js";         DestDir: "{app}"; Flags: ignoreversion
 Source: "EdSharp.manifest";   DestDir: "{app}"; Flags: ignoreversion
 Source: "build.cmd";   DestDir: "{app}"; Flags: ignoreversion
 Source: "FetchConvertTools.ps1";   DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
-Source: "FetchUde.ps1";            DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
+; FetchUde.ps1 is retired (12 December 2026): the build fetches Ude itself.
 Source: "ModernizePandocConfig.ps1"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "configs\Tools.inix";              DestDir: "{app}\configs"; Flags: ignoreversion skipifsourcedoesntexist
 ; pandoc fetch scripts, installed so the Finish-page checkbox below can run

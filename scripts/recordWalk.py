@@ -43,6 +43,10 @@ USAGE
     recordWalk --keep                   leave the app open at the end; by default it is closed, so its closing says the run is over
     recordWalk --speaker Headphones     record the sound output whose name holds Headphones (the log names them all)
     recordWalk --app DbDo               the app, when the folder does not say
+    recordWalk 2 --video                Tutorial 2 performed live AND filmed: the app's window recorded while the keys are
+                                        pressed and the real screen reader speaks, the host's lines in the first voice, and
+                                        captions of every line and key, as <walk>-live.mp4 with <walk>-live.srt beside it
+                                        -- a tutorial a sighted friend, assistant or technologist can watch
 
 Writes logs\<App>-recordWalk-<stamp>.log, logs\<App>-recordWalk-<stamp>.md (the report), and one .wav per
 step under results\recordWalk-<stamp>. Exit code 0 when every step was heard as expected, 1 otherwise.
@@ -537,6 +541,160 @@ def framesToInt16(aFrames):
     import numpy
     aMono = aFrames.mean(axis=1) if aFrames.ndim > 1 else aFrames
     return (numpy.clip(aMono, -1.0, 1.0) * 32767).astype(numpy.int16)
+
+
+# ---- FILMING A WALK (kit 1.456.0, 12 December 2026) ----------------------------------------------------------------
+# Jamal: "I would want sighted friends, partners, assistants, or general technologists to see the screen reader in
+# action. Can you prepare and produce such an mp4 as a tutorial?" A blind listener needs only the sound, which the live
+# walk already makes; a sighted viewer wants to watch the app answer each key. So --video records the app's window with
+# ffmpeg's screen grabber while the walk runs, and lays every sound on one clock beside it: the host's line where it was
+# spoken, and each step's recording of the real screen reader from the moment its key went. Three choices, each for the
+# viewer:
+#   - The host's lines take real time. Without the film they are joined in afterwards; with it the walk waits while each
+#     is said, so the screen holds still under the narration rather than racing ahead of it.
+#   - The picture is the app's window, the region it covers on screen, so a dialog it opens is seen and the rest of the
+#     desktop is not; the mouse pointer is left out, since nothing here uses it.
+#   - Captions name each key in brackets and give what was said, the screen reader's words as the recognizer wrote them
+#     down after the run (or the walk's own Hear lines when no recognizer is loaded), in a caption track in the .mp4 and
+#     an .srt beside it for YouTube. Transcribing after the run, not between steps, keeps the film free of dead pauses.
+dVideo = {"bOn": False, "oProc": None, "nZero": None, "sScreen": "", "lSound": [], "lCaptions": []}
+
+
+def findFfmpeg():
+    """ffmpeg, the shared Homer component: on the PATH, else in the kit's exec folder; "" when neither."""
+    sFfmpeg = shutil.which("ffmpeg") or ""
+    for sKit in (os.environ.get("homerDev", ""), r"C:\HomerDev"):
+        if not sFfmpeg and sKit and os.path.isfile(os.path.join(sKit, "exec", "ffmpeg.exe")): sFfmpeg = os.path.join(sKit, "exec", "ffmpeg.exe")
+    return sFfmpeg
+
+
+def startFilming(sApp, sPath):
+    """Records the region of the app's main window to sPath at 15 frames a second. True once frames are coming."""
+    import threading
+    from ctypes import wintypes
+    sFfmpeg = findFfmpeg()
+    if not sFfmpeg:
+        logLine("no ffmpeg, so no film")
+        return False
+    lWindows = windowsOf(sApp + ".exe")
+    if not lWindows:
+        logLine("no window of " + sApp + " to film")
+        return False
+    oRect = wintypes.RECT()
+    ctypes.windll.user32.GetWindowRect(lWindows[0][0], ctypes.byref(oRect))
+    iScreenWidth, iScreenHeight = ctypes.windll.user32.GetSystemMetrics(0), ctypes.windll.user32.GetSystemMetrics(1)
+    iLeft, iTop = max(0, oRect.left), max(0, oRect.top)
+    iRight, iBottom = min(iScreenWidth, oRect.right), min(iScreenHeight, oRect.bottom)
+    # H.264 wants even sides; a window smaller than a phone screen is filmed as the whole screen instead.
+    iWidth, iHeight = (iRight - iLeft) // 2 * 2, (iBottom - iTop) // 2 * 2
+    if iWidth < 640 or iHeight < 360: iLeft, iTop, iWidth, iHeight = 0, 0, iScreenWidth // 2 * 2, iScreenHeight // 2 * 2
+    lCommand = [sFfmpeg, "-y", "-loglevel", "error", "-nostats", "-progress", "pipe:1", "-f", "gdigrab", "-framerate", "15",
+                "-draw_mouse", "0", "-offset_x", str(iLeft), "-offset_y", str(iTop), "-video_size", "%dx%d" % (iWidth, iHeight),
+                "-i", "desktop", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", sPath]
+    logLine("filming: " + " ".join(lCommand))
+    oProc = subprocess.Popen(lCommand, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    # WHEN THE FILM'S FIRST FRAME WAS (its zero on the walk's clock): ffmpeg reports how much it has filmed, out_time,
+    # every half second; the moment a report is read less what it says is an upper bound on the start, and the
+    # smallest of them is the closest. Each sound is placed against it, so picture and speech line up.
+    def readProgress():
+        for sLine in oProc.stdout:
+            if sLine.startswith("out_time_us="):
+                try: iMicro = int(sLine.split("=", 1)[1])
+                except ValueError: continue
+                if iMicro <= 0: continue
+                nZero = time.monotonic() - iMicro / 1000000.0
+                if dVideo["nZero"] is None or nZero < dVideo["nZero"]: dVideo["nZero"] = nZero
+    threading.Thread(target=readProgress, daemon=True).start()
+    nUntil = time.monotonic() + 10
+    while dVideo["nZero"] is None and time.monotonic() < nUntil and oProc.poll() is None: time.sleep(0.1)
+    if dVideo["nZero"] is None:
+        logLine("the film did not start: " + ((oProc.stderr.read() if oProc.poll() is not None else "") or "no frames within 10 s")[:500])
+        try: oProc.kill()
+        except Exception: pass
+        return False
+    time.sleep(1.0)   # a second of the window before the first word, and time for the start to settle
+    dVideo.update({"bOn": True, "oProc": oProc, "sScreen": sPath})
+    logLine("filming %dx%d at %d,%d" % (iWidth, iHeight, iLeft, iTop))
+    return True
+
+
+def stopFilming():
+    """Ends the recording cleanly, so the file is complete. True when ffmpeg finished well."""
+    oProc = dVideo["oProc"]
+    if oProc is None: return False
+    time.sleep(1.5)   # the last answer heard, and a moment more of the window
+    try:
+        oProc.stdin.write("q\n")
+        oProc.stdin.flush()
+        oProc.wait(timeout=60)
+    except Exception:
+        logLine("ffmpeg did not stop when asked: " + traceback.format_exc())
+        try: oProc.kill()
+        except Exception: pass
+    logLine("filming ended, exit " + str(oProc.returncode))
+    return oProc.returncode == 0
+
+
+def filmSound(aSamples, nAt, sCaption):
+    """A piece of sound placed on the film's clock at nAt, with its caption."""
+    if not dVideo["bOn"] or aSamples is None or not len(aSamples): return False
+    nDuration = len(aSamples) / float(iSampleRate)
+    dVideo["lSound"].append((nAt, aSamples))
+    dVideo["lCaptions"].append([nAt, nAt + nDuration, sCaption])
+    return True
+
+
+def hostSay(lLive, sText, iVoice):
+    """A line of the walk spoken in voice iVoice: joined into the live recording, and in a film said in real time."""
+    aSamples = speechFrames(sText, iVoice)
+    lLive.append(aSamples)
+    if dVideo["bOn"]:
+        nAt = time.monotonic()
+        filmSound(aSamples, nAt, sText)
+        time.sleep(len(aSamples) / float(iSampleRate) + 0.4)
+    return True
+
+
+def srtTime(nSeconds):
+    nSeconds = max(0.0, nSeconds)
+    iMilli = int(round(nSeconds * 1000))
+    return "%02d:%02d:%02d,%03d" % (iMilli // 3600000, iMilli // 60000 % 60, iMilli // 1000 % 60, iMilli % 1000)
+
+
+def writeFilm(sWaves, sWalk):
+    """The film, its sound and its captions joined as <walk>-live.mp4, with <walk>-live.srt beside it. Its path, or ""."""
+    import numpy
+    nZero = dVideo["nZero"]
+    if nZero is None or not dVideo["sScreen"] or not os.path.isfile(dVideo["sScreen"]): return ""
+    sBase = os.path.join(sWaves, os.path.splitext(os.path.basename(sWalk))[0] + "-live")
+    nEnd = max([nAt - nZero + len(a) / float(iSampleRate) for (nAt, a) in dVideo["lSound"]] + [1.0])
+    aTrack = numpy.zeros(int(iSampleRate * (nEnd + 1)), dtype=numpy.int32)
+    for (nAt, aSamples) in dVideo["lSound"]:
+        iFrom = max(0, int((nAt - nZero) * iSampleRate))
+        aPart = aSamples[:max(0, len(aTrack) - iFrom)].astype(numpy.int32)
+        aTrack[iFrom:iFrom + len(aPart)] += aPart
+    sSound = sBase + "-sound.wav"
+    with wave.open(sSound, "wb") as oWave:
+        oWave.setnchannels(1); oWave.setsampwidth(2); oWave.setframerate(iSampleRate)
+        oWave.writeframes(numpy.clip(aTrack, -32768, 32767).astype(numpy.int16).tobytes())
+    # Captions in order, each ending where the next begins when they would overlap, so a player shows one at a time.
+    lCaptions = sorted(dVideo["lCaptions"], key=lambda l: l[0])
+    for i in range(len(lCaptions) - 1): lCaptions[i][1] = min(lCaptions[i][1] + 0.5, lCaptions[i + 1][0])
+    lsSrt = []
+    for i, (nFrom, nTo, sText) in enumerate([l for l in lCaptions if l[2].strip()], 1):
+        lsSrt += [str(i), srtTime(nFrom - nZero) + " --> " + srtTime(max(nTo, nFrom + 1.0) - nZero), sText.strip(), ""]
+    with open(sBase + ".srt", "w", encoding="utf-8") as fOut: fOut.write("\n".join(lsSrt))
+    sFfmpeg = findFfmpeg()
+    lCommand = [sFfmpeg, "-y", "-loglevel", "error", "-i", dVideo["sScreen"], "-i", sSound, "-i", sBase + ".srt",
+                "-map", "0:v", "-map", "1:a", "-map", "2:s", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-c:s", "mov_text",
+                "-metadata:s:s:0", "language=eng", "-movflags", "+faststart", sBase + ".mp4"]
+    oRun = subprocess.run(lCommand, capture_output=True, text=True, timeout=1800)
+    logLine("film joined, ffmpeg exit " + str(oRun.returncode) + " " + (oRun.stderr or "").strip()[:500])
+    if oRun.returncode != 0: return ""
+    for sPart in (sSound, dVideo["sScreen"]):
+        try: os.remove(sPart)
+        except Exception: pass
+    return sBase + ".mp4"
 
 
 def writeLive(sWaves, sWalk, lPieces):
@@ -1153,6 +1311,7 @@ def main():
     oParser.add_argument("--axe", action="store_true")      # kept for old command lines; scans are on by default
     oParser.add_argument("--no-axe", action="store_true")
     oParser.add_argument("--tutorial", action="store_true")
+    oParser.add_argument("--video", action="store_true")     # perform the tutorial live and film it, as <walk>-live.mp4
     oParser.add_argument("--menus", type=int, default=7)     # with "menus": how many top-level menus to walk
     oParser.add_argument("--items", type=int, default=25)    # with "menus": how many items to walk in each menu and the Alternate Menu
     # --results PATH (3 December 2026): each step's outcome as JSON, for a script that learns from it -- the kit's
@@ -1264,6 +1423,8 @@ def main():
     if oArgs.which:
         oArgs.walk = oArgs.which
         if oArgs.which.strip().isdigit(): oArgs.tutorial = True
+    # A FILM IS A TUTORIAL PERFORMED LIVE, WITHOUT SCANS: an Axe scan between steps would be minutes of a still window.
+    if oArgs.video: oArgs.tutorial, oArgs.no_axe = True, True
     # A NUMBER NAMES A TUTORIAL, AND A RELATIVE PATH IS THE PROJECT'S (5 November 2026): recordWalk is usually
     # started from the scripts folder, so help\... and 1 are looked for from the project folder.
     if re.match(r"^\d+$", oArgs.walk.strip()):
@@ -1359,6 +1520,11 @@ def main():
     setScanned, lAxeFindings = set(), []
     setLaunch = launchKey(sProject, oArgs.app)
     logLine("launch key: " + ("+".join(sorted(setLaunch)) if setLaunch else "none found"))
+    if oArgs.video:
+        if startFilming(oArgs.app, os.path.join(sWaves, "screen.mp4")):
+            sayLine("Filming " + oArgs.app + "'s window. Keep other windows and notifications away from it until the walk ends.")
+        else:
+            sayLine("The window could not be filmed, so the walk is recorded as sound only; the log says why.")
     for iIndex, dStep in enumerate(lSteps, 1):
         sExeNow, sTitleNow = foregroundExe()
         # ITS OWN CONSOLE IS NOT A REASON TO STOP (10 November 2026). testSay's run of 9 November stopped at step 97 of
@@ -1389,16 +1555,16 @@ def main():
         if oArgs.tutorial and dStep["sKey"] and setLaunch and keySet(dStep["sKey"]) == setLaunch:
             logLine("step " + str(iIndex) + ": " + dStep["sKey"] + " is " + oArgs.app + "'s launch key, and it is open already; not pressed")
             try:
-                if dStep["sSay"]: lLive.append(speechFrames(dStep["sSay"], 0))
-                if dStep["lHear"]: lLive.append(speechFrames(" ".join(dStep["lHear"]), 1))
+                if dStep["sSay"]: hostSay(lLive, dStep["sSay"], 0)
+                if dStep["lHear"]: hostSay(lLive, " ".join(dStep["lHear"]), 1)
             except Exception:
                 logLine("tutorial voice failed at step " + str(iIndex) + ": " + traceback.format_exc())
             continue
         if oArgs.tutorial:
             try:
-                if dStep["sSay"]: lLive.append(speechFrames(dStep["sSay"], 0))
+                if dStep["sSay"]: hostSay(lLive, dStep["sSay"], 0)
                 if not (dStep["sKey"] or dStep["sType"]):
-                    if dStep["lHear"]: lLive.append(speechFrames(" ".join(dStep["lHear"]), 1))
+                    if dStep["lHear"]: hostSay(lLive, " ".join(dStep["lHear"]), 1)
                     logLine("step " + str(iIndex) + ": narration only")
                     continue
             except Exception:
@@ -1437,6 +1603,7 @@ def main():
                 nQuiet = nQuiet + nChunkSeconds if nLevel < nSpeechLevel else 0.0
                 nWaited += nChunkSeconds
             bNoisy = nQuiet < nQuietBefore
+            nStepSound = time.monotonic()   # the recorder's next samples start here, on the film's clock
             # THE APP'S OWN LONG ANSWER IS NOT OTHER SOUND (28 November 2026): when the last step was still speaking at
             # the end of its listening -- Say Column reads a whole column -- the sound before this key is that answer.
             if bNoisy and bLastCutOff:
@@ -1522,6 +1689,10 @@ def main():
         logLine("  listened %.2f s; speech %.2f s%s" % (nElapsed, nSpoken, "; STILL SPEAKING at the limit" if bCutOff else ""))
         sWave = writeWave(os.path.join(sWaves, "step%02d.wav" % iIndex), aFrames)
         if oArgs.tutorial: lLive.append(framesToInt16(aFrames))
+        if dVideo["bOn"]:
+            sKeyCaption = "[" + ((dStep["sType"] + ", ") if dStep["sType"] else "") + (dStep["sKey"] or "") + "]"
+            filmSound(framesToInt16(aFrames), nStepSound, sKeyCaption + " " + " ".join(dStep["lHear"]))
+            dVideo.setdefault("lSteps", []).append((len(dVideo["lCaptions"]) - 1, sKeyCaption, aFrames))
         # HOW LOUD THE STEP WAS (3 November 2026): a recording of the wrong device is silence, which looks like
         # a reader that said nothing. The peak says which: below about 0.01 nothing was played there.
         aMono = (aFrames.mean(axis=1) if aFrames.ndim > 1 else aFrames).astype(numpy.float32)
@@ -1570,7 +1741,8 @@ def main():
                 logLine("axe scan failed for step " + str(iIndex) + ": " + traceback.format_exc())
                 sAxe = "the scan could not run; the log says why"
         sHeard = ""
-        if oModel is not None:
+        if dVideo["bOn"]: pass   # written down after the run, for the captions, so the film has no pauses
+        elif oModel is not None:
             try:
                 # THE SOUND ITSELF, NOT THE FILE (3 November 2026): given a file, faster-whisper opens it with PyAV,
                 # and the PyAV pip installs is newer than it expects ("unexpected keyword argument
@@ -1581,7 +1753,7 @@ def main():
             except Exception:
                 logLine("transcription failed for step " + str(iIndex) + ": " + traceback.format_exc())
                 sHeard = "(not written down: the recognizer failed; the log says why)"
-        elif sCppExe:
+        elif sCppExe and not dVideo["bOn"]:
             try:
                 sHeard = transcribeCpp(sCppExe, sCppModel, sWave)
             except Exception:
@@ -1697,6 +1869,34 @@ def main():
         except Exception:
             logLine("live recording not written: " + traceback.format_exc())
             sayLine("The live recording could not be written; the log says why.")
+    if dVideo["bOn"]:
+        try:
+            stopFilming()
+            # WHAT THE READER SAID, FOR THE CAPTIONS: written down now that the film is done, step by step.
+            lFilmSteps = dVideo.get("lSteps", [])
+            if lFilmSteps and (oModel is not None or sCppExe):
+                sayLine("Writing down what the screen reader said, for the captions: " + str(len(lFilmSteps)) + (" step." if len(lFilmSteps) == 1 else " steps."))
+            for (iCaption, sKeyCaption, aFrames) in lFilmSteps:
+                sHeardNow = ""
+                try:
+                    aMono = (aFrames.mean(axis=1) if aFrames.ndim > 1 else aFrames).astype("float32")
+                    if oModel is not None:
+                        lSegments, _oInfo = oModel.transcribe(forRecognizer(aMono), language="en", vad_filter=True, beam_size=5,
+                                                              condition_on_previous_text=False, initial_prompt=sRecognizerHint)
+                        sHeardNow = " ".join(o.text.strip() for o in lSegments).strip()
+                    elif sCppExe:
+                        sTemp = writeWave(os.path.join(sWaves, "caption%03d.wav" % iCaption), aFrames)
+                        sHeardNow = transcribeCpp(sCppExe, sCppModel, sTemp)
+                    sHeardNow = withoutStockPhrases(sHeardNow)
+                except Exception:
+                    logLine("caption not written down for " + sKeyCaption + ": " + traceback.format_exc())
+                if sHeardNow: dVideo["lCaptions"][iCaption][2] = sKeyCaption + " " + sHeardNow
+            sFilm = writeFilm(sWaves, oArgs.walk)
+            if sFilm: sayLine("The film is " + os.path.relpath(sFilm, sProject) + ", with its captions beside it as an .srt file.")
+            else: sayLine("The film could not be joined; the log says why.")
+        except Exception:
+            logLine("film not written: " + traceback.format_exc())
+            sayLine("The film could not be written; the log says why.")
     if not oArgs.keep:
         bClosed = closeApp(oArgs.app)
         if not bClosed: sayLine(oArgs.app + " did not close by itself, so it is still open.")
