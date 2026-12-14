@@ -51,7 +51,7 @@ Reset Configuration=Alt+Shift+0, Revert to default options, or define a new comp
 
 Copy=Control+C, Copy the selected text or the current line to the clipboard
 Copy Append=Alt+C, Add the selected text or the current line to the end of the clipboard
-Copy Rich Text=Control+Shift+C, Copy selected text with formatting to clipboard
+Copy Rich Text=Control+Shift+C, Copy the selection or document with its formatting, Markdown rendered as it looks
 Cut=Control+X, Cut the selected text or the current line to the clipboard
 Cut Append=Alt+X, Cut the selection, or the line, and append it to the clipboard
 
@@ -89,7 +89,7 @@ No Guard=Control+Shift+F7, Clear read-only status
 Go to Percent=Control+G, Go to percentage point in document
 Jump to Line=Control+J, Jump to line number or to line, column position
 
-Save Bookmark=Control+B, Bookmark the cursor's place
+Save Bookmark=Alt+Shift+B, Bookmark the cursor's place
 Clear Bookmark=Control+Shift+B, Remove the bookmark at the cursor
 List Bookmarks=Alt+B, Go to a bookmark in the current file you pick from a list
 
@@ -138,8 +138,8 @@ Path to Clipboard=Alt+Shift+P, Copy the full path of the current file to the cli
 Path List=Control+Shift+P, Generate a list of files in a new editing window
 
 Special Character=F2, Insert character indirectly by specifying its Unicode value
-Quote Lines=Control+Q, Add the quote prefix to the current or selected lines
-Unquote Lines=Control+Shift+Q, Remove the quote prefix from the current or selected lines
+Quote Lines=Control+Q, Quote the current or selected paragraphs, or lines outside Markdown
+Unquote Lines=Control+Shift+Q, Remove the quote marks from the current or selected paragraphs or lines
 Join Lines=Control+Shift+J, Word wrap lines in all or selected paragraphs
 Hard Line Break=Control+Shift+H, Set the maximum width of lines in all or selected text
 
@@ -149,7 +149,7 @@ Proper Case=Alt+U, Convert current or selected characters to proper case
 Swap Case=Alt+Shift+U, Convert lower case characters to upper case, and vice versa
 Yield Encoding=Alt+Shift+Y, Render all or selected text based on a character encoding
 
-Format Code =Control+4, Arrange indentation and other stylistic conventions in a C-like language
+Format Code=, Arrange indentation and other stylistic conventions in a C-like language
 Repeat Line=Control+Y, Copy current line below it
 Evaluate Expression=Control+Equals, Evaluate an expression and insert its result
 Replace Tokens=Control+Shift+Equals, Swap user-defined tokens with their computed results in all or selected text
@@ -182,26 +182,13 @@ Go to Contents=Shift+F6, Go to topic in table of contents from section in body
 Search for Topic=Alt+F6, Search for a topic based on text in its heading
 
 Say Topic=Alt+T, Say the current section's topic
-Text Contents=Control+Shift+T, Generate and prepend a table of contents to the current document
+Table of Contents=Control+Shift+T, Insert or refresh a table of contents of the document's headings
 Section Break=Control+Enter, Insert a section break at the cursor position
 
 HTML Format=Control+H, Convert current document to HTML in a new window
 Text Convert=Control+T, Convert files of other formats to text files
 Text Combine=Alt+Shift+T, Convert other formats to text and combine them in a new editing window
 
-Justify Text=Alt+Shift+J, Set justification of cursor or selected text
-Set Style=, Set the style of the cursor or selected text
-Set Baseline=Alt+Shift+6, Set vertical alignment of cursor or selected text
-Set Selection Font=Alt+Shift+Dash, Set font of cursor or selected text
-Next Alignment=Control+RightBracket, Go to next change in justification
-Previous Alignment=Control+LeftBracket, Go to previous change in justification
-Next Style=Alt+Period, Go to the next change in style
-Previous Style=Alt+Comma, Go to the previous change in style
-Next Baseline=Control+6, Go to next change in baseline
-Previous Baseline=Control+Shift+6, Go to previous change in baseline
-Next Font=Control+Dash, Go to next change in font
-Previous Font=Control+Shift+Dash, Go to previous change in font
-Say Styles=Alt+Slash, Say the styles at the cursor, or set them on a second press
 What This Does=Shift+F1, Say what the control with focus does, or what the item you are on in a list is
 Where Am I=Control+Slash, Say where you are, what has focus and its keys
 
@@ -213,8 +200,8 @@ Indent New Line Previous=Alt+Shift+Enter, Insert a line above with the current l
 Indent Lines=Tab, Indent current line or selected text by one unit
 Outdent Lines=Shift+Tab, Indent the current or selected lines one unit less
 Align Lines=Alt+Shift+A, Indent the current or selected lines to match the line before
-Next Indent=Control+I, Go to the next change in indentation
-Previous Indent=Control+Shift+I, Go to the previous change in indentation
+Next Indent=Control+RightBracket, Go to the next change in indentation
+Previous Indent=Control+LeftBracket, Go to the previous change in indentation
 Right Brace=Control+Shift+RightBracket, Search forward for matching right brace character
 Left Brace=Control+Shift+LeftBracket, Search backward for matching left brace character
 End Tag=Control+Shift+Period, Go to the closing tag of the HTML element
@@ -268,3 +255,20 @@ Chat about Document=Shift+F12, Ask the AI model on this computer about the selec
 Play Tutorials=Alt+F12, Play the spoken tutorials
 Sample Programs=Control+Shift+F2, List the sample programs that ship with EdSharp and open one
 Copy Log=Control+F12, Copy the session log to the clipboard as a file
+
+; THE WRITE MENU (13 December 2026): Markdown, EdSharp's native format, written by keystroke.
+Bold Text=Control+B, Make the selection or the word at the cursor bold, or not bold
+Italic Text=Control+I, Make the selection or the word at the cursor italic, or not italic
+Heading Level 1=Control+1, Make the current line a heading of level 1, or a paragraph again
+Heading Level 2=Control+2, Make the current line a heading of level 2, or a paragraph again
+Heading Level 3=Control+3, Make the current line a heading of level 3, or a paragraph again
+Heading Level 4=Control+4, Make the current line a heading of level 4, or a paragraph again
+Heading Level 5=Control+5, Make the current line a heading of level 5, or a paragraph again
+Heading Level 6=Control+6, Make the current line a heading of level 6, or a paragraph again
+Bulleted List=Control+Dash, Make the current or selected lines a bulleted list, or plain lines again
+Numbered List=Control+Period, Make the current or selected lines a numbered list, or plain lines again
+Insert Link=Control+K, Insert a link with the words and address you give
+Insert Image=Control+Shift+I, Insert a picture with the description and file or address you give
+Internal Link=Control+Shift+K, Insert a link to a heading of this document you pick
+Make Endnote=Alt+Shift+M, Insert a numbered endnote here, its text at the end of the document
+Cite Source=Alt+Shift+C, Insert a citation of a source from the document's bibliography

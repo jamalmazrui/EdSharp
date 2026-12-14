@@ -459,6 +459,11 @@ def belongsTo(sRelative, lsNamed):
     sName = os.path.basename(sLower)
 
     if sLower.startswith(".git/") or sLower.startswith(sNotesName + "/"): return True
+    # THE KIT'S NVDA MODULE IN AN ADD-ON (kit 1.459.0, 13 December 2026). packScreenReaderSupport copies the kit's
+    # exec\Python\keys.py into scripts\nvda\appModules\homer (or a global plugin's homer folder) before packing, every
+    # build. Nothing named it, so tidy moved it into notes every build -- DbDo's notes\other held keys_218.py -- and the
+    # next build copied it back. It is the kit's file, made by the build: kept here, never in the repository.
+    if re.match(r"^scripts/nvda/(appmodules|globalplugins/[^/]+)/homer/keys\.py$", sLower): return True
     bHasLists = os.path.isfile(os.path.join(sRoot, "RepoFiles.txt"))
     for sPattern in lsStandingNames + ([] if bHasLists else lsLegacyStandingNames):
         if re.match(sPattern, sName): return True

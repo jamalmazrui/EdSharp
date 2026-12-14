@@ -261,8 +261,9 @@ current line is. Press it twice and it reads the whole chain of
 enclosing blocks, outermost first, such as “class Greeter, def greet, if
 loud, for i in range 3” – which is the answer to “where am I?” that
 sighted readers get from the layout at a glance.</p>
-<p>Next Indent and Previous Indent, Control+I and Control+Shift+I, move
-to the next and previous change of indentation.</p>
+<p>Next Indent and Previous Indent, Control+RightBracket and
+Control+LeftBracket, move to the next and previous change of
+indentation.</p>
 <p>Two more commands round it out. Format Code, Alt+F8, normalizes a
 Python file’s indentation to the unit in force. Infer Indent,
 Alt+RightBracket, captures the indentation of the file in front of you
@@ -274,8 +275,7 @@ Control+Shift+F12 Go to Environment</li>
 <li>Alt+Shift+LeftBracket PyBrace, Alt+LeftBracket PyDent</li>
 <li>Alt+Shift+I Indent Mode, Alt+I Indentation (press twice for the
 chain)</li>
-<li>Control+I and Control+Shift+I by indentation, Control+B and
-Control+Shift+B by block</li>
+<li>Control+RightBracket and Control+LeftBracket by indentation</li>
 <li>F12 Chat with AI: with a source file open, questions go to the
 coding model when it is installed</li>
 </ul>
@@ -546,9 +546,9 @@ its headings and lists intact – far quieter than a browser, and
 searchable with Control+F.</p>
 <p>PDFs are the usual currency of research, and they open the same way:
 Control+Shift+O converts a PDF into Markdown with headings, lists and
-tables preserved, so Control+B walks it by block and Alt+F9 reports
-anything malformed. Mark the document tools on the installer’s last page
-so PDF conversion is available.</p>
+tables preserved, so Alt+PageDown walks it heading by heading and Alt+F9
+reports anything malformed. Mark the document tools on the installer’s
+last page so PDF conversion is available.</p>
 <p>The gathering itself is the clipboard. Alt+7, Append from Clipboard,
 turns the current window into a collector: everything you copy is added
 to it, so you can read three sources, copy a paragraph from each, and
@@ -565,8 +565,8 @@ translates a source that arrived in another language.</p>
 to read it as Markdown</li>
 <li>Alt+7 Append from Clipboard to collect fragments into one
 window</li>
-<li>Control+F Forward Find within a source; Control+B and
-Control+Shift+B by block</li>
+<li>Control+F Forward Find within a source; Alt+PageDown and Alt+PageUp
+by heading</li>
 <li>F12 Chat with AI to summarize what you gathered</li>
 </ul>
 <h2 id="batch-conversion-operator">Batch Conversion Operator</h2>
@@ -745,7 +745,7 @@ select.</li>
 sentence).</li>
 <li>Control+Down and Control+Up = Next and prior paragraph (EdSharp
 speaks the paragraph).</li>
-<li>Control+B = Set a bookmark. Alt+B = Go to a bookmark.
+<li>Alt+Shift+B = Save a bookmark. Alt+B = Go to a bookmark.
 Control+Shift+B = Clear the bookmark (the cursor must be on the exact
 marked character).</li>
 <li>Control+J = Jump to a line number. Alt+J = Jump again. You may add a
@@ -797,8 +797,9 @@ section.</li>
 section. Shift+F6 = Go to Contents: jump from a section back to its
 table-of-contents line.</li>
 <li>Alt+T = Speak the current section’s topic (its first line).</li>
-<li>Control+Shift+T = Text Contents: build a table of contents from the
-first line of each section.</li>
+<li>Control+Shift+T = Table of Contents: in Markdown, a Table of
+Contents heading with a link to each heading; in other text, the first
+line of each section.</li>
 <li>Alt+F6 = Search for a topic by name. F3, Search Next, finds that
 topic again.</li>
 </ul>
@@ -975,10 +976,10 @@ section breaks to add more entries. Create a few until the process feels
 comfortable.</li>
 </ul>
 <p><strong>Build the table of contents.</strong> Press Control+Shift+T
-(Text Contents). EdSharp adds a “Contents” line near the top of the file
-followed by the first line of each section, which here is the name line
-of each entry. A blank line in the table of contents means a section
-break is missing or misplaced.</p>
+(Table of Contents). This file has no Markdown headings, so EdSharp adds
+a “Contents” line near the top of the file followed by the first line of
+each section, which here is the name line of each entry. A blank line in
+the table of contents means a section break is missing or misplaced.</p>
 <p><strong>Check the sections.</strong> Use Control+F6 and
 Control+Shift+F6 to confirm the cursor lands on the first line of each
 entry. If you land on a blank line, delete any text between the previous
@@ -1295,7 +1296,7 @@ Play Tutorials, which plays these walks.</p>
 <p>Confirm the wording with a live run: buildTutorials -live.</p>
 <h3 id="step-21">Step 21</h3>
 <p>Every key is named for a word in its command: Control plus O for
-Open, Control plus F for Find, Control plus B for bookmark. A key never
+Open, Control plus F for Find, Control plus B for Bold. A key never
 comes from the middle of a word.</p>
 <h3 id="step-22-controlf1">Step 22: Control+F1</h3>
 <p>Control plus F1 is the Key Describer. While it is on, every key says
@@ -1689,9 +1690,9 @@ column.</p>
 <ul>
 <li>Section four. Staffing.</li>
 </ul>
-<h3 id="step-6-controlb">Step 6: Control+B</h3>
-<p>Control plus B, Save Bookmark, marks the place; EdSharp says how far
-down the document it is.</p>
+<h3 id="step-6-altshiftb">Step 6: Alt+Shift+B</h3>
+<p>Alt plus Shift plus B, Save Bookmark, marks the place; EdSharp says
+how far down the document it is.</p>
 <p>Screen reader:</p>
 <ul>
 <li>Bookmark at percent 40</li>
@@ -1800,7 +1801,7 @@ does.</p>
 <li>Jump to Line</li>
 </ul>
 <h3 id="step-22">Step 22</h3>
-<p>Control plus B.</p>
+<p>Alt plus Shift plus B.</p>
 <p>Screen reader:</p>
 <ul>
 <li>Save Bookmark</li>
@@ -1917,8 +1918,8 @@ does the same for files on disk.</p>
 <h3 id="step-15-2">Step 15</h3>
 <p>Tables come through as lines: each row is a line, each cell separated
 by a tab or a bar, which a reader reads better than a grid. Headings
-keep their level as Markdown’s pound signs, so Control plus B and the
-heading keys still move by them.</p>
+keep their level as Markdown’s pound signs, so Alt plus Page Down still
+moves heading to heading.</p>
 <h3 id="step-16-3">Step 16</h3>
 <p>A planned misstep. Export to PDF with the document tools not
 installed, and EdSharp says so and names the box on the installer’s last
@@ -1987,10 +1988,10 @@ the output is spoken, and the cursor lands on the first error.</p>
 </ul>
 <h3 id="step-3-3">Step 3</h3>
 <p>The cursor is on line twelve, where the colon is missing.</p>
-<h3 id="step-4-controli">Step 4: Control+I</h3>
-<p>Code is moved through by its shape. Control plus I, Next Indent, goes
-to the next line where the indentation changes; Control plus Shift plus
-I the previous.</p>
+<h3 id="step-4-controlrightbracket">Step 4: Control+RightBracket</h3>
+<p>Code is moved through by its shape. Control plus Right Bracket, Next
+Indent, goes to the next line where the indentation changes; Control
+plus Left Bracket the previous.</p>
 <p>Screen reader:</p>
 <ul>
 <li>def total(items):</li>
@@ -2073,7 +2074,7 @@ does.</p>
 <li>Choose Compiler</li>
 </ul>
 <h3 id="step-18-4">Step 18</h3>
-<p>Control plus I.</p>
+<p>Control plus Right Bracket.</p>
 <p>Screen reader:</p>
 <ul>
 <li>Next Indent</li>
@@ -2463,8 +2464,8 @@ plus F10.</li>
 <p>bookmark.</p>
 <p>Screen reader:</p>
 <ul>
-<li>A place in a file, kept with the file. Control plus B sets one; Alt
-plus B returns to it.</li>
+<li>A place in a file, kept with the file. Alt plus Shift plus B sets
+one; Alt plus B returns to it.</li>
 </ul>
 <h3 id="step-12-5">Step 12</h3>
 <p>chunk.</p>

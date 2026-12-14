@@ -581,10 +581,16 @@ IndentUnit="  "
 
 [Compiler Default]
 ; No compiler: plain writing and editing. The quote prefix is the one
-; email uses, the extension is rich text, and the indentation is
-; EdSharp's own single tab -- one keystroke to a level, one character to
-; arrow across, and the level count is the character count.
+; email uses, and the indentation is EdSharp's own single tab -- one
+; keystroke to a level, one character to arrow across, and the level
+; count is the character count.
+; MARKDOWN IS THE NATIVE FORMAT (13 December 2026): a new document is
+; saved as .md, unless its text is plainly another format (Save As says
+; which), and Alt+PageDown and Alt+PageUp step to the next section break
+; or Markdown heading. It was rich text, .rtf, and section breaks alone,
+; before.
 QuotePrefix="> "
-ExtensionDefault="rtf"
+ExtensionDefault="md"
+NavigatePart="\f|^#{1,6} +\S"
 IndentUnit="\t"
 GoToEnvironment="%Script%"

@@ -93,7 +93,7 @@ Hear=
 
 [step]
 
-Say=Tables come through as lines: each row is a line, each cell separated by a tab or a bar, which a reader reads better than a grid. Headings keep their level as Markdown's pound signs, so Control plus B and the heading keys still move by them.
+Say=Tables come through as lines: each row is a line, each cell separated by a tab or a bar, which a reader reads better than a grid. Headings keep their level as Markdown's pound signs, so Alt plus Page Down still moves heading to heading.
 Key=
 Hear=
 

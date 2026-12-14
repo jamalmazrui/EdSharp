@@ -71,7 +71,7 @@ Hear=Every command in one list you type into, with its key beside it. Alt plus F
 
 Say=bookmark.
 Key=
-Hear=A place in a file, kept with the file. Control plus B sets one; Alt plus B returns to it.
+Hear=A place in a file, kept with the file. Alt plus Shift plus B sets one; Alt plus B returns to it.
 
 [step]
 

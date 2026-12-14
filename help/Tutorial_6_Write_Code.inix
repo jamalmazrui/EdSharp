@@ -25,8 +25,8 @@ Say=The cursor is on line twelve, where the colon is missing.
 
 [step]
 
-Say=Code is moved through by its shape. Control plus I, Next Indent, goes to the next line where the indentation changes; Control plus Shift plus I the previous.
-Key=Control+I
+Say=Code is moved through by its shape. Control plus Right Bracket, Next Indent, goes to the next line where the indentation changes; Control plus Left Bracket the previous.
+Key=Control+RightBracket
 Hear=def total(items):
 
 [step]
@@ -110,7 +110,7 @@ Hear=Choose Compiler
 
 [step]
 
-Say=Control plus I.
+Say=Control plus Right Bracket.
 Key=
 Hear=Next Indent
 

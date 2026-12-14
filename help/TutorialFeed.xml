@@ -5,7 +5,7 @@
     <link>Tutorials.htm</link>
     <description>Spoken walks through EdSharp, the text and code editor for working by ear. Ten walks, each under five minutes, in the order a new person meets them.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 11 Dec 2026 01:21:00 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 23:39:41 +0000</lastBuildDate>
     <itunes:author>Jamal Mazrui</itunes:author>
     <itunes:explicit>false</itunes:explicit>
     <itunes:category text="Technology"/>
@@ -24,7 +24,7 @@
       <description>EdSharp is open, with an empty document. Full transcript: Tutorials.htm#0a-1-user-interface</description>
       <link>Tutorials.htm#0a-1-user-interface</link>
       <guid isPermaLink="false">homer-tutorial_1_user_interface</guid>
-      <enclosure url="tutorials/1_User_Interface.mp3" length="2030180" type="audio/mpeg"/>
+      <enclosure url="tutorials/1_User_Interface.mp3" length="2026404" type="audio/mpeg"/>
       <itunes:duration>00:05:06</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
@@ -51,8 +51,8 @@
       <description>A long document is open in EdSharp. Full transcript: Tutorials.htm#0d-4-find-your-way-in-a-long-document</description>
       <link>Tutorials.htm#0d-4-find-your-way-in-a-long-document</link>
       <guid isPermaLink="false">homer-tutorial_4_find_your_way_in_a_long_document</guid>
-      <enclosure url="tutorials/4_Find_Your_Way_in_a_Long_Document.mp3" length="1430717" type="audio/mpeg"/>
-      <itunes:duration>00:03:35</itunes:duration>
+      <enclosure url="tutorials/4_Find_Your_Way_in_a_Long_Document.mp3" length="1440697" type="audio/mpeg"/>
+      <itunes:duration>00:03:37</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
     <item>
@@ -60,8 +60,8 @@
       <description>EdSharp is open, and report.docx is in your Documents folder. Full transcript: Tutorials.htm#0e-5-convert-between-formats</description>
       <link>Tutorials.htm#0e-5-convert-between-formats</link>
       <guid isPermaLink="false">homer-tutorial_5_convert_between_formats</guid>
-      <enclosure url="tutorials/5_Convert_Between_Formats.mp3" length="1750890" type="audio/mpeg"/>
-      <itunes:duration>00:04:07</itunes:duration>
+      <enclosure url="tutorials/5_Convert_Between_Formats.mp3" length="1750950" type="audio/mpeg"/>
+      <itunes:duration>00:04:06</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
     <item>
@@ -69,8 +69,8 @@
       <description>EdSharp is open on a short Python file with one mistake, and Python was marked when EdSharp was installed. Full transcript: Tutorials.htm#0f-6-write-code</description>
       <link>Tutorials.htm#0f-6-write-code</link>
       <guid isPermaLink="false">homer-tutorial_6_write_code</guid>
-      <enclosure url="tutorials/6_Write_Code.mp3" length="1243465" type="audio/mpeg"/>
-      <itunes:duration>00:03:02</itunes:duration>
+      <enclosure url="tutorials/6_Write_Code.mp3" length="1255264" type="audio/mpeg"/>
+      <itunes:duration>00:03:03</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>
     <item>
@@ -96,7 +96,7 @@
       <description>Nothing is needed. Full transcript: Tutorials.htm#0i-9-conclusion</description>
       <link>Tutorials.htm#0i-9-conclusion</link>
       <guid isPermaLink="false">homer-tutorial_9_conclusion</guid>
-      <enclosure url="tutorials/9_Conclusion.mp3" length="1973963" type="audio/mpeg"/>
+      <enclosure url="tutorials/9_Conclusion.mp3" length="1969675" type="audio/mpeg"/>
       <itunes:duration>00:04:51</itunes:duration>
       <itunes:explicit>false</itunes:explicit>
     </item>

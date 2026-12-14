@@ -88,7 +88,7 @@ outermost first, such as "class Greeter, def greet, if loud, for i in
 range 3" -- which is the answer to "where am I?" that sighted readers get
 from the layout at a glance.
 
-Next Indent and Previous Indent, Control+I and Control+Shift+I, move to the
+Next Indent and Previous Indent, Control+RightBracket and Control+LeftBracket, move to the
 next and previous change of indentation.
 
 Two more commands round it out. Format Code, Alt+F8, normalizes a
@@ -101,8 +101,7 @@ front of you into the setting.
   to Environment
 - Alt+Shift+LeftBracket PyBrace, Alt+LeftBracket PyDent
 - Alt+Shift+I Indent Mode, Alt+I Indentation (press twice for the chain)
-- Control+I and Control+Shift+I by indentation, Control+B and
-  Control+Shift+B by block
+- Control+RightBracket and Control+LeftBracket by indentation
 - F12 Chat with AI: with a source file open, questions go to the coding
   model when it is installed
 
@@ -423,7 +422,7 @@ intact -- far quieter than a browser, and searchable with Control+F.
 
 PDFs are the usual currency of research, and they open the same way:
 Control+Shift+O converts a PDF into Markdown with headings, lists and
-tables preserved, so Control+B walks it by block and Alt+F9 reports
+tables preserved, so Alt+PageDown walks it heading by heading and Alt+F9 reports
 anything malformed. Mark the document tools on the installer's last page
 so PDF conversion is available.
 
@@ -444,8 +443,8 @@ translates a source that arrived in another language.
 - Alt+Shift+W Web Download to fetch, Control+Shift+O Open Other Format
   to read it as Markdown
 - Alt+7 Append from Clipboard to collect fragments into one window
-- Control+F Forward Find within a source; Control+B and Control+Shift+B
-  by block
+- Control+F Forward Find within a source; Alt+PageDown and Alt+PageUp
+  by heading
 - F12 Chat with AI to summarize what you gathered
 
 ## Batch Conversion Operator
@@ -575,7 +574,7 @@ Here is a list of hot keys you will use often. Where EdSharp differs from what y
 - Arrow keys, Page Up, and Page Down = Move through text. Add Shift to select.
 - Alt+Down and Alt+Up = Next and prior sentence (EdSharp speaks the sentence).
 - Control+Down and Control+Up = Next and prior paragraph (EdSharp speaks the paragraph).
-- Control+B = Set a bookmark. Alt+B = Go to a bookmark. Control+Shift+B = Clear the bookmark (the cursor must be on the exact marked character).
+- Alt+Shift+B = Save a bookmark. Alt+B = Go to a bookmark. Control+Shift+B = Clear the bookmark (the cursor must be on the exact marked character).
 - Control+J = Jump to a line number. Alt+J = Jump again. You may add a `+` or `-` before the number to jump that many lines forward or backward from the current line.
 - Control+G = Go to a percentage point in the file. Alt+G = Go to that percentage again.
 
@@ -611,7 +610,7 @@ EdSharp lets you divide a document into named sections, which is the basis of th
 - Control+F6 and Control+Shift+F6 = Move to the next and previous section.
 - F6 = Go to Section: jump from a table-of-contents line to its section. Shift+F6 = Go to Contents: jump from a section back to its table-of-contents line.
 - Alt+T = Speak the current section's topic (its first line).
-- Control+Shift+T = Text Contents: build a table of contents from the first line of each section.
+- Control+Shift+T = Table of Contents: in Markdown, a Table of Contents heading with a link to each heading; in other text, the first line of each section.
 - Alt+F6 = Search for a topic by name. F3, Search Next, finds that topic again.
 
 #### Spell Checker and Thesaurus
@@ -714,7 +713,7 @@ Email:
 - Move to the first line, replace it with a real last name, comma, and first name, for example `Jones, Joe`. Optionally add a middle initial by pressing End, Space, and a capital letter.
 - Fill in the remaining lines. As long as you do not change the clipboard, you can keep pasting the template (Control+V) under new section breaks to add more entries. Create a few until the process feels comfortable.
 
-**Build the table of contents.** Press Control+Shift+T (Text Contents). EdSharp adds a "Contents" line near the top of the file followed by the first line of each section, which here is the name line of each entry. A blank line in the table of contents means a section break is missing or misplaced.
+**Build the table of contents.** Press Control+Shift+T (Table of Contents). This file has no Markdown headings, so EdSharp adds a "Contents" line near the top of the file followed by the first line of each section, which here is the name line of each entry. A blank line in the table of contents means a section break is missing or misplaced.
 
 **Check the sections.** Use Control+F6 and Control+Shift+F6 to confirm the cursor lands on the first line of each entry. If you land on a blank line, delete any text between the previous entry's last line and the new entry's first line, place the cursor on the first character of the new entry, and press Control+Enter to recreate the section break. When the sections are correct, make sure the table of contents has a line for each one.
 
@@ -1063,7 +1062,7 @@ Confirm the wording with a live run: buildTutorials -live.
 
 ### Step 21
 
-Every key is named for a word in its command: Control plus O for Open, Control plus F for Find, Control plus B for bookmark. A key never comes from the middle of a word.
+Every key is named for a word in its command: Control plus O for Open, Control plus F for Find, Control plus B for Bold. A key never comes from the middle of a word.
 
 ### Step 22: Control+F1
 
@@ -1501,9 +1500,9 @@ Screen reader:
 
 - Section four. Staffing.
 
-### Step 6: Control+B
+### Step 6: Alt+Shift+B
 
-Control plus B, Save Bookmark, marks the place; EdSharp says how far down the document it is.
+Alt plus Shift plus B, Save Bookmark, marks the place; EdSharp says how far down the document it is.
 
 Screen reader:
 
@@ -1629,7 +1628,7 @@ Screen reader:
 
 ### Step 22
 
-Control plus B.
+Alt plus Shift plus B.
 
 Screen reader:
 
@@ -1751,7 +1750,7 @@ Where converted files go. Open Other Format reads the original and makes a text 
 
 ### Step 15
 
-Tables come through as lines: each row is a line, each cell separated by a tab or a bar, which a reader reads better than a grid. Headings keep their level as Markdown's pound signs, so Control plus B and the heading keys still move by them.
+Tables come through as lines: each row is a line, each cell separated by a tab or a bar, which a reader reads better than a grid. Headings keep their level as Markdown's pound signs, so Alt plus Page Down still moves heading to heading.
 
 ### Step 16
 
@@ -1827,9 +1826,9 @@ Screen reader:
 
 The cursor is on line twelve, where the colon is missing.
 
-### Step 4: Control+I
+### Step 4: Control+RightBracket
 
-Code is moved through by its shape. Control plus I, Next Indent, goes to the next line where the indentation changes; Control plus Shift plus I the previous.
+Code is moved through by its shape. Control plus Right Bracket, Next Indent, goes to the next line where the indentation changes; Control plus Left Bracket the previous.
 
 Screen reader:
 
@@ -1922,7 +1921,7 @@ Screen reader:
 
 ### Step 18
 
-Control plus I.
+Control plus Right Bracket.
 
 Screen reader:
 
@@ -2365,7 +2364,7 @@ bookmark.
 
 Screen reader:
 
-- A place in a file, kept with the file. Control plus B sets one; Alt plus B returns to it.
+- A place in a file, kept with the file. Alt plus Shift plus B sets one; Alt plus B returns to it.
 
 ### Step 12
 

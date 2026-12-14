@@ -241,6 +241,11 @@ def checkOne(sScript, bFirst):
         # the transcript. Put what follows the reader in a step of its own.
         if len([s for s in dStep.get("Say", []) if s]) > 1:
             problem(sScript, iAt, "more than one Say line; only the first is spoken, so give the next its own [step]")
+        # ONE KEY A STEP (kit 1.468.0, 13 December 2026). DbDo's Tutorial 9 had Key=Control+F, Type=vibe, Key=Enter in one
+        # step; the walk pressed only the step's first key, so the filter prompt never opened and "vibe" went to the grid,
+        # 7 of 13 lines heard. A key pressed on the way to the step's own key is Before=.
+        if len([s for s in dStep.get("Key", []) if s]) > 1:
+            problem(sScript, iAt, "more than one Key line; the walk presses one, so put the keys pressed on the way in Before=")
         checkKeyName(sScript, iAt, sKey)
         if sKey and not lsHear:
             sNext = firstOf(lsSteps[iAt], "Say") if iAt < len(lsSteps) else ""
@@ -384,7 +389,7 @@ def main():
     # measures the audio itself and says what runs under or over.
     for sScript in lsScripts:
         sBase = os.path.basename(sScript)
-        iSteps = readText(sScript).count("[step]") if "readText" in globals() else open(sScript, "rb").read().decode("utf-8-sig").count("[step]")
+        iSteps = open(sScript, "rb").read().decode("utf-8-sig").count("[step]")
         mNum = re.match(r"Tutorial_(\d)_", sBase)
         sNum = mNum.group(1) if mNum else ""
         # Step counts are a guess at length; the tool's measurement of the

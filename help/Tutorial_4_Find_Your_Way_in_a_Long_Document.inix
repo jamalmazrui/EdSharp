@@ -36,8 +36,8 @@ Hear=Section four. Staffing.
 
 [step]
 
-Say=Control plus B, Save Bookmark, marks the place; EdSharp says how far down the document it is.
-Key=Control+B
+Say=Alt plus Shift plus B, Save Bookmark, marks the place; EdSharp says how far down the document it is.
+Key=Alt+Shift+B
 Hear=Bookmark at percent 40
 
 [step]
@@ -135,7 +135,7 @@ Hear=Jump to Line
 
 [step]
 
-Say=Control plus B.
+Say=Alt plus Shift plus B.
 Key=
 Hear=Save Bookmark
 

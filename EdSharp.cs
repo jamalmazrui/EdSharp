@@ -170,6 +170,7 @@ App.HotkeyIniFile = GetHotkeyFile();
 App.IniFile = GetIniFile();
 Inix.migrateFromIni();
 Inix.unpinDefaults();
+Inix.adoptMarkdownDefaults();
 
 App.BomDictionary = Util.GetBomDictionary();
 SetConfigurationValues();
@@ -1037,6 +1038,7 @@ value.Activate();
 public static Homer.LbcAsk.SettingPicker SettingPickerFor(string sKey) {
 switch (sKey.ToLower()) {
 case "extensiondefault": return Homer.LbcAsk.choicePicker("htm\tweb page", "md\tMarkdown", "rtf\trich text", "txt\tplain text");
+case "markdownflavor": return Homer.LbcAsk.choicePicker("Pandoc\tlinks as Pandoc, and every Homer conversion, names headings", "GitHub\tlinks as GitHub names headings, for a README");
 case "extraspeech":
 case "hardpageaddress":
 case "keepbackup":
@@ -1086,6 +1088,7 @@ public ToolStripMenuItem menuFile, menuFileNew, menuFileNewFromClipboard, menuFi
 public ToolStripMenuItem menuEdit, menuEditSelectAll, menuEditUnselectAll, menuEditCopy, menuEditCopyAppend, menuEditCopyRichText, menuEditCut, menuEditCutAppend, menuEditPaste, menuEditPasteMarkdown, menuEditMergeFile, menuEditUndo, menuEditRedo, menuEditStartSelection, menuEditCompleteSelection, menuEditReselect, menuEditCopyAll, menuEditSelectChunk, menuEditAppendFromClipboard, menuEditQuote, menuEditUnquote, menuEditUpperCase, menuEditLowerCase, menuEditProperCase, menuEditSwapCase, menuEditYieldEncoding, menuEditJoinLines, menuEditHardLineBreak, menuEditEnterNewLine, menuEditIndentNewLine, menuEditIndentNewLinePrior, menuEditIndent, menuEditOutdent, menuEditAlign, menuEditIndentMode, menuEditJustify, menuEditStyle, menuEditBaseline, menuEditSetSelectionFont, menuEditSaveClipboard, menuEditAppendClipboard, menuEditClearClipboard;
 public ToolStripMenuItem menuDelete, menuDeleteReplaceRegular, menuDeleteReplaceWithRegExp, menuDeleteHardLine, menuDeleteParagraph, menuDeleteLine, menuDeleteRight, menuDeleteLeft, menuDeleteDown, menuDeleteUp, menuDeleteFile, menuDeleteTrimBlanks;
 public ToolStripMenuItem menuNavigate, menuNavigateForwardFind, menuNavigateReverseFind, menuNavigateForwardFindWithRegExp, menuNavigateReverseFindWithRegExp,  menuNavigateForwardFindAtCursor, menuNavigateReverseFindAtCursor, menuNavigateForwardFindAgain, menuNavigateReverseFindAgain, menuNavigateJumpToLine, menuNavigateJumpToLineAgain, menuNavigateGoToPercent, menuNavigateGoToPercentAgain, menuNavigateGoToPart, menuNavigateSetBookmark, menuNavigateClearBookmark, menuNavigateGoToBookmark, menuNavigateHomeCharacter, menuNavigateEndCharacter, menuNavigateStartTag, menuNavigateEndTag,  menuNavigateNextJustify, menuNavigatePriorJustify, menuNavigateNextStyle, menuNavigatePriorStyle, menuNavigateNextBaseline, menuNavigatePriorBaseline, menuNavigateNextFont, menuNavigatePriorFont, menuNavigateRightBrace, menuNavigateNextBlock, menuNavigatePriorBlock, menuNavigateLeftBrace, menuNavigateNextIndent, menuNavigatePriorIndent, menuNavigateNextSentence, menuNavigatePriorSentence, menuNavigateNextParagraph, menuNavigatePriorParagraph, menuNavigateNextPart, menuNavigatePriorPart, menuNavigateNextSection, menuNavigatePriorSection, menuNavigateGoToSection, menuNavigateGoToContents, menuNavigateSearchForTopic, menuNavigateGoToStartOfSelection;
+public ToolStripMenuItem menuWrite, menuWriteBold, menuWriteItalic, menuWriteHeading1, menuWriteHeading2, menuWriteHeading3, menuWriteHeading4, menuWriteHeading5, menuWriteHeading6, menuWriteBulletedList, menuWriteNumberedList, menuWriteLink, menuWriteImage, menuWriteInternalLink, menuWriteEndnote, menuWriteCiteSource;
 public ToolStripMenuItem menuQuery, menuQueryAddress, menuQueryPosition, menuQueryBraces, menuQueryBlock, menuQueryIndent, menuQueryPath, menuQueryTopic, menuQueryYield, menuQueryStatus, menuQueryCompiler, menuQuerySelected, menuQueryChunk, menuQueryReadAll, menuQueryWindowsOpen, menuQueryClipboard, menuQueryTime, menuQueryStyles;
 public ToolStripMenuItem menuMisc, menuMiscSetDefaultFont, menuMiscConfigurationOptions, menuMiscResetConfiguration, menuMiscGoToFolder, menuMiscGoToSpecialFolder, menuMiscWordWrap, menuMiscUnwrap, menuMiscEnvironmentVariables, menuMiscSpellCheck, menuMiscThesaurus, menuMiscLookupTerm, menuMiscTranslateLanguage, menuMiscGuardDocument, menuMiscNoGuard, menuMiscPyBrace, menuMiscPyDent, menuMiscInferIndent, menuMiscFormatCode, menuMiscRepeatLine, menuMiscSectionBreak, menuMiscPathToClipboard, menuMiscPathList, menuMiscInsertTime, menuMiscCalculateDate, menuMiscHTMLFormat, menuMiscMarkdownToText, menuMiscHtmlToMarkdown, menuMiscHtmlToText, menuMiscPreviewMarkdown, menuMiscPreviewMarkdownBrowser, menuMiscCheckMarkdown, menuMiscRunCodeBlocks, menuMiscChatWithAI, menuMiscChatWithDocument, menuMiscTextConvert, menuMiscTextCombine, menuMiscTextContents, menuMiscYieldWithRegExp, menuMiscExtractWithRegExp, menuMiscRunAtCursor, menuMiscSpecialCharacter, menuMiscEvaluateExpression, menuMiscReplaceTokens, menuMiscTransformFiles, menuMiscGoToEnvironment, menuMiscCompile, menuMiscPickCompiler, menuMiscPromptCommand, menuMiscReviewOutput, menuMiscSaveScript, menuMiscInvokeScript, menuMiscViewScript, menuMiscKeepUniqueItems, menuMiscNumberItems, menuMiscOrderItems, menuMiscReverseItems, menuMiscListDifferentItems, menuMiscQueryCommonItems, menuMiscExplorerFolder, menuMiscCommandPrompt, menuMiscShowInFileDir, menuMiscBurnToCD, menuMiscWebDownload, menuMiscFindAnagrams;
 public ToolStripMenuItem menuWindowNext, menuWindowPrior, menuWindowBack, menuWindowForward, menuWindowArrangeIcons, menuWindowCascade, menuWindowTileHorizontal, menuWindowTileVertical;
@@ -1184,14 +1187,53 @@ menuEditIndent = CreateMenuItem("Indent Lines", "Tab", menuItem_Click, "child si
 menuEditOutdent = CreateMenuItem("Outdent Lines", "Shift+Tab", menuItem_Click, "child silent");
 menuEditAlign = CreateMenuItem("Align Lines", "Alt+Shift+A", menuItem_Click, "child speak");
 menuEditIndentMode = CreateMenuItem("Indent Mode", "Alt+Shift+I", menuItem_Click, "child speak");
-menuEditJustify = CreateMenuItem("Justify Text ...", "Alt+Shift+J", menuItem_Click, "child silent");
+// RICH TEXT FORMATTING RETIRED (13 December 2026, Jamal: Markdown is EdSharp's native format, and "I highly doubt that
+// users have been creating rich text files with Control+I and Control+B"). Justify Text, Set Style, Set Baseline, Set
+// Selection Font, Say Styles and the Next and Previous Alignment, Style, Baseline and Font moves formatted a rich text
+// document; the Write menu writes Markdown instead, and their keys went to it. They stay made, with no key and on no
+// menu, as Burn to CD and the window layouts did, so the code is there for a rollback.
+menuEditJustify = CreateMenuItem("Justify Text ...", "", menuItem_Click, "child silent");
 // STYLE IS ALT+SLASH PRESSED TWICE (7 November 2026, help\KeyDecisions.md in the kit): Alt+Shift+Slash is Where Am I in
 // every Homer window. Alt+Slash, Say Styles, says the styles; pressed again, it opens this dialog to change them.
 menuEditStyle = CreateMenuItem("Set Style ...", "", menuItem_Click, "child silent");
-menuEditBaseline = CreateMenuItem("Set Baseline ...", "Alt+Shift+D6", menuItem_Click, "child silent");
-menuEditSetSelectionFont = CreateMenuItem("Set Selection Font ...", "Alt+Shift+OemMinus", menuItem_Click, "child speak");
-menuEdit.DropDownItems.AddRange(new ToolStripItem[] {menuEditSelectAll, menuEditUnselectAll, menuEditCopy, menuEditCopyAppend, menuEditCopyRichText, menuEditCut, menuEditCutAppend, menuEditPaste, menuEditPasteMarkdown, menuEditMergeFile, menuEditUndo, menuEditRedo, menuEditStartSelection, menuEditCompleteSelection, menuEditReselect, menuEditCopyAll, menuEditSelectChunk, menuEditAppendFromClipboard, menuEditSaveClipboard, menuEditAppendClipboard, menuEditClearClipboard, menuEditQuote, menuEditUnquote, menuEditUpperCase, menuEditLowerCase, menuEditProperCase, menuEditSwapCase, menuEditYieldEncoding, menuEditJoinLines, menuEditHardLineBreak, menuEditEnterNewLine, menuEditIndentNewLine, menuEditIndentNewLinePrior, menuEditIndent, menuEditOutdent, menuEditAlign, menuEditIndentMode, menuEditJustify, menuEditStyle, menuEditBaseline, menuEditSetSelectionFont});
+menuEditBaseline = CreateMenuItem("Set Baseline ...", "", menuItem_Click, "child silent");
+menuEditSetSelectionFont = CreateMenuItem("Set Selection Font ...", "", menuItem_Click, "child speak");
+menuEdit.DropDownItems.AddRange(new ToolStripItem[] {menuEditSelectAll, menuEditUnselectAll, menuEditCopy, menuEditCopyAppend, menuEditCopyRichText, menuEditCut, menuEditCutAppend, menuEditPaste, menuEditPasteMarkdown, menuEditMergeFile, menuEditUndo, menuEditRedo, menuEditStartSelection, menuEditCompleteSelection, menuEditReselect, menuEditCopyAll, menuEditSelectChunk, menuEditAppendFromClipboard, menuEditSaveClipboard, menuEditAppendClipboard, menuEditClearClipboard, menuEditUpperCase, menuEditLowerCase, menuEditProperCase, menuEditSwapCase, menuEditYieldEncoding, menuEditJoinLines, menuEditHardLineBreak, menuEditEnterNewLine, menuEditIndentNewLine, menuEditIndentNewLinePrior, menuEditIndent, menuEditOutdent, menuEditAlign, menuEditIndentMode});
 //Homer.LbcAsk.message("Edit.", menuEdit.DropDownItems.Count);
+
+// THE WRITE MENU (13 December 2026, Jamal: "I have decided to make [Markdown] the native format of EdSharp"). Everything
+// that writes or reads Markdown in one place, on a menu of its own, since the Edit menu is long already and a fresh menu
+// opens a fresh set of trigger letters. It is Write, not Markdown, because Misc holds M on the menu bar; W was free.
+// The keys, weighed under the Homer rules (help\EdSharp.md, "Writing Markdown", has the reasoning):
+//   Control+B Bold Text, Control+I Italic Text -- every word processor's and Markdown editor's keys, worth more to a
+//     writer than the bookmark and indent moves that held them, which went to Alt+Shift+B and Control+Brackets
+//   Control+1 to Control+6, Heading Level 1 to 6 -- the digit is the level; Typora and Obsidian use the same
+//   Control+Dash, Bulleted List -- the key types the bullet, a hyphen; Control+Period, Numbered List -- "1." ends in
+//     one; both were Next Font and Next Style keys, retired with rich text
+//   Control+Q and Control+Shift+Q, Quote Lines and Unquote Lines -- unchanged; in Markdown a quote mark now starts each
+//     paragraph only, Pandoc's lazy block quote
+//   Control+K, Insert Link -- the link key of Word, Google Docs, Outlook and Markdown editors alike; K is not a word of
+//     the name, a sanctioned exception like X for Export, for an association this strong; Control+Shift+K, Internal
+//     Link, the same key for a link inside the document
+//   Control+Shift+I, Insert Image -- I for Insert and Image
+//   Control+Shift+T, Table of Contents; Alt+Shift+M, Make Endnote; Alt+Shift+C, Cite Source -- each the first letter of a
+//     word, on a key that was free
+menuWrite = CreateMenu("&Write");
+menuWriteBold = CreateMenuItem("&Bold Text", "Control+B", menuItem_Click, "child silent");
+menuWriteItalic = CreateMenuItem("&Italic Text", "Control+I", menuItem_Click, "child silent");
+menuWriteHeading1 = CreateMenuItem("Heading Level 1", "Control+D1", menuItem_Click, "child silent");
+menuWriteHeading2 = CreateMenuItem("Heading Level 2", "Control+D2", menuItem_Click, "child silent");
+menuWriteHeading3 = CreateMenuItem("Heading Level 3", "Control+D3", menuItem_Click, "child silent");
+menuWriteHeading4 = CreateMenuItem("Heading Level 4", "Control+D4", menuItem_Click, "child silent");
+menuWriteHeading5 = CreateMenuItem("Heading Level 5", "Control+D5", menuItem_Click, "child silent");
+menuWriteHeading6 = CreateMenuItem("Heading Level 6", "Control+D6", menuItem_Click, "child silent");
+menuWriteBulletedList = CreateMenuItem("Bulleted List", "Control+OemMinus", menuItem_Click, "child silent");
+menuWriteNumberedList = CreateMenuItem("Numbered List", "Control+OemPeriod", menuItem_Click, "child silent");
+menuWriteLink = CreateMenuItem("Insert Link ...", "Control+K", menuItem_Click, "child silent");
+menuWriteImage = CreateMenuItem("Insert Image ...", "Control+Shift+I", menuItem_Click, "child silent");
+menuWriteInternalLink = CreateMenuItem("Internal Link ...", "Control+Shift+K", menuItem_Click, "child silent");
+menuWriteEndnote = CreateMenuItem("&Make Endnote ...", "Alt+Shift+M", menuItem_Click, "child silent");
+menuWriteCiteSource = CreateMenuItem("&Cite Source ...", "Alt+Shift+C", menuItem_Click, "child silent");
 
 menuDelete = CreateMenu("&Delete");
 menuDeleteReplaceRegular = CreateMenuItem("&Replace ...", "Control+R", menuItem_Click, "child silent");
@@ -1224,27 +1266,32 @@ menuNavigateJumpToLineAgain = CreateMenuItem("Jump to Line Again", "", menuItem_
 menuNavigateGoToPercent = CreateMenuItem("&Go to Percent ...", "Control+G", menuItem_Click, "child silent");
 menuNavigateGoToPercentAgain = CreateMenuItem("Go to Percent Again", "", menuItem_Click, "child silent");
 menuNavigateGoToPart = CreateMenuItem("Go to Part", "Alt+Shift+G", menuItem_Click, "child silent");
-menuNavigateSetBookmark = CreateMenuItem("Save &Bookmark", "Control+B", menuItem_Click, "child speak");
+// SAVE BOOKMARK ON ALT+SHIFT+B (13 December 2026): Control+B is Bold Text, as in every word processor and Markdown
+// editor. Saving a bookmark changes nothing in the text, so it takes Alt; Alt+B still lists them.
+menuNavigateSetBookmark = CreateMenuItem("Save &Bookmark", "Alt+Shift+B", menuItem_Click, "child speak");
 menuNavigateClearBookmark = CreateMenuItem("Clear Bookmark", "Control+Shift+B", menuItem_Click, "child speak");
 menuNavigateGoToBookmark = CreateMenuItem("List Bookmarks", "Alt+B", menuItem_Click, "child speak");
 menuNavigateHomeCharacter = CreateMenuItem("Home Character", "Alt+Home", menuItem_Click, "child silent");
 menuNavigateEndCharacter = CreateMenuItem("End Character", "Alt+End", menuItem_Click, "child silent");
 menuNavigateStartTag = CreateMenuItem("Start Tag", "Control+Shift+Oemcomma", menuItem_Click, "child silent");
 menuNavigateEndTag = CreateMenuItem("End Tag", "Control+Shift+OemPeriod", menuItem_Click, "child silent");
-menuNavigateNextJustify = CreateMenuItem("Next Alignment", "Control+OemCloseBrackets", menuItem_Click, "child silent");
-menuNavigatePriorJustify = CreateMenuItem("Previous Alignment", "Control+OemOpenBrackets", menuItem_Click, "child silent");
+menuNavigateNextJustify = CreateMenuItem("Next Alignment", "", menuItem_Click, "child silent");
+menuNavigatePriorJustify = CreateMenuItem("Previous Alignment", "", menuItem_Click, "child silent");
 // ALT+PERIOD AND ALT+COMMA (8 November 2026, help\KeyDecisions.md in the kit): next and previous, a pair free in EdSharp.
 // Control+Slash now lists the keys, as in Google Docs, Slack and ChatGPT.
-menuNavigateNextStyle = CreateMenuItem("Next Style", "Alt+OemPeriod", menuItem_Click, "child silent");
-menuNavigatePriorStyle = CreateMenuItem("Previous Style", "Alt+Oemcomma", menuItem_Click, "child silent");
-menuNavigateNextBaseline = CreateMenuItem("Next Baseline", "Control+D6", menuItem_Click, "child silent");
-menuNavigatePriorBaseline = CreateMenuItem("Previous Baseline", "Control+Shift+D6", menuItem_Click, "child silent");
-menuNavigateNextFont = CreateMenuItem("Next Font", "Control+OemMinus", menuItem_Click, "child silent");
-menuNavigatePriorFont = CreateMenuItem("Previous Font", "Control+Shift+OemMinus", menuItem_Click, "child silent");
+menuNavigateNextStyle = CreateMenuItem("Next Style", "", menuItem_Click, "child silent");
+menuNavigatePriorStyle = CreateMenuItem("Previous Style", "", menuItem_Click, "child silent");
+menuNavigateNextBaseline = CreateMenuItem("Next Baseline", "", menuItem_Click, "child silent");
+menuNavigatePriorBaseline = CreateMenuItem("Previous Baseline", "", menuItem_Click, "child silent");
+menuNavigateNextFont = CreateMenuItem("Next Font", "", menuItem_Click, "child silent");
+menuNavigatePriorFont = CreateMenuItem("Previous Font", "", menuItem_Click, "child silent");
 menuNavigateRightBrace = CreateMenuItem("Right Brace", "Control+Shift+OemCloseBrackets", menuItem_Click, "child silent");
 menuNavigateLeftBrace = CreateMenuItem("Left Brace", "Control+Shift+OemOpenBrackets", menuItem_Click, "child silent");
-menuNavigateNextIndent = CreateMenuItem("Next Indent", "Control+I", menuItem_Click, "child silent");
-menuNavigatePriorIndent = CreateMenuItem("Previous Indent", "Control+Shift+I", menuItem_Click, "child silent");
+// NEXT AND PREVIOUS INDENT ON THE BRACKETS (13 December 2026): Control+I is Italic Text and Control+Shift+I Insert Image.
+// Control+RightBracket and Control+LeftBracket indent and outdent in Visual Studio Code, so the brackets already mean
+// indentation to a programmer; they were Next and Previous Alignment, retired with rich text.
+menuNavigateNextIndent = CreateMenuItem("Next Indent", "Control+OemCloseBrackets", menuItem_Click, "child silent");
+menuNavigatePriorIndent = CreateMenuItem("Previous Indent", "Control+OemOpenBrackets", menuItem_Click, "child silent");
 // NEXT AND PREVIOUS CHUNK RETIRED (7 December 2026, Jamal: "moving by chunk ... has never been used, so drop it and make
 // the keys available"). Alt+RightArrow and Alt+LeftArrow now go forward and back through the windows visited, as in
 // every Homer MDI app. The chunk at the cursor stays: Select Chunk, Say Chunk, Find at Cursor and Run Chunk use it.
@@ -1264,7 +1311,7 @@ menuNavigateGoToSection= CreateMenuItem("Go to Section", "F6", menuItem_Click, "
 menuNavigateGoToContents = CreateMenuItem("Go to Contents", "Shift+F6", menuItem_Click, "child speak");
 menuNavigateSearchForTopic = CreateMenuItem("Search for Topic ...", "Alt+F6", menuItem_Click, "child silent");
 menuNavigateGoToStartOfSelection = CreateMenuItem("Go to Start of Selection", "Alt+Shift+F8", menuItem_Click, "child speak");
-menuNavigate.DropDownItems.AddRange(new ToolStripItem[] {menuNavigateForwardFind, menuNavigateReverseFind, menuNavigateForwardFindWithRegExp, menuNavigateReverseFindWithRegExp,  menuNavigateForwardFindAtCursor, menuNavigateReverseFindAtCursor, menuNavigateForwardFindAgain, menuNavigateReverseFindAgain, menuNavigateJumpToLine, menuNavigateGoToPercent, menuNavigateGoToPart, menuNavigateSetBookmark, menuNavigateClearBookmark, menuNavigateGoToBookmark, menuNavigateHomeCharacter, menuNavigateEndCharacter, menuNavigateStartTag, menuNavigateEndTag,  menuNavigateNextJustify, menuNavigatePriorJustify, menuNavigateNextStyle, menuNavigatePriorStyle, menuNavigateNextBaseline, menuNavigatePriorBaseline, menuNavigateNextFont, menuNavigatePriorFont, menuNavigateRightBrace, menuNavigateLeftBrace, menuNavigateNextIndent, menuNavigatePriorIndent, menuNavigateNextSentence, menuNavigatePriorSentence, menuNavigateNextParagraph, menuNavigatePriorParagraph, menuNavigateNextPart, menuNavigatePriorPart, menuNavigateNextSection, menuNavigatePriorSection, menuNavigateGoToSection, menuNavigateGoToContents, menuNavigateSearchForTopic, menuNavigateGoToStartOfSelection});
+menuNavigate.DropDownItems.AddRange(new ToolStripItem[] {menuNavigateForwardFind, menuNavigateReverseFind, menuNavigateForwardFindWithRegExp, menuNavigateReverseFindWithRegExp,  menuNavigateForwardFindAtCursor, menuNavigateReverseFindAtCursor, menuNavigateForwardFindAgain, menuNavigateReverseFindAgain, menuNavigateJumpToLine, menuNavigateGoToPercent, menuNavigateGoToPart, menuNavigateSetBookmark, menuNavigateClearBookmark, menuNavigateGoToBookmark, menuNavigateHomeCharacter, menuNavigateEndCharacter, menuNavigateStartTag, menuNavigateEndTag, menuNavigateRightBrace, menuNavigateLeftBrace, menuNavigateNextIndent, menuNavigatePriorIndent, menuNavigateNextSentence, menuNavigatePriorSentence, menuNavigateNextParagraph, menuNavigatePriorParagraph, menuNavigateNextPart, menuNavigatePriorPart, menuNavigateNextSection, menuNavigatePriorSection, menuNavigateGoToSection, menuNavigateGoToContents, menuNavigateSearchForTopic, menuNavigateGoToStartOfSelection});
 //Homer.LbcAsk.message("Navigate.", menuNavigate.DropDownItems.Count);
 
 menuQuery = CreateMenu("&Query");
@@ -1288,8 +1335,8 @@ menuQueryWindowsOpen = CreateMenuItem("Say Windows Open", "Shift+F4", menuItem_C
 menuQueryClipboard = CreateMenuItem("Say Clipboard", "Alt+OemQuotes", menuItem_Click, "frame silent");
 // SAY TIME IS GONE (17 November 2026): JAWS+F12 and NVDA+F12 say the time, and pressed twice the date, in every program, so a Homer key for it only took Alt+Semicolon and a menu line.
 menuQueryTime = null;
-menuQueryStyles = CreateMenuItem("Say Styles", "Alt+OemQuestion", menuItem_Click, "child silent");
-menuQuery.DropDownItems.AddRange(new ToolStripItem[] {menuQueryAddress, menuQueryPosition, menuQueryBraces, menuQueryIndent, menuQueryPath, menuQueryTopic, menuQueryYield, menuQueryStatus, menuQueryCompiler, menuQuerySelected, menuQueryChunk, menuQueryReadAll, menuQueryWindowsOpen, menuQueryClipboard, menuQueryStyles});
+menuQueryStyles = CreateMenuItem("Say Styles", "", menuItem_Click, "child silent");
+menuQuery.DropDownItems.AddRange(new ToolStripItem[] {menuQueryAddress, menuQueryPosition, menuQueryBraces, menuQueryIndent, menuQueryPath, menuQueryTopic, menuQueryYield, menuQueryStatus, menuQueryCompiler, menuQuerySelected, menuQueryChunk, menuQueryReadAll, menuQueryWindowsOpen, menuQueryClipboard});
 //Homer.LbcAsk.message("Query.", menuQuery.DropDownItems.Count);
 
 menuMisc = CreateMenu("&Misc");
@@ -1315,7 +1362,8 @@ menuMiscNoGuard = CreateMenuItem("No Guard", "Control+Shift+F7", menuItem_Click,
 menuMiscPyBrace = CreateMenuItem("Convert to PyBrace", "Alt+Shift+OemOpenBrackets", menuItem_Click, "child speak");
 menuMiscPyDent = CreateMenuItem("Convert to PyDent", "Alt+OemOpenBrackets", menuItem_Click, "child speak");
 menuMiscInferIndent = CreateMenuItem("Infer Indent", "Alt+OemCloseBrackets", menuItem_Click, "child silent");
-menuMiscFormatCode = CreateMenuItem("Format Code", "Control+D4", menuItem_Click, "child speak");
+// NO KEY (13 December 2026): Control+4 is Heading Level 4. Format Code stays on the Misc menu and the Context Menu.
+menuMiscFormatCode = CreateMenuItem("Format Code", "", menuItem_Click, "child speak");
 menuMiscRepeatLine = CreateMenuItem("Repeat Line", "Control+Y", menuItem_Click, "child speak");
 menuMiscSectionBreak = CreateMenuItem("Section Break", "Control+Enter", menuItem_Click, "child speak");
 menuMiscPathToClipboard = CreateMenuItem("Path to Clipboard", "Alt+Shift+P", menuItem_Click, "child speak");
@@ -1338,7 +1386,9 @@ menuMiscTextConvert = CreateMenuItem("&Text Convert", "Control+T", menuItem_Clic
 // SWAPPED (21 November 2026): Text Contents changes the document, so it takes Control; Text Combine makes a new
 // window and changes nothing, so it takes Alt.
 menuMiscTextCombine = CreateMenuItem("Text Combine", "Alt+Shift+T", menuItem_Click, "child speak");
-menuMiscTextContents = CreateMenuItem("Text Contents", "Control+Shift+T", menuItem_Click, "child speak");
+// TABLE OF CONTENTS (13 December 2026, was Text Contents): in Markdown, a "Table of Contents" heading and a nested list
+// of links to the headings, refreshed in place when it is there already; in other text, the topics after section breaks.
+menuMiscTextContents = CreateMenuItem("&Table of Contents", "Control+Shift+T", menuItem_Click, "child silent");
 menuMiscYieldWithRegExp = CreateMenuItem("Yield with Regex ...", "Control+Shift+Y", menuItem_Click, "child silent");
 //menuMiscYieldWithRegExp.ShortcutKeys = Util.String2Key("Control+Shift+Y");
 menuMiscExtractWithRegExp = CreateMenuItem("Extract with Regex ...", "Control+Shift+E", menuItem_Click, "child silent");
@@ -1371,7 +1421,7 @@ menuMiscCommandPrompt = CreateMenuItem("Open Command Prompt", "Control+Oem5", me
 menuMiscShowInFileDir = CreateMenuItem("Show in FileDir", "Control+Shift+Oem5", menuItem_Click, "child silent");
 menuMiscBurnToCD = CreateMenuItem("Burn to CD", "", menuItem_Click, "child speak");
 menuMiscWebDownload = CreateMenuItem("Web Download", "Alt+Shift+W", menuItem_Click, "frame speak");
-menuMisc.DropDownItems.AddRange(new ToolStripItem[] {menuMiscSetDefaultFont, menuMiscConfigurationOptions, menuMiscResetConfiguration, menuMiscGoToFolder, menuMiscGoToSpecialFolder, menuMiscWordWrap, menuMiscUnwrap, menuMiscEnvironmentVariables, menuMiscSpellCheck, menuMiscThesaurus, menuMiscFindAnagrams, menuMiscLookupTerm, menuMiscTranslateLanguage, menuMiscGuardDocument, menuMiscNoGuard, menuMiscPyBrace, menuMiscPyDent, menuMiscInferIndent, menuMiscFormatCode, menuMiscRepeatLine, menuMiscSectionBreak, menuMiscPathToClipboard, menuMiscPathList, menuMiscInsertTime, menuMiscCalculateDate, menuMiscHTMLFormat, menuMiscMarkdownToText, menuMiscHtmlToMarkdown, menuMiscHtmlToText, menuMiscPreviewMarkdown, menuMiscPreviewMarkdownBrowser, menuMiscCheckMarkdown, menuMiscRunCodeBlocks, menuMiscChatWithAI, menuMiscChatWithDocument, menuMiscTextConvert, menuMiscTextCombine, menuMiscTextContents, menuMiscYieldWithRegExp, menuMiscExtractWithRegExp, menuMiscRunAtCursor, menuMiscSpecialCharacter, menuMiscEvaluateExpression, menuMiscReplaceTokens, menuMiscTransformFiles, menuMiscGoToEnvironment, menuMiscCompile, menuMiscPickCompiler, menuMiscPromptCommand, menuMiscReviewOutput, menuMiscSaveScript, menuMiscInvokeScript, menuMiscViewScript, menuMiscKeepUniqueItems, menuMiscNumberItems, menuMiscOrderItems, menuMiscReverseItems, menuMiscListDifferentItems, menuMiscQueryCommonItems, menuMiscExplorerFolder, menuMiscCommandPrompt, menuMiscShowInFileDir, menuMiscWebDownload, menuFilePrint});
+menuMisc.DropDownItems.AddRange(new ToolStripItem[] {menuMiscSetDefaultFont, menuMiscConfigurationOptions, menuMiscResetConfiguration, menuMiscGoToFolder, menuMiscGoToSpecialFolder, menuMiscWordWrap, menuMiscUnwrap, menuMiscEnvironmentVariables, menuMiscSpellCheck, menuMiscThesaurus, menuMiscFindAnagrams, menuMiscLookupTerm, menuMiscTranslateLanguage, menuMiscGuardDocument, menuMiscNoGuard, menuMiscPyBrace, menuMiscPyDent, menuMiscInferIndent, menuMiscFormatCode, menuMiscRepeatLine, menuMiscSectionBreak, menuMiscPathToClipboard, menuMiscPathList, menuMiscInsertTime, menuMiscCalculateDate, menuMiscHTMLFormat, menuMiscChatWithAI, menuMiscChatWithDocument, menuMiscTextConvert, menuMiscTextCombine, menuMiscYieldWithRegExp, menuMiscExtractWithRegExp, menuMiscRunAtCursor, menuMiscSpecialCharacter, menuMiscEvaluateExpression, menuMiscReplaceTokens, menuMiscTransformFiles, menuMiscGoToEnvironment, menuMiscCompile, menuMiscPickCompiler, menuMiscPromptCommand, menuMiscReviewOutput, menuMiscSaveScript, menuMiscInvokeScript, menuMiscViewScript, menuMiscKeepUniqueItems, menuMiscNumberItems, menuMiscOrderItems, menuMiscReverseItems, menuMiscListDifferentItems, menuMiscQueryCommonItems, menuMiscExplorerFolder, menuMiscCommandPrompt, menuMiscShowInFileDir, menuMiscWebDownload, menuFilePrint});
 //Homer.LbcAsk.message("Misc.", menuMisc.DropDownItems.Count);
 
 // NO WINDOW MENU (21 November 2026, Jamal's ruling, as in DbDo and FileDir): the window commands join Current
@@ -1437,7 +1487,9 @@ ToolStripMenuItem menuHelpLicense = CreateMenuItem("License", "", delegate(objec
 menuHelp.DropDownItems.AddRange(new ToolStripItem[] {menuHelpAbout, menuHelpDocumentation, menuHelpWhatThisDoes, menuHelpWhereAmI, menuHelpTutorial, menuHelpHistoryOfChanges, menuHelpReadMe, menuHelpHotkeys, menuHelpFrequentlyAskedQuestions, menuHelpTutorialsTranscript, menuHelpAnnouncement, menuHelpDeveloperGuide, menuHelpLicense, menuHelpSamplePrograms, menuHelpCopyLog, menuHelpKeyDescriber, menuHelpHotKeySummary, menuHelpAlternateMenu, menuHelpContextMenu, menuHelpWindowsContextMenu, menuHelpSendToMenu, menuHelpElevateVersion});
 //Homer.LbcAsk.message("Help.", menuHelp.DropDownItems.Count);
 
-menuMain.Items.AddRange(new ToolStripItem[] {menuFile, menuEdit, menuDelete, menuNavigate, menuQuery, menuMisc, menuHelp});
+// The Write menu is filled here, once the Misc menu's Markdown items it gathers have been made.
+menuWrite.DropDownItems.AddRange(new ToolStripItem[] {menuWriteBold, menuWriteItalic, menuWriteHeading1, menuWriteHeading2, menuWriteHeading3, menuWriteHeading4, menuWriteHeading5, menuWriteHeading6, menuWriteBulletedList, menuWriteNumberedList, menuEditQuote, menuEditUnquote, menuWriteLink, menuWriteImage, menuWriteInternalLink, menuMiscTextContents, menuWriteEndnote, menuWriteCiteSource, menuMiscPreviewMarkdown, menuMiscPreviewMarkdownBrowser, menuMiscCheckMarkdown, menuMiscRunCodeBlocks, menuMiscMarkdownToText, menuMiscHtmlToMarkdown, menuMiscHtmlToText});
+menuMain.Items.AddRange(new ToolStripItem[] {menuFile, menuEdit, menuWrite, menuDelete, menuNavigate, menuQuery, menuMisc, menuHelp});
 //menuMain.Items.AddRange(new ToolStripItem[] {menuFile, menuEdit, menuDelete, menuNavigate, menuQuery, menuMisc, menuHelp});
 statusBar = CreateStatusBar();
 // this.Controls.AddRange(new Control[] {menuMain, statusBar});
@@ -1845,6 +1897,63 @@ string sDelta = GetDelta(rtb.IndentLevels, iLevels);
 if (App.IndentChange) Util.Say(sDelta);
 rtb.IndentLevels = iLevels;
 } // SetStatusAddress method
+
+// IsMarkdownDocument: a .md file, or one with no extension yet -- Markdown being EdSharp's native format (13 December 2026).
+public static bool IsMarkdownDocument(DocumentWindow oChild) {
+if (oChild == null) return false;
+string sExtension = Path.GetExtension(oChild.File ?? "").TrimStart('.').ToLower();
+return sExtension == "" || sExtension == "md" || sExtension == "markdown" || sExtension == "mdown" || sExtension == "mkd";
+} // IsMarkdownDocument method
+
+// IsGitHubFlavor: MarkdownFlavor=GitHub (13 December 2026, Jamal: "My preference is to support both Pandoc and GitHub
+// Markdown"). The two agree on everything the Write menu types except a heading's identifier, which Internal Link and
+// Table of Contents use: Pandoc's by default, since every Homer conversion goes through Pandoc; GitHub's for a README or
+// other page read on GitHub.
+public static bool IsGitHubFlavor() {
+return App.ReadOption("MarkdownFlavor", "Pandoc").Trim().Equals("GitHub", StringComparison.OrdinalIgnoreCase);
+} // IsGitHubFlavor method
+
+// GuardedSay: a guarded document is not changed, and says so.
+public bool GuardedSay(HomerRichTextBox rtb) {
+if (rtb == null) return true;
+if (!rtb.ReadOnly) return false;
+AddMessage("Guarded");
+return true;
+} // GuardedSay method
+
+// ApplyMarkdownChange: one change from the kit's MarkdownEdit made in the window, the cursor or selection put where it
+// says, and its words said.
+public void ApplyMarkdownChange(HomerRichTextBox rtb, Homer.MarkdownChange oChange) {
+if (oChange == null) return;
+if (oChange.bChanged) rtb.ReplaceRange(oChange.iStart, oChange.iEnd, oChange.sText);
+int iSelect = Math.Max(0, Math.Min(oChange.iSelectStart, rtb.TextLength));
+int iLength = Math.Max(0, Math.Min(oChange.iSelectLength, rtb.TextLength - iSelect));
+rtb.Select(iSelect, iLength);
+rtb.ScrollToCaret();
+if (oChange.sSaid.Length > 0) AddMessage(oChange.sSaid);
+} // ApplyMarkdownChange method
+
+// InsertMarkdownText: Markdown put in place of the selection, or at the cursor, with the cursor after it.
+public void InsertMarkdownText(HomerRichTextBox rtb, string sMarkdown, string sSaid) {
+int iStart = rtb.SelectionStart;
+rtb.ReplaceRange(iStart, iStart + rtb.SelectionLength, sMarkdown);
+rtb.Select(iStart + sMarkdown.Length, 0);
+AddMessage(sSaid);
+} // InsertMarkdownText method
+
+// RelativeToDocument: a file named by its path from the document's folder when it is in or below it, with forward
+// slashes, as Markdown and the web write paths; otherwise its full path.
+public static string RelativeToDocument(DocumentWindow oChild, string sPath) {
+try {
+if (oChild != null && oChild.File.IndexOf(@"\") >= 0) {
+string sDir = Path.GetDirectoryName(Path.GetFullPath(oChild.File)).TrimEnd('\\') + "\\";
+string sFull = Path.GetFullPath(sPath);
+if (sFull.StartsWith(sDir, StringComparison.OrdinalIgnoreCase)) return sFull.Substring(sDir.Length).Replace('\\', '/');
+}
+}
+catch (Exception) { }
+return sPath;
+} // RelativeToDocument method
 
 public void AddMessage(object oText) {
 bool bGlobal = false;
@@ -2491,7 +2600,7 @@ static readonly string[] aCommandSummaries = new string[] {
 "Reset Configuration\tAlt+Shift+0, Revert to default options, or define a new compiler configuration",
 "Copy\tControl+C, Copy selected text to clipboard, or copy current line if no selection",
 "Copy Append\tAlt+C, Append selected text to clipboard, or append current line if no selection",
-"Copy Rich Text\tControl+Shift+C, Copy selected text with formatting to clipboard",
+"Copy Rich Text\tControl+Shift+C, Copy the selection or document with its formatting, Markdown rendered as it looks",
 "Cut\tControl+X, Cut selected text to clipboard, or cut current line if no selection",
 "Cut Append\tAlt+X, Cut and append selected text to clipboard, or cut and append current line if no selection",
 "Paste\tControl+V, Paste text from clipboard",
@@ -2527,7 +2636,7 @@ static readonly string[] aCommandSummaries = new string[] {
 "Voice Slower\tControl+Shift+Grave, Decrease JAWS voice rate by 5%",
 "Go to Percent\tControl+G, Go to percentage point in document",
 "Jump to Line\tControl+J, Jump to line number or to line, column position",
-"Save Bookmark\tControl+B, Save a bookmark at the cursor position",
+"Save Bookmark\tAlt+Shift+B, Bookmark the cursor's place",
 "Clear Bookmark\tControl+Shift+B, Clear bookmark at cursor position",
 "List Bookmarks\tAlt+B, Go to bookmark in current file",
 "Set Favorite\tControl+L, Add current file to the list of favorites",
@@ -2569,8 +2678,8 @@ static readonly string[] aCommandSummaries = new string[] {
 "Path to Clipboard\tAlt+Shift+P, Copy full path of current file to clipboard",
 "Path List\tControl+Shift+P, Generate a list of files in a new editing window",
 "Special Character\tF2, Insert character indirectly by specifying its Unicode value",
-"Quote Lines\tControl+Q, Add prefix sequence to current or selected lines",
-"Unquote Lines\tControl+Shift+Q, Remove prefix sequence from current or selected lines",
+"Quote Lines\tControl+Q, Quote the current or selected paragraphs, or lines outside Markdown",
+"Unquote Lines\tControl+Shift+Q, Remove the quote marks from the current or selected paragraphs or lines",
 "Join Lines\tControl+Shift+J, Word wrap lines in all or selected paragraphs",
 "Hard Line Break\tControl+Shift+H, Set the maximum width of lines in all or selected text",
 "Upper Case\tControl+U, Convert current or selected characters to upper case",
@@ -2578,7 +2687,7 @@ static readonly string[] aCommandSummaries = new string[] {
 "Proper Case\tAlt+U, Convert current or selected characters to proper case",
 "Swap Case\tAlt+Shift+U, Convert lower case characters to upper case, and vice versa",
 "Yield Encoding\tAlt+Shift+Y, Render all or selected text based on a character encoding",
-"Format Code\tControl+4, Arrange indentation and other stylistic conventions in a C-like language",
+"Format Code\t, Arrange indentation and other stylistic conventions in a C-like language",
 "Repeat Line\tControl+Y, Copy current line below it",
 "Evaluate Expression\tControl+Equals, Evaluate current line or selected text as a JScript.NET expression and copy the result below",
 "Replace Tokens\tControl+Shift+Equals, Swap user-defined tokens with their computed results in all or selected text",
@@ -2607,24 +2716,10 @@ static readonly string[] aCommandSummaries = new string[] {
 "Go to Contents\tShift+F6, Go to topic in table of contents from section in body",
 "Search for Topic\tAlt+F6, Search for a topic based on text in its heading; Search Next (F3) finds the next one",
 "Say Topic\tAlt+T, Say topic of current section",
-"Text Contents\tControl+Shift+T, Generate and prepend a table of contents to the current document",
 "Section Break\tControl+Enter, Insert a section break at the cursor position",
 "HTML Format\tControl+H, Convert current document to HTML in a new window",
 "Text Convert\tControl+T, Convert other formats to text files with the same name except for a .txt extension",
 "Text Combine\tAlt+Shift+T, Convert other formats to text and combine them in a new editing window",
-"Justify Text\tAlt+Shift+J, Set justification of cursor or selected text",
-"Set Style\t, Set the style of the cursor or selected text",
-"Set Baseline\tAlt+Shift+6, Set vertical alignment of cursor or selected text",
-"Set Selection Font\tAlt+Shift+Dash, Set font of cursor or selected text",
-"Next Alignment\tControl+RightBracket, Go to next change in justification",
-"Previous Alignment\tControl+LeftBracket, Go to previous change in justification",
-"Next Style\tAlt+Period, Go to the next change in style",
-"Previous Style\tAlt+Comma, Go to the previous change in style",
-"Next Baseline\tControl+6, Go to next change in baseline",
-"Previous Baseline\tControl+Shift+6, Go to previous change in baseline",
-"Next Font\tControl+Dash, Go to next change in font",
-"Previous Font\tControl+Shift+Dash, Go to previous change in font",
-"Say Styles\tAlt+Slash, Say the styles at the cursor; press twice to set them",
 "What This Does\tShift+F1, Say what the control with focus does",
 "Where Am I\tAlt+Shift+Slash, Say the document, the cursor's position and whether it is modified",
 "Infer Indent\tAlt+RightBracket, Infer the indent unit of the current document, or configure EdSharp accordingly if repeated",
@@ -2636,8 +2731,8 @@ static readonly string[] aCommandSummaries = new string[] {
 "Indent Lines\tTab, Indent current line or selected text by one unit",
 "Outdent Lines\tShift+Tab, Reduce indentation of current or selected lines by one unit",
 "Align Lines\tAlt+Shift+A, Adjust indentation of current or selected lines according to prior line",
-"Next Indent\tControl+I, Go to the next change in indentation",
-"Previous Indent\tControl+Shift+I, Go to the previous change in indentation",
+"Next Indent\tControl+RightBracket, Go to the next change in indentation",
+"Previous Indent\tControl+LeftBracket, Go to the previous change in indentation",
 "Right Brace\tControl+Shift+RightBracket, Search forward for matching right brace character",
 "Left Brace\tControl+Shift+LeftBracket, Search backward for matching left brace character",
 "End Tag\tControl+Shift+Period, go to closing tag of HTML element",
@@ -2688,7 +2783,23 @@ static readonly string[] aCommandSummaries = new string[] {
 "Clear Clipboard\tAlt+Shift+Apostrophe, Empty the clipboard",
 "ReadMe\tAlt+Shift+F1, Open the ReadMe, the quick start, in your web browser",
 "Hotkeys\tControl+Shift+F1, Open the Hotkeys page, every command and key sorted several ways, in your web browser",
-"Copy Log\tControl+F12, Copy this session's log path to the clipboard, as a file for pasting into a mail message and as text"
+"Copy Log\tControl+F12, Copy this session's log path to the clipboard, as a file for pasting into a mail message and as text",
+"Table of Contents\tControl+Shift+T, Insert or refresh a table of contents of the document's headings",
+"Bold Text\tControl+B, Make the selection or the word at the cursor bold, or not bold",
+"Italic Text\tControl+I, Make the selection or the word at the cursor italic, or not italic",
+"Heading Level 1\tControl+1, Make the current line a heading of level 1, or a paragraph again",
+"Heading Level 2\tControl+2, Make the current line a heading of level 2, or a paragraph again",
+"Heading Level 3\tControl+3, Make the current line a heading of level 3, or a paragraph again",
+"Heading Level 4\tControl+4, Make the current line a heading of level 4, or a paragraph again",
+"Heading Level 5\tControl+5, Make the current line a heading of level 5, or a paragraph again",
+"Heading Level 6\tControl+6, Make the current line a heading of level 6, or a paragraph again",
+"Bulleted List\tControl+Dash, Make the current or selected lines a bulleted list, or plain lines again",
+"Numbered List\tControl+Period, Make the current or selected lines a numbered list, or plain lines again",
+"Insert Link\tControl+K, Insert a link with the words and address you give",
+"Insert Image\tControl+Shift+I, Insert a picture with the description and file or address you give",
+"Internal Link\tControl+Shift+K, Insert a link to a heading of this document you pick",
+"Make Endnote\tAlt+Shift+M, Insert a numbered endnote here, its text at the end of the document",
+"Cite Source\tAlt+Shift+C, Insert a citation of a source from the document's bibliography",
 }; // aCommandSummaries
 
 static Dictionary<string, string> dCommandSummaries = null;
@@ -3391,6 +3502,142 @@ child.AppendFromClipboard = 0;
 Util.ChangeClipboardChain(child.Handle, child.NextClipboardViewer);
 child.NextClipboardViewer = (IntPtr) 0;
 }
+}
+
+// ===== THE WRITE MENU: Markdown by keystroke (13 December 2026) =====
+// Each command asks the kit's MarkdownEdit what to change -- the same answers a Markdown box in any Homer app gets -- and
+// applies it here with ApplyMarkdownChange, which says what was done. Quote Lines, Unquote Lines, Table of Contents and
+// Copy Rich Text work the Markdown way in a Markdown document (a .md file, or a new one, Markdown being EdSharp's native
+// format) and the way they always did in any other.
+if (menuItem == menuWriteBold || menuItem == menuWriteItalic) {
+if (GuardedSay(rtb)) return;
+bool bBold = menuItem == menuWriteBold;
+ApplyMarkdownChange(rtb, Homer.MarkdownEdit.toggleEmphasis(rtb.Text, rtb.SelectionStart, rtb.SelectionLength, bBold ? "**" : "*", bBold ? "Bold" : "Italic"));
+return;
+}
+
+if (menuItem == menuWriteHeading1 || menuItem == menuWriteHeading2 || menuItem == menuWriteHeading3 || menuItem == menuWriteHeading4 || menuItem == menuWriteHeading5 || menuItem == menuWriteHeading6) {
+if (GuardedSay(rtb)) return;
+int iLevel = menuItem == menuWriteHeading1 ? 1 : menuItem == menuWriteHeading2 ? 2 : menuItem == menuWriteHeading3 ? 3 : menuItem == menuWriteHeading4 ? 4 : menuItem == menuWriteHeading5 ? 5 : 6;
+ApplyMarkdownChange(rtb, Homer.MarkdownEdit.setHeading(rtb.Text, rtb.SelectionStart, iLevel));
+return;
+}
+
+if (menuItem == menuWriteBulletedList || menuItem == menuWriteNumberedList) {
+if (GuardedSay(rtb)) return;
+ApplyMarkdownChange(rtb, Homer.MarkdownEdit.toggleList(rtb.Text, rtb.SelectionStart, rtb.SelectionLength, menuItem == menuWriteNumberedList));
+return;
+}
+
+if (menuItem == menuEditQuote && IsMarkdownDocument(child)) {
+if (GuardedSay(rtb)) return;
+ApplyMarkdownChange(rtb, Homer.MarkdownEdit.toggleQuote(rtb.Text, rtb.SelectionStart, rtb.SelectionLength));
+return;
+}
+
+if (menuItem == menuEditUnquote && IsMarkdownDocument(child)) {
+if (GuardedSay(rtb)) return;
+ApplyMarkdownChange(rtb, Homer.MarkdownEdit.unquote(rtb.Text, rtb.SelectionStart, rtb.SelectionLength));
+return;
+}
+
+if (menuItem == menuWriteLink) {
+if (GuardedSay(rtb)) return;
+// The selection is the link's words; an address on the clipboard is offered as its address.
+string sClip = Util.GetClipboardText().Trim();
+string sAddressGuess = Regex.IsMatch(sClip, @"^(https?://|mailto:|www\.)\S+$", RegexOptions.IgnoreCase) ? sClip : "";
+string[] aLink = Homer.LbcAsk.multiInput("Insert Link", new string[] {"Link words", "Web address"}, new string[] {rtb.SelectedText.Trim(), sAddressGuess}, null,
+new string[] {"The words a reader hears and follows, such as the page's name. Leave them out to show the address itself.", "Where the link goes: a web address, a file, or #identifier for a heading here."});
+if (aLink.Length < 2 || aLink[1].Trim().Length == 0) return;
+InsertMarkdownText(rtb, Homer.MarkdownEdit.link(aLink[0], aLink[1]), "Link");
+return;
+}
+
+if (menuItem == menuWriteImage) {
+if (GuardedSay(rtb)) return;
+// The description is the picture's words for a screen reader. Left without an address, the picture is chosen from the
+// disk, and a picture in or below the document's folder is written by its path from there, so the two travel together.
+string[] aImage = Homer.LbcAsk.multiInput("Insert Image", new string[] {"Picture description", "File or address"}, new string[] {rtb.SelectedText.Trim(), ""}, null,
+new string[] {"What the picture shows, in a sentence, as a screen reader will say it.", "The picture's web address or file. Leave it empty to choose a file."});
+if (aImage.Length < 2) return;
+string sSource = aImage[1].Trim();
+if (sSource.Length == 0) {
+using (OpenFileDialog dlgPicture = new OpenFileDialog()) {
+dlgPicture.Title = "Choose Picture";
+dlgPicture.Filter = "Pictures (*.png;*.jpg;*.jpeg;*.gif;*.svg;*.webp)|*.png;*.jpg;*.jpeg;*.gif;*.svg;*.webp|All files (*.*)|*.*";
+if (dlgPicture.ShowDialog(this) != DialogResult.OK) return;
+sSource = RelativeToDocument(child, dlgPicture.FileName);
+}
+}
+if (aImage[0].Trim().Length == 0) AddMessage("No description, so a screen reader will say only that a picture is here");
+InsertMarkdownText(rtb, Homer.MarkdownEdit.image(aImage[0], sSource), "Image");
+return;
+}
+
+if (menuItem == menuWriteInternalLink) {
+if (GuardedSay(rtb)) return;
+List<Homer.MarkdownHeading> lHeadings = Homer.MarkdownEdit.headings(rtb.Text, IsGitHubFlavor());
+if (lHeadings.Count == 0) { AddMessage("No headings to link to"); return; }
+string[] aIds = new string[lHeadings.Count];
+string[] aShown = new string[lHeadings.Count];
+for (int i = 0; i < lHeadings.Count; i++) {
+aIds[i] = lHeadings[i].sId;
+aShown[i] = Homer.Util.itemLine(lHeadings[i].sText, "heading " + lHeadings[i].iLevel); // the line pattern, kit 1.469.0
+}
+string sId = Homer.LbcAsk.pick("Internal Link", aIds, aShown, false, 0, delegate(string sItem) {
+for (int i = 0; i < aShown.Length; i++) if (aShown[i] == sItem) return "Links to #" + aIds[i] + (IsGitHubFlavor() ? ", the heading's identifier on GitHub." : ", the heading's identifier in the web page and the Word file.");
+return "";
+});
+if (sId.Length == 0) return;
+Homer.MarkdownHeading oTarget = lHeadings[Array.IndexOf(aIds, sId)];
+// Selected words become the link's words; otherwise the heading's own.
+string sLinkText = rtb.SelectedText.Trim().Length > 0 ? Homer.MarkdownEdit.link(rtb.SelectedText.Trim(), "#" + oTarget.sId) : Homer.MarkdownEdit.internalLink(oTarget);
+InsertMarkdownText(rtb, sLinkText, "Link to " + oTarget.sText);
+return;
+}
+
+// A Markdown table of contents lists headings; a document with none, such as the sectioned address book of the
+// tutorials, keeps the older contents built from the first line of each section (13 December 2026).
+if (menuItem == menuMiscTextContents && IsMarkdownDocument(child) && Homer.MarkdownEdit.headings(rtb.Text).Count > 0) {
+if (GuardedSay(rtb)) return;
+int iDepth;
+if (!Int32.TryParse(App.ReadOption("ContentsDepth", "3"), out iDepth)) iDepth = 3;
+ApplyMarkdownChange(rtb, Homer.MarkdownEdit.tableOfContents(rtb.Text, rtb.SelectionStart, iDepth, IsGitHubFlavor()));
+return;
+}
+
+if (menuItem == menuWriteEndnote) {
+if (GuardedSay(rtb)) return;
+string sNote = Homer.LbcAsk.input("Make Endnote", "Endnote text", "").Trim();
+if (sNote.Length == 0) return;
+ApplyMarkdownChange(rtb, Homer.MarkdownEdit.endnote(rtb.Text, rtb.Index, sNote));
+return;
+}
+
+if (menuItem == menuWriteCiteSource) {
+if (GuardedSay(rtb)) return;
+// The keys come from the bibliography the front matter names, or its own references, as a list to pick from; a key
+// can be typed too. Saved and converted, the citation is styled and the work listed at the end (Pandoc's citeproc).
+string sFolder = (child.File.IndexOf(@"\") >= 0) ? Path.GetDirectoryName(child.File) : "";
+List<string> lsKeys = Homer.MarkdownEdit.bibliographyKeys(rtb.Text, sFolder);
+string[] aCite = Homer.LbcAsk.multiInput("Cite Source", new string[] {"Citation key", "Page or locator"}, new string[] {lsKeys.Count > 0 ? lsKeys[0] : "", ""},
+new string[][] {lsKeys.Count > 0 ? lsKeys.ToArray() : null, null},
+new string[] {lsKeys.Count > 0 ? "The source's key in the bibliography; Control+F2 lists them." : "The source's key in the bibliography the front matter names, such as smith2020.", "Where in the source, such as p. 33 or chap. 2; it may be left empty."});
+if (aCite.Length < 2 || aCite[0].Trim().Length == 0) return;
+if (lsKeys.Count == 0 && Homer.MarkdownEdit.bibliographyFiles(rtb.Text, sFolder).Count == 0) AddMessage("No bibliography is named in the front matter yet");
+// GitHub shows a citation as typed; only Pandoc styles it, so the flavor is said (13 December 2026).
+InsertMarkdownText(rtb, Homer.MarkdownEdit.citation(aCite[0], aCite[1]), IsGitHubFlavor() ? "Citation, which GitHub shows as typed" : "Citation");
+return;
+}
+
+if (menuItem == menuEditCopyRichText && IsMarkdownDocument(child)) {
+// MARKDOWN COPIED AS IT LOOKS (13 December 2026): the selection, or the whole document, goes on the clipboard as HTML
+// and as plain text, so a paste into a mail message or Word keeps its headings, lists, links and emphasis.
+string sMarkdown = rtb.SelectionLength > 0 ? rtb.SelectedText : rtb.Text;
+string sCopyError;
+if (Homer.Conversion.copyMarkdownAsRichText(sMarkdown, out sCopyError)) AddMessage(rtb.SelectionLength > 0 ? "Selected copied as rich text" : "Copied as rich text");
+else AddMessage("Not copied: " + sCopyError);
+return;
 }
 
 if (menuItem == menuEditQuote) {
@@ -10946,7 +11193,17 @@ if (Directory.Exists(sDir)) dlg.InitialDirectory = sDir;
 string sFilter = "All files (*.*)|*.*|Text files (*.txt)|*.txt|Rich Text Format files (*.rtf)|*.rtf";
 string sCompiler = App.ReadData("Compiler", "Default");
 string sExtensionDefault = App.ReadOption("ExtensionDefault", "");
-if (sCompiler != "Default") sFilter = sCompiler + " files (*." + sExtensionDefault + ")|*." + sExtensionDefault + "|" + sFilter;
+// MARKDOWN UNLESS THERE IS A REASON (13 December 2026, Jamal: "I want the default file format when saving a file to be
+// .md, unless EdSharp believes it should be otherwise based on content or user choices"). A name with an extension keeps
+// it; a language chosen with Pick Compiler, or an extension set in your own settings, gives its own; otherwise the text
+// decides -- Markdown, unless it is plainly a web page, XML, JSON, an inix file, a command file, a contact card, a
+// calendar, a play list or LaTeX (the kit's MarkdownEdit.extensionForText).
+if (Path.GetExtension(sPath ?? "").Length == 0 && (sExtensionDefault == "md" || sExtensionDefault == "")) {
+string sContent = (App.Frame != null && App.Frame.Child != null) ? App.Frame.Child.RTB.Text : "";
+sExtensionDefault = Homer.MarkdownEdit.extensionForText(sContent);
+}
+string sKindName = KindNameForExtension(sExtensionDefault, sCompiler);
+if (sKindName.Length > 0) sFilter = sKindName + " files (*." + sExtensionDefault + ")|*." + sExtensionDefault + "|" + sFilter;
 dlg.Filter = sFilter;
 dlg.FilterIndex = 1;
 dlg.CheckPathExists = true;
@@ -10957,12 +11214,31 @@ dlg.ValidateNames = true;
 dlg.AddExtension = true;
 //dlg.AddExtension = false;
 //dlg.DefaultExt = "txt";
-dlg.DefaultExt = App.ReadOption("ExtensionDefault", "");
+dlg.DefaultExt = sExtensionDefault;
 
 if (dlg.ShowDialog() == DialogResult.OK) sReturn = dlg.FileName;
 dlg.Dispose();
 return sReturn;
 } // SaveFile method
+
+// KindNameForExtension: the words the Save dialog's type list gives an extension -- "Markdown" for md -- or the chosen
+// language's name; "" when there is neither, so the list starts with All files.
+public static string KindNameForExtension(string sExtension, string sCompiler) {
+switch ((sExtension ?? "").ToLower()) {
+case "md": return "Markdown";
+case "htm": return "Web page";
+case "json": return "JSON";
+case "xml": return "XML";
+case "inix": return "Inix settings";
+case "cmd": return "Command";
+case "vcf": return "Contact card";
+case "ics": return "Calendar";
+case "m3u": return "Play list";
+case "tex": return "LaTeX";
+}
+if (sCompiler != "Default" && (sExtension ?? "").Length > 0) return sCompiler;
+return "";
+} // KindNameForExtension method
 
 public static string OldInput(string sTitle, string sLabel, string sValue) {
 return Input(sTitle, sLabel, sValue);
@@ -12635,6 +12911,26 @@ Homer.Log.info("settings: " + iRemoved + " value(s) equal to the shipped ones re
 }
 catch (Exception oError) { Homer.Log.error("settings: the shipped values could not be unpinned in " + sUser + ": " + oError.Message); }
 } // unpinDefaults method
+
+// adoptMarkdownDefaults: once, when Markdown became the native format (13 December 2026). Earlier versions wrote the
+// Default compiler's values into your own [Options], so an old ExtensionDefault=rtf or NavigatePart=\f would keep a
+// new document saving as rich text. Those two exact old defaults are removed, so today's shipped values reach you;
+// any other value is your own choice and stays. [Data] MarkdownDefaults=y marks it done. ROLLBACK: set
+// ExtensionDefault=rtf in Edit Settings, Alt+Shift+E.
+public static void adoptMarkdownDefaults() {
+string sUser = getPath();
+if (sUser == null || !File.Exists(sUser)) return;
+try {
+if (Homer.InixCodec.readValue(sUser, "Data", "MarkdownDefaults", "") == "y") return;
+int iRemoved = 0;
+if (Homer.InixCodec.readValue(sUser, "Options", "ExtensionDefault", "") == "rtf" && Homer.InixCodec.writeValue(sUser, "Options", "ExtensionDefault", "")) iRemoved++;
+if (Homer.InixCodec.readValue(sUser, "Options", "NavigatePart", "") == "\\f" && Homer.InixCodec.writeValue(sUser, "Options", "NavigatePart", "")) iRemoved++;
+Homer.InixCodec.writeValue(sUser, "Data", "MarkdownDefaults", "y");
+reload();
+Homer.Log.info("settings: Markdown is the native format; " + iRemoved + " old rich text default(s) removed from " + sUser);
+}
+catch (Exception oError) { Homer.Log.error("settings: the Markdown defaults could not be adopted in " + sUser + ": " + oError.Message); }
+} // adoptMarkdownDefaults method
 
 static bool bMigrated = false;
 public static void migrateFromIni() {

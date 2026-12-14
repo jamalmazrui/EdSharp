@@ -1,8 +1,8 @@
 ﻿# EdSharp Hotkeys
 
-**Version 5.0.203**  
+**Version 5.0.208**  
 
-Generated from the key file on 12 December 2026. Do not edit this page; edit the key file in configs and build again.
+Generated from the key file on 13 December 2026. Do not edit this page; edit the key file in configs and build again.
 
 Every EdSharp command, given three ways so you can find a command however you think of it. Press Control+F1 to turn on the Key Describer, which says a command's name, key and description instead of running it, and Alt+F10 for the Alternate Menu, which lists every command and finds one by a former name too.
 
@@ -22,11 +22,14 @@ Commands in alphabetical order.
 - **Announcement**, no key -- Open the announcement of this version
 - **Append Clipboard**, Control+Shift+Apostrophe -- Add the clipboard text to the end of a file you name
 - **Append from Clipboard**, Alt+7 -- Toggle saving everything copied to the clipboard to a file
+- **Bold Text**, Control+B -- Make the selection or the word at the cursor bold, or not bold
+- **Bulleted List**, Control+Dash -- Make the current or selected lines a bulleted list, or plain lines again
 - **Calculate Date**, Control+Shift+Semicolon -- Calculate and insert date
 - **Chat about Document**, Shift+F12 -- Ask the AI model on this computer about the selection or document
 - **Chat with AI**, F12 -- Ask the AI model on this computer a question
 - **Check Markdown**, Alt+F9 -- Report problems in this Markdown, such as heading jumps
 - **Choose Folder**, Control+0 -- Go to a folder you pick from the current, recent and favorite ones
+- **Cite Source**, Alt+Shift+C -- Insert a citation of a source from the document's bibliography
 - **Clear Bookmark**, Control+Shift+B -- Remove the bookmark at the cursor
 - **Clear Clipboard**, Alt+Shift+Apostrophe -- Empty the clipboard
 - **Clear Favorite**, Control+Shift+L -- Clear current file from the list of favorites
@@ -41,7 +44,7 @@ Commands in alphabetical order.
 - **Copy All**, Control+F8 -- Copy all text to clipboard
 - **Copy Append**, Alt+C -- Add the selected text or the current line to the end of the clipboard
 - **Copy Log**, Control+F12 -- Copy the session log to the clipboard as a file
-- **Copy Rich Text**, Control+Shift+C -- Copy selected text with formatting to clipboard
+- **Copy Rich Text**, Control+Shift+C -- Copy the selection or document with its formatting, Markdown rendered as it looks
 - **Current Windows**, F4 -- Switch to a window you pick from the list
 - **Cut**, Control+X -- Cut the selected text or the current line to the clipboard
 - **Cut Append**, Alt+X -- Cut the selection, or the line, and append it to the clipboard
@@ -68,7 +71,7 @@ Commands in alphabetical order.
 - **Extract with Regex**, Control+Shift+E -- Copy every match of a regular expression in the text, into a new window
 - **File Find**, Alt+Shift+F -- Find files by name and content in this folder and below, and open one
 - **Find Anagrams**, no key -- Find the words spelled with the letters of the word at the cursor, or of letters you type
-- **Format Code**, Control+4 -- Arrange indentation and other stylistic conventions in a C-like language
+- **Format Code**, no key -- Arrange indentation and other stylistic conventions in a C-like language
 - **Forward Find**, Control+F -- Search forward for string in all or selected text
 - **Forward Find at Cursor**, Alt+F3 -- Search forward for chunk or selected text
 - **Forward Find with Regex**, Control+F3 -- Search forward for regular expression in all or selected text
@@ -84,6 +87,12 @@ Commands in alphabetical order.
 - **Go to Start of Selection**, Alt+Shift+F8 -- Return to start position of selection
 - **Guard Document**, Control+F7 -- Make document read-only
 - **Hard Line Break**, Control+Shift+H -- Set the maximum width of lines in all or selected text
+- **Heading Level 1**, Control+1 -- Make the current line a heading of level 1, or a paragraph again
+- **Heading Level 2**, Control+2 -- Make the current line a heading of level 2, or a paragraph again
+- **Heading Level 3**, Control+3 -- Make the current line a heading of level 3, or a paragraph again
+- **Heading Level 4**, Control+4 -- Make the current line a heading of level 4, or a paragraph again
+- **Heading Level 5**, Control+5 -- Make the current line a heading of level 5, or a paragraph again
+- **Heading Level 6**, Control+6 -- Make the current line a heading of level 6, or a paragraph again
 - **History of Changes**, Control+Shift+F1 -- Open the history of EdSharp's changes, newest first
 - **Home Character**, Alt+Home -- Go to first non-blank character of line and read it
 - **Hotkey Summary**, no key -- List every command with its key and description
@@ -97,12 +106,15 @@ Commands in alphabetical order.
 - **Indent New Line Previous**, Alt+Shift+Enter -- Insert a line above with the current line's indentation
 - **Infer Indent**, Alt+RightBracket -- Infer the current document's indent unit, or set it on a second press
 - **Insert All Users Path**, Control+Shift+I -- Insert JAWS All Users path in Open or Save Dialog
+- **Insert Image**, Control+Shift+I -- Insert a picture with the description and file or address you give
+- **Insert Link**, Control+K -- Insert a link with the words and address you give
 - **Insert Script Path**, Control+I -- Insert JAWS script path in Open or Save Dialog
 - **Insert Time**, Control+Semicolon -- Insert current time and date
+- **Internal Link**, Control+Shift+K -- Insert a link to a heading of this document you pick
 - **Invoke Script**, Alt+V -- Pick a script to run or paste
+- **Italic Text**, Control+I -- Make the selection or the word at the cursor italic, or not italic
 - **Join Lines**, Control+Shift+J -- Word wrap lines in all or selected paragraphs
 - **Jump to Line**, Control+J -- Jump to line number or to line, column position
-- **Justify Text**, Alt+Shift+J -- Set justification of cursor or selected text
 - **Keep Unique Items**, Alt+Shift+K -- Discard repetitive items in all or selected text
 - **Key Describer Toggle**, Control+F1 -- Turn key describing on or off: a key says its command instead of running it
 - **Launch EdSharp**, Alt+Control+E -- Start EdSharp, or switch to it, from its desktop shortcut
@@ -115,23 +127,21 @@ Commands in alphabetical order.
 - **Lookup Term**, Alt+F7 -- Look up information from dictionary.com, thesaurus.com, and wikipedia.org
 - **Lower Case**, Control+Shift+U -- Convert current or selected characters to lower case
 - **Mail File**, Control+M -- Email the current file, its text in the body and the file attached when it is saved
+- **Make Endnote**, Alt+Shift+M -- Insert a numbered endnote here, its text at the end of the document
 - **Markdown to Plain Text**, no key -- Convert the Markdown in this window to plain text
 - **Merge File**, Control+Shift+M -- Insert another file at the cursor
 - **New**, Control+N -- Open a new editing window
 - **New from Clipboard**, Control+Shift+N -- Open a new editing window containing clipboard text
-- **Next Alignment**, Control+RightBracket -- Go to next change in justification
-- **Next Baseline**, Control+6 -- Go to next change in baseline
-- **Next Font**, Control+Dash -- Go to next change in font
-- **Next Indent**, Control+I -- Go to the next change in indentation
+- **Next Indent**, Control+RightBracket -- Go to the next change in indentation
 - **Next Paragraph**, Control+DownArrow -- Go to next paragraph and read it
 - **Next Part**, Alt+PageDown -- Go to next match of NavigatePart setting
 - **Next Section**, Control+F6 -- Go to next section
 - **Next Sentence**, Alt+DownArrow -- Go to next sentence and read it
-- **Next Style**, Alt+Period -- Go to the next change in style
 - **Next Window**, Control+Tab -- Switch to the next window
 - **Next Word**, Control+RightArrow -- Go to next word and read it
 - **No Guard**, Control+Shift+F7 -- Clear read-only status
 - **Number Items**, Alt+Shift+N -- Insert numbers at the start of items in all or selected text
+- **Numbered List**, Control+Period -- Make the current or selected lines a numbered list, or plain lines again
 - **Open**, Control+O -- Open file
 - **Open Again**, Alt+O -- Reload the current file from disk
 - **Open Command Prompt**, Control+Backslash -- Open a command prompt in the current file's folder
@@ -147,15 +157,11 @@ Commands in alphabetical order.
 - **Play Tutorials**, Alt+F12 -- Play the spoken tutorials
 - **Preview Markdown**, Control+F9 -- Show this Markdown as a formatted page in a preview window
 - **Preview Markdown in Web Browser**, no key -- Show this Markdown as a formatted page in your web browser
-- **Previous Alignment**, Control+LeftBracket -- Go to previous change in justification
-- **Previous Baseline**, Control+Shift+6 -- Go to previous change in baseline
-- **Previous Font**, Control+Shift+Dash -- Go to previous change in font
-- **Previous Indent**, Control+Shift+I -- Go to the previous change in indentation
+- **Previous Indent**, Control+LeftBracket -- Go to the previous change in indentation
 - **Previous Paragraph**, Control+UpArrow -- Go to previous paragraph and read it
 - **Previous Part**, Alt+PageUp -- Go to previous match of NavigatePart setting
 - **Previous Section**, Control+Shift+F6 -- Go to previous section
 - **Previous Sentence**, Alt+UpArrow -- Go to previous sentence and read it
-- **Previous Style**, Alt+Comma -- Go to the previous change in style
 - **Previous Window**, Control+Shift+Tab -- Switch to the previous window
 - **Previous Word**, Control+LeftArrow -- Go to previous word and read it
 - **Print**, no key -- Print the selected text or the current line
@@ -163,7 +169,7 @@ Commands in alphabetical order.
 - **Proper Case**, Alt+U -- Convert current or selected characters to proper case
 - **Properties**, Alt+Enter -- Show the Windows properties of the current file
 - **Query Common Items**, Alt+Shift+Q -- Compare two lists and put overlapping items in a new window
-- **Quote Lines**, Control+Q -- Add the quote prefix to the current or selected lines
+- **Quote Lines**, Control+Q -- Quote the current or selected paragraphs, or lines outside Markdown
 - **Read All**, Alt+F8 -- Say all the text without moving the cursor
 - **ReadMe**, Alt+Shift+F1 -- Open the quick start
 - **Recent Files**, Alt+R -- Open a file from the list of those recently used
@@ -187,7 +193,7 @@ Commands in alphabetical order.
 - **Sample Programs**, Control+Shift+F2 -- List the sample programs that ship with EdSharp and open one
 - **Save**, Control+S -- Save the current file
 - **Save As**, Control+Shift+S -- Save a copy of the current file under another name or format
-- **Save Bookmark**, Control+B -- Bookmark the cursor's place
+- **Save Bookmark**, Alt+Shift+B -- Bookmark the cursor's place
 - **Save Clipboard**, Control+Apostrophe -- Save the clipboard text to a file you name
 - **Save Copy**, Alt+Shift+S -- Save copy of document using a different name
 - **Save Script**, Alt+S -- Save all or selected text to a script file
@@ -201,7 +207,6 @@ Commands in alphabetical order.
 - **Say Position**, Alt+Delete -- Say the current position: the line, the column and the percent
 - **Say Selected**, Shift+Space -- or JAWS+Shift+DownArrow, Say the selected text
 - **Say Status**, Alt+Z -- Say whether the document is modified, and its encoding on a second press
-- **Say Styles**, Alt+Slash -- Say the styles at the cursor, or set them on a second press
 - **Say Topic**, Alt+T -- Say the current section's topic
 - **Say Windows Open**, Shift+F4 -- Say how many windows are open, and their titles
 - **Say Yield**, Alt+Y -- Say how many characters, words and lines are in all or the selected text
@@ -212,26 +217,23 @@ Commands in alphabetical order.
 - **Select All**, Control+A -- Select all text
 - **Select Chunk**, Control+Space -- Select the run of non-blank characters at the cursor, or the next one
 - **SendTo Menu**, Control+F10 -- Send the current file to a Send To choice you pick
-- **Set Baseline**, Alt+Shift+6 -- Set vertical alignment of cursor or selected text
 - **Set Default Font and Color**, Alt+Shift+Equals -- Set default font and color for editing window
 - **Set Favorite**, Control+L -- Add current file to the list of favorites
-- **Set Selection Font**, Alt+Shift+Dash -- Set font of cursor or selected text
-- **Set Style**, no key -- Set the style of the cursor or selected text
 - **Show in FileDir**, Control+Shift+Backslash -- Show the current file in FileDir
 - **Special Character**, F2 -- Insert character indirectly by specifying its Unicode value
 - **Spell Check**, F7 -- Spell check all or selected text
 - **Start Selection**, F8 -- Mark starting point of text to be selected
 - **Start Tag**, Control+Shift+Comma -- Go to opening tag of HTML element
 - **Swap Case**, Alt+Shift+U -- Convert lower case characters to upper case, and vice versa
+- **Table of Contents**, Control+Shift+T -- Insert or refresh a table of contents of the document's headings
 - **Text Combine**, Alt+Shift+T -- Convert other formats to text and combine them in a new editing window
-- **Text Contents**, Control+Shift+T -- Generate and prepend a table of contents to the current document
 - **Text Convert**, Control+T -- Convert files of other formats to text files
 - **Transform Files**, Alt+Equals -- Apply a list of search and replace tasks to files
 - **Translate Language**, Alt+Shift+F7 -- Translate the selection or the document into another language
 - **Trim Blanks**, Control+Shift+Enter -- Trim blanks from the lines, and extra blank lines between them
 - **Tutorials Transcript**, no key -- Open the text of the tutorials
 - **Undo**, Control+Z -- Undo the last editing action
-- **Unquote Lines**, Control+Shift+Q -- Remove the quote prefix from the current or selected lines
+- **Unquote Lines**, Control+Shift+Q -- Remove the quote marks from the current or selected paragraphs or lines
 - **Unselect All**, Control+Shift+A -- Clear text selection
 - **Unwrap Lines**, Control+Shift+W -- Unwrap lines
 - **Upper Case**, Control+U -- Convert current or selected characters to upper case
@@ -256,7 +258,6 @@ The same commands, in alphabetical order of the key that runs them.
 - **Alt+Backslash** -- Open in Explorer: Open the current file's folder in Windows Explorer
 - **Alt+Backspace** -- Delete Line: Delete current line
 - **Alt+C** -- Copy Append: Add the selected text or the current line to the end of the clipboard
-- **Alt+Comma** -- Previous Style: Go to the previous change in style
 - **Alt+Control+E** -- Launch EdSharp: Start EdSharp, or switch to it, from its desktop shortcut
 - **Alt+Delete** -- Say Position: Say the current position: the line, the column and the percent
 - **Alt+DownArrow** -- Next Sentence: Go to next sentence and read it
@@ -282,18 +283,17 @@ The same commands, in alphabetical order of the key that runs them.
 - **Alt+P** -- Say Path: Say the full path of the current file
 - **Alt+PageDown** -- Next Part: Go to next match of NavigatePart setting
 - **Alt+PageUp** -- Previous Part: Go to previous match of NavigatePart setting
-- **Alt+Period** -- Next Style: Go to the next change in style
 - **Alt+R** -- Recent Files: Open a file from the list of those recently used
 - **Alt+RightArrow** -- Go Forward: Go forward to the window left by Go Back
 - **Alt+RightBracket** -- Infer Indent: Infer the current document's indent unit, or set it on a second press
 - **Alt+S** -- Save Script: Save all or selected text to a script file
 - **Alt+Shift+0** -- Reset Configuration: Revert to default options, or define a new compiler configuration
-- **Alt+Shift+6** -- Set Baseline: Set vertical alignment of cursor or selected text
 - **Alt+Shift+A** -- Align Lines: Indent the current or selected lines to match the line before
 - **Alt+Shift+Apostrophe** -- Clear Clipboard: Empty the clipboard
+- **Alt+Shift+B** -- Save Bookmark: Bookmark the cursor's place
 - **Alt+Shift+Backspace** -- Delete Up: Delete from cursor to top of file
+- **Alt+Shift+C** -- Cite Source: Insert a citation of a source from the document's bibliography
 - **Alt+Shift+D** -- Delete File: Delete current file on disk
-- **Alt+Shift+Dash** -- Set Selection Font: Set font of cursor or selected text
 - **Alt+Shift+Delete** -- Delete Down: Delete from cursor to bottom of file
 - **Alt+Shift+E** -- Edit Settings: Edit EdSharp's settings file
 - **Alt+Shift+Enter** -- Indent New Line Previous: Insert a line above with the current line's indentation
@@ -307,10 +307,10 @@ The same commands, in alphabetical order of the key that runs them.
 - **Alt+Shift+F9** -- Run Code Blocks: Run the document's sql and jscript code blocks, results below each
 - **Alt+Shift+G** -- Go to Part: Pick a part to go to
 - **Alt+Shift+I** -- Indent Mode: Toggle auto indent with Enter, and announcement of indentation changes
-- **Alt+Shift+J** -- Justify Text: Set justification of cursor or selected text
 - **Alt+Shift+K** -- Keep Unique Items: Discard repetitive items in all or selected text
 - **Alt+Shift+L** -- List Different Items: Compare two lists and put non-overlapping items in a new window
 - **Alt+Shift+LeftBracket** -- Convert to PyBrace: Convert PyDent or Python code to PyBrace form, with braces
+- **Alt+Shift+M** -- Make Endnote: Insert a numbered endnote here, its text at the end of the document
 - **Alt+Shift+N** -- Number Items: Insert numbers at the start of items in all or selected text
 - **Alt+Shift+O** -- Order Items: Sort items alphabetically in all or selected text
 - **Alt+Shift+P** -- Path to Clipboard: Copy the full path of the current file to the clipboard
@@ -323,7 +323,6 @@ The same commands, in alphabetical order of the key that runs them.
 - **Alt+Shift+V** -- Edit Script: Pick a script to edit
 - **Alt+Shift+W** -- Web Download: Download files linked from a web page or the current document
 - **Alt+Shift+Y** -- Yield Encoding: Render all or selected text based on a character encoding
-- **Alt+Slash** -- Say Styles: Say the styles at the cursor, or set them on a second press
 - **Alt+T** -- Say Topic: Say the current section's topic
 - **Alt+U** -- Proper Case: Convert current or selected characters to proper case
 - **Alt+UpArrow** -- Previous Sentence: Go to previous sentence and read it
@@ -332,15 +331,19 @@ The same commands, in alphabetical order of the key that runs them.
 - **Alt+Y** -- Say Yield: Say how many characters, words and lines are in all or the selected text
 - **Alt+Z** -- Say Status: Say whether the document is modified, and its encoding on a second press
 - **Control+0** -- Choose Folder: Go to a folder you pick from the current, recent and favorite ones
-- **Control+4** -- Format Code: Arrange indentation and other stylistic conventions in a C-like language
-- **Control+6** -- Next Baseline: Go to next change in baseline
+- **Control+1** -- Heading Level 1: Make the current line a heading of level 1, or a paragraph again
+- **Control+2** -- Heading Level 2: Make the current line a heading of level 2, or a paragraph again
+- **Control+3** -- Heading Level 3: Make the current line a heading of level 3, or a paragraph again
+- **Control+4** -- Heading Level 4: Make the current line a heading of level 4, or a paragraph again
+- **Control+5** -- Heading Level 5: Make the current line a heading of level 5, or a paragraph again
+- **Control+6** -- Heading Level 6: Make the current line a heading of level 6, or a paragraph again
 - **Control+A** -- Select All: Select all text
 - **Control+Apostrophe** -- Save Clipboard: Save the clipboard text to a file you name
-- **Control+B** -- Save Bookmark: Bookmark the cursor's place
+- **Control+B** -- Bold Text: Make the selection or the word at the cursor bold, or not bold
 - **Control+Backslash** -- Open Command Prompt: Open a command prompt in the current file's folder
 - **Control+C** -- Copy: Copy the selected text or the current line to the clipboard
 - **Control+D** -- Delete Hard Line: Delete line ending in hard line break
-- **Control+Dash** -- Next Font: Go to next change in font
+- **Control+Dash** -- Bulleted List: Make the current or selected lines a bulleted list, or plain lines again
 - **Control+DownArrow** -- Next Paragraph: Go to next paragraph and read it
 - **Control+E** -- Environment Variables: Change Windows environment variables for this process, your account or the system
 - **Control+Enter** -- Section Break: Insert a section break at the cursor position
@@ -358,31 +361,31 @@ The same commands, in alphabetical order of the key that runs them.
 - **Control+F9** -- Preview Markdown: Show this Markdown as a formatted page in a preview window
 - **Control+G** -- Go to Percent: Go to percentage point in document
 - **Control+H** -- HTML Format: Convert current document to HTML in a new window
-- **Control+I** -- Next Indent: Go to the next change in indentation
 - **Control+I** -- Insert Script Path: Insert JAWS script path in Open or Save Dialog
+- **Control+I** -- Italic Text: Make the selection or the word at the cursor italic, or not italic
 - **Control+J** -- Jump to Line: Jump to line number or to line, column position
+- **Control+K** -- Insert Link: Insert a link with the words and address you give
 - **Control+L** -- Set Favorite: Add current file to the list of favorites
 - **Control+LeftArrow** -- Previous Word: Go to previous word and read it
-- **Control+LeftBracket** -- Previous Alignment: Go to previous change in justification
+- **Control+LeftBracket** -- Previous Indent: Go to the previous change in indentation
 - **Control+M** -- Mail File: Email the current file, its text in the body and the file attached when it is saved
 - **Control+N** -- New: Open a new editing window
 - **Control+O** -- Open: Open file
-- **Control+Q** -- Quote Lines: Add the quote prefix to the current or selected lines
+- **Control+Period** -- Numbered List: Make the current or selected lines a numbered list, or plain lines again
+- **Control+Q** -- Quote Lines: Quote the current or selected paragraphs, or lines outside Markdown
 - **Control+R** -- Replace: Replace text in all or the selected text
 - **Control+RightArrow** -- Next Word: Go to next word and read it
-- **Control+RightBracket** -- Next Alignment: Go to next change in justification
+- **Control+RightBracket** -- Next Indent: Go to the next change in indentation
 - **Control+S** -- Save: Save the current file
 - **Control+Semicolon** -- Insert Time: Insert current time and date
-- **Control+Shift+6** -- Previous Baseline: Go to previous change in baseline
 - **Control+Shift+A** -- Unselect All: Clear text selection
 - **Control+Shift+Apostrophe** -- Append Clipboard: Add the clipboard text to the end of a file you name
 - **Control+Shift+B** -- Clear Bookmark: Remove the bookmark at the cursor
 - **Control+Shift+Backslash** -- Show in FileDir: Show the current file in FileDir
 - **Control+Shift+Backspace** -- Delete Left: Delete from cursor to start of line
-- **Control+Shift+C** -- Copy Rich Text: Copy selected text with formatting to clipboard
+- **Control+Shift+C** -- Copy Rich Text: Copy the selection or document with its formatting, Markdown rendered as it looks
 - **Control+Shift+Comma** -- Start Tag: Go to opening tag of HTML element
 - **Control+Shift+D** -- Delete Paragraph: Delete past one or more blank lines
-- **Control+Shift+Dash** -- Previous Font: Go to previous change in font
 - **Control+Shift+Delete** -- Delete Right: Delete from cursor to end of line
 - **Control+Shift+E** -- Extract with Regex: Copy every match of a regular expression in the text, into a new window
 - **Control+Shift+Enter** -- Trim Blanks: Trim blanks from the lines, and extra blank lines between them
@@ -399,9 +402,10 @@ The same commands, in alphabetical order of the key that runs them.
 - **Control+Shift+F8** -- Reselect Text: Reselect between previous start and end positions
 - **Control+Shift+G** -- Go to Special Folder: Go to a Windows special folder you pick
 - **Control+Shift+H** -- Hard Line Break: Set the maximum width of lines in all or selected text
-- **Control+Shift+I** -- Previous Indent: Go to the previous change in indentation
 - **Control+Shift+I** -- Insert All Users Path: Insert JAWS All Users path in Open or Save Dialog
+- **Control+Shift+I** -- Insert Image: Insert a picture with the description and file or address you give
 - **Control+Shift+J** -- Join Lines: Word wrap lines in all or selected paragraphs
+- **Control+Shift+K** -- Internal Link: Insert a link to a heading of this document you pick
 - **Control+Shift+L** -- Clear Favorite: Clear current file from the list of favorites
 - **Control+Shift+LeftBracket** -- Left Brace: Search backward for matching left brace character
 - **Control+Shift+M** -- Merge File: Insert another file at the cursor
@@ -409,12 +413,12 @@ The same commands, in alphabetical order of the key that runs them.
 - **Control+Shift+O** -- Open Other Format: Open file in another format and convert it to text
 - **Control+Shift+P** -- Path List: Generate a list of files in a new editing window
 - **Control+Shift+Period** -- End Tag: Go to the closing tag of the HTML element
-- **Control+Shift+Q** -- Unquote Lines: Remove the quote prefix from the current or selected lines
+- **Control+Shift+Q** -- Unquote Lines: Remove the quote marks from the current or selected paragraphs or lines
 - **Control+Shift+R** -- Replace with Regex: Replace a regular expression's matches in all or the selected text
 - **Control+Shift+RightBracket** -- Right Brace: Search forward for matching right brace character
 - **Control+Shift+S** -- Save As: Save a copy of the current file under another name or format
 - **Control+Shift+Semicolon** -- Calculate Date: Calculate and insert date
-- **Control+Shift+T** -- Text Contents: Generate and prepend a table of contents to the current document
+- **Control+Shift+T** -- Table of Contents: Insert or refresh a table of contents of the document's headings
 - **Control+Shift+Tab** -- Previous Window: Switch to the previous window
 - **Control+Shift+U** -- Lower Case: Convert current or selected characters to lower case
 - **Control+Shift+V** -- Paste as Markdown: Paste the clipboard's rich text, such as a copied web page, as Markdown
@@ -468,6 +472,7 @@ Grouped by the modifier key a command starts with.
 ### Alt+Shift
 
 - **Alt+Shift+A** -- Align Lines
+- **Alt+Shift+C** -- Cite Source
 - **Alt+Shift+Apostrophe** -- Clear Clipboard
 - **Alt+Shift+LeftBracket** -- Convert to PyBrace
 - **Alt+Shift+Delete** -- Delete Down
@@ -480,9 +485,9 @@ Grouped by the modifier key a command starts with.
 - **Alt+Shift+F8** -- Go to Start of Selection
 - **Alt+Shift+I** -- Indent Mode
 - **Alt+Shift+Enter** -- Indent New Line Previous
-- **Alt+Shift+J** -- Justify Text
 - **Alt+Shift+K** -- Keep Unique Items
 - **Alt+Shift+L** -- List Different Items
+- **Alt+Shift+M** -- Make Endnote
 - **Alt+Shift+N** -- Number Items
 - **Alt+Shift+O** -- Order Items
 - **Alt+Shift+P** -- Path to Clipboard
@@ -493,11 +498,10 @@ Grouped by the modifier key a command starts with.
 - **Alt+Shift+R** -- Reverse Items
 - **Alt+Shift+F5** -- Review Output
 - **Alt+Shift+F9** -- Run Code Blocks
+- **Alt+Shift+B** -- Save Bookmark
 - **Alt+Shift+S** -- Save Copy
 - **Alt+Shift+RightBracket** -- Say Braces
-- **Alt+Shift+6** -- Set Baseline
 - **Alt+Shift+Equals** -- Set Default Font and Color
-- **Alt+Shift+Dash** -- Set Selection Font
 - **Alt+Shift+U** -- Swap Case
 - **Alt+Shift+T** -- Text Combine
 - **Alt+Shift+F7** -- Translate Language
@@ -527,6 +531,8 @@ Grouped by the modifier key a command starts with.
 - **Control+Shift+H** -- Hard Line Break
 - **Control+Shift+F1** -- History of Changes
 - **Control+Shift+I** -- Insert All Users Path
+- **Control+Shift+I** -- Insert Image
+- **Control+Shift+K** -- Internal Link
 - **Control+Shift+J** -- Join Lines
 - **Control+Shift+LeftBracket** -- Left Brace
 - **Control+Shift+U** -- Lower Case
@@ -537,9 +543,6 @@ Grouped by the modifier key a command starts with.
 - **Control+Shift+V** -- Paste as Markdown
 - **Control+Shift+P** -- Path List
 - **Control+Shift+F5** -- Pick Compiler
-- **Control+Shift+6** -- Previous Baseline
-- **Control+Shift+Dash** -- Previous Font
-- **Control+Shift+I** -- Previous Indent
 - **Control+Shift+F6** -- Previous Section
 - **Control+Shift+Tab** -- Previous Window
 - **Control+Shift+Z** -- Redo
@@ -553,7 +556,7 @@ Grouped by the modifier key a command starts with.
 - **Control+Shift+S** -- Save As
 - **Control+Shift+Backslash** -- Show in FileDir
 - **Control+Shift+Comma** -- Start Tag
-- **Control+Shift+T** -- Text Contents
+- **Control+Shift+T** -- Table of Contents
 - **Control+Shift+Enter** -- Trim Blanks
 - **Control+Shift+Q** -- Unquote Lines
 - **Control+Shift+A** -- Unselect All
@@ -583,13 +586,11 @@ Grouped by the modifier key a command starts with.
 - **Alt+F7** -- Lookup Term
 - **Alt+PageDown** -- Next Part
 - **Alt+DownArrow** -- Next Sentence
-- **Alt+Period** -- Next Style
 - **Alt+O** -- Open Again
 - **Alt+Backslash** -- Open in Explorer
 - **Alt+F12** -- Play Tutorials
 - **Alt+PageUp** -- Previous Part
 - **Alt+UpArrow** -- Previous Sentence
-- **Alt+Comma** -- Previous Style
 - **Alt+F5** -- Prompt Command
 - **Alt+U** -- Proper Case
 - **Alt+Enter** -- Properties
@@ -603,7 +604,6 @@ Grouped by the modifier key a command starts with.
 - **Alt+P** -- Say Path
 - **Alt+Delete** -- Say Position
 - **Alt+Z** -- Say Status
-- **Alt+Slash** -- Say Styles
 - **Alt+T** -- Say Topic
 - **Alt+Y** -- Say Yield
 - **Alt+F6** -- Search for Topic
@@ -611,6 +611,8 @@ Grouped by the modifier key a command starts with.
 
 ### Control
 
+- **Control+B** -- Bold Text
+- **Control+Dash** -- Bulleted List
 - **Control+0** -- Choose Folder
 - **Control+F4** -- Close Window
 - **Control+F5** -- Compile Code
@@ -621,38 +623,42 @@ Grouped by the modifier key a command starts with.
 - **Control+D** -- Delete Hard Line
 - **Control+E** -- Environment Variables
 - **Control+Equals** -- Evaluate Expression
-- **Control+4** -- Format Code
 - **Control+F** -- Forward Find
 - **Control+F3** -- Forward Find with Regex
 - **Control+G** -- Go to Percent
 - **Control+F7** -- Guard Document
+- **Control+1** -- Heading Level 1
+- **Control+2** -- Heading Level 2
+- **Control+3** -- Heading Level 3
+- **Control+4** -- Heading Level 4
+- **Control+5** -- Heading Level 5
+- **Control+6** -- Heading Level 6
 - **Control+H** -- HTML Format
+- **Control+K** -- Insert Link
 - **Control+I** -- Insert Script Path
 - **Control+Semicolon** -- Insert Time
+- **Control+I** -- Italic Text
 - **Control+J** -- Jump to Line
 - **Control+F1** -- Key Describer Toggle
 - **Control+M** -- Mail File
 - **Control+N** -- New
-- **Control+RightBracket** -- Next Alignment
-- **Control+6** -- Next Baseline
-- **Control+Dash** -- Next Font
-- **Control+I** -- Next Indent
+- **Control+RightBracket** -- Next Indent
 - **Control+DownArrow** -- Next Paragraph
 - **Control+F6** -- Next Section
 - **Control+Tab** -- Next Window
 - **Control+RightArrow** -- Next Word
+- **Control+Period** -- Numbered List
 - **Control+O** -- Open
 - **Control+Backslash** -- Open Command Prompt
 - **Control+V** -- Paste
 - **Control+F9** -- Preview Markdown
-- **Control+LeftBracket** -- Previous Alignment
+- **Control+LeftBracket** -- Previous Indent
 - **Control+UpArrow** -- Previous Paragraph
 - **Control+LeftArrow** -- Previous Word
 - **Control+Q** -- Quote Lines
 - **Control+Y** -- Repeat Line
 - **Control+R** -- Replace
 - **Control+S** -- Save
-- **Control+B** -- Save Bookmark
 - **Control+Apostrophe** -- Save Clipboard
 - **Control+Enter** -- Section Break
 - **Control+A** -- Select All

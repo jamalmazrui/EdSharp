@@ -2,6 +2,18 @@
 
 
 
+## 13 December 2026 -- Markdown is the native format
+
+- **A new Write menu, Alt+W, types Markdown for you.** Bold Text is Control+B and Italic Text is Control+I. Heading Level 1 to 6 is Control+1 to Control+6, and pressing the same key again makes a plain paragraph. Bulleted List is Control+Dash and Numbered List is Control+Period. Insert Link is Control+K, Insert Image Control+Shift+I and Internal Link Control+Shift+K. Make Endnote is Alt+Shift+M and Cite Source Alt+Shift+C. Each command says what it did.
+- **Quote Lines, Unquote Lines and Table of Contents moved to the Write menu.** In Markdown, Control+Q makes the relaxed block quote, a greater-than sign before each paragraph. Table of Contents, Control+Shift+T, renamed from Text Contents, lists the headings as links and refreshes itself; a document without headings gets the older contents of its sections.
+- **New files are saved as Markdown.** Save As offers .md first, unless the text is plainly a web page, JSON or another format. If you never changed it, the old rich text default is removed from your settings once; set ExtensionDefault in Edit Settings to keep another.
+- **Internal Link lists each heading with its level in parentheses,** such as "Fiction (heading 2)", the line pattern every Homer list now follows.
+- **Pandoc and GitHub Markdown both.** Everything the Write menu types reads the same in both. Internal Link and Table of Contents name headings as Pandoc does, matching every file EdSharp converts; set MarkdownFlavor to GitHub for a README read on GitHub. Cite Source says when GitHub will show a citation as typed.
+- **Copy Rich Text copies Markdown as formatted text,** with real headings, bold and links, for pasting into an email.
+- **Preview and export find pictures and citations.** Relative image paths work, and cited sources get a reference list.
+- **Keys moved:** Save Bookmark is Alt+Shift+B; Next Indent and Previous Indent are Control+RightBracket and Control+LeftBracket; Format Code has no key but stays on its menus.
+- **Retired:** the rich text formatting commands Justify Text, Set Style, Set Baseline, Set Selection Font, the next and previous alignment, style, baseline and font commands, and Say Styles. EdSharp still opens and saves .rtf files with their formatting.
+
 ## 12 December 2026, afternoon -- encodings kept, and picking settings
 
 - **A file is saved in the encoding it was opened with,** byte order mark or not, unless YieldEncoding says otherwise. A file with a byte order mark used to be saved in whatever encoding YieldEncoding named instead.

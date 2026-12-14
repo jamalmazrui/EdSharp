@@ -385,6 +385,44 @@ def appIsOpen(sApp):
         return False
 
 
+def sandboxFor(sProject, sApp):
+    """The folder that stands for %LOCALAPPDATA% in the app a build's walk starts (kit 1.462.0): work\\<App>-sandbox,
+    kept between runs and put back after each by recordWalk, so no walk touches the person's own data or settings."""
+    return os.path.join(sProject, "work", sApp + "-sandbox")
+
+
+def frontWindowTitle():
+    """The title of the window in front, for the log; "" when it cannot be read."""
+    try:
+        import ctypes
+        hWindow = ctypes.windll.user32.GetForegroundWindow()
+        oBuffer = ctypes.create_unicode_buffer(512)
+        ctypes.windll.user32.GetWindowTextW(hWindow, oBuffer, 512)
+        return oBuffer.value
+    except Exception:
+        return ""
+
+
+def closeWalkApp(sApp, iWaitSeconds=15):
+    """Closes the app a walk left open: asked first, ended if it will not go. Returns True when it is gone."""
+    logLine("%s is still open after the walk that started it; the window in front is %r. Closing it." % (sApp, frontWindowTitle()))
+    for lsArgs, sHow in ((["taskkill", "/im", sApp + ".exe"], "asked to close"), (["taskkill", "/f", "/im", sApp + ".exe"], "ended")):
+        try:
+            oRun = subprocess.run(lsArgs, capture_output=True, text=True, timeout=30)
+            logLine("%s exit %d: %s" % (subprocess.list2cmdline(lsArgs), oRun.returncode, ((oRun.stdout or "") + (oRun.stderr or "")).strip()))
+        except Exception as oError:
+            logLine("%s did not run: %s" % (subprocess.list2cmdline(lsArgs), oError))
+        nUntil = time.time() + iWaitSeconds
+        while time.time() < nUntil and appIsOpen(sApp): time.sleep(0.5)
+        if not appIsOpen(sApp):
+            logLine("%s %s after the walk" % (sApp, sHow))
+            sayLine("%s was left open by the walk, and was %s." % (sApp, sHow))
+            return True
+    logLine("%s could not be closed after the walk" % sApp)
+    sayLine("%s was left open by the walk and could not be closed; close it before the next build." % sApp)
+    return False
+
+
 def findRecordWalk(sProject):
     """The kit's recordWalk first, then one beside runMacro, then the app's own.
     THE KIT'S COPY FIRST (kit 1.314.0, 28 November 2026). DbDo's push gate played its walk with C:\\DbDo\\scripts\\
@@ -493,6 +531,7 @@ def play(sMacro, bCheck=False, bHear=True, bKeep=False, sProject="", bStartProje
     if not bHear: lCommand.append("--no-transcribe")
     sExe = os.path.join(sProject, "exec", sApp + ".exe")
     if bStartProject and os.path.isfile(sExe): lCommand += ["--exe", sExe]
+    if bStartProject and not bWasOpen: lCommand += ["--sandbox", sandboxFor(sProject, sApp)]
     sayLine("Playing %s: %s in %s. Keep your hands off the keyboard; switch windows to stop." % (dHeader.get("name", os.path.basename(sMacro)), countNoun(len(lWalk), "step"), sApp))
     logLine("run: " + subprocess.list2cmdline(lCommand) + " in " + sProject)
     # A SCRATCH WALK LEAVES THE APP AS IT FOUND IT (kit 1.411.0, 6 December 2026). After the JobTrail walk, every DbDo
@@ -514,6 +553,12 @@ def play(sMacro, bCheck=False, bHear=True, bKeep=False, sProject="", bStartProje
         sayLine("recordWalk could not be started; the log says why.")
         return 2
     logLine("recordWalk exit code %d" % iCode)
+    # A WALK THAT STARTED THE APP CLOSES IT, WHATEVER HAPPENED (kit 1.459.0, 13 December 2026). recordWalk stopped on a
+    # NameError in DbDo's itemHints walk with the Open View dialog in front; DbDo stayed open after build_release,
+    # Alt+F4 did not close it, and tidy's exploring and filming were skipped as "DbDo is open". When the app was not
+    # open before the walk and the walk was not asked to keep it, the app left open now is the walk's own: it is asked
+    # to close (taskkill without /f sends each window WM_CLOSE), then ended if it is still there after 15 seconds.
+    if not (bKeep or bWasOpen) and appIsOpen(sApp): closeWalkApp(sApp)
     if binSettings is not None:
         if appIsOpen(sApp):
             logLine("settings file not put back: %s is still open, and would write its own on closing" % sApp)
@@ -553,12 +598,206 @@ def liveTests(sProject, fnLog=None, fnSay=None):
         except Exception:
             if fnLog: fnLog("exploreUi could not run: " + traceback.format_exc())
             lsDone.append("exploring the commands could not run; the tidy log says why")
+        try:
+            lsDone += filmTutorials(sProject, fnLog, fnSay)
+        except Exception:
+            if fnLog: fnLog("filmTutorials could not run: " + traceback.format_exc())
+            lsDone.append("filming a tutorial could not run; the tidy log says why")
         return lsDone
     finally:
         liveUnlock(oLock, fnLog)
 
 
 iLiveWaitSeconds = 1200
+
+
+# ---- tidy's tutorial film ----
+
+# FILMS ARE MADE BY THE CYCLE (kit 1.457.0, 12 December 2026). Jamal: "tasks should be put in the build_release cycle to
+# maximize automation ... This should be a continuing partnership and duo and cycle of development." recordWalk could
+# film a tutorial (--video) only when he ran it by hand, so none was made. Tidy now films one tutorial a build, after the
+# live tests, while the app is closed and a screen reader runs, so the cycle makes and refreshes them by itself:
+#   - due: a tutorial never filmed, one whose walk file changed since its film, or one whose film is iFilmDays old;
+#   - one a build, the never-filmed first, then the oldest film, lowest tutorial number breaking ties, since a film takes
+#     as long as the tutorial;
+#   - kept as results\films\<App>-<walk>-live.mp4, with its .srt captions, replaced by the next film of that tutorial;
+#   - checked from the logs alone: logs\<App>-film-<stamp>.log has ffprobe's account of the streams and length, and four
+#     stills, logs\<App>-film-<stamp>-1.jpg to -4.jpg, show the picture at a fifth, two fifths, three fifths and four
+#     fifths of the way, so the uploaded logs say whether the window was filmed, without uploading the film.
+# HomerFilm=0 leaves filming out; ffmpeg is installed by the kit's installFfmpeg when it is missing.
+iFilmDays = 14
+
+
+def ffmpegPath():
+    """ffmpeg on the PATH or in the kit's exec folder, installed by the kit when neither has it; "" when it cannot be."""
+    import shutil
+    def find():
+        sFound = shutil.which("ffmpeg") or ""
+        sKitExe = os.path.join(os.path.dirname(sScriptDir), "exec", "ffmpeg.exe")
+        if not sFound and os.path.isfile(sKitExe): sFound = sKitExe
+        return sFound
+    sFfmpeg = find()
+    if sFfmpeg or os.name != "nt": return sFfmpeg
+    sInstall = os.path.join(sScriptDir, "installFfmpeg.cmd")
+    if os.path.isfile(sInstall):
+        oRun = subprocess.run(["cmd", "/c", sInstall, "noPause"], capture_output=True, text=True)
+        logLine("installFfmpeg exit %d: %s" % (oRun.returncode, ((oRun.stdout or "") + (oRun.stderr or "")).strip()[-600:]))
+        # winget puts ffmpeg on the PATH of new processes; this one reads the machine and user PATH again to find it.
+        try:
+            import winreg
+            lsParts = []
+            for oRoot, sKey in ((winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"), (winreg.HKEY_CURRENT_USER, "Environment")):
+                with winreg.OpenKey(oRoot, sKey) as oKey: lsParts.append(os.path.expandvars(winreg.QueryValueEx(oKey, "Path")[0]))
+            os.environ["PATH"] = ";".join(lsParts + [os.environ.get("PATH", "")])
+        except OSError: pass
+    return find()
+
+
+def tutorialNumber(sPath):
+    oMatch = re.match(r"Tutorial_(\d+)_", os.path.basename(sPath), re.I)
+    return int(oMatch.group(1)) if oMatch else -1
+
+
+def hasKeys(sPath):
+    """True when a tutorial walk presses at least one key, so there is something to film."""
+    try:
+        with open(sPath, encoding="utf-8-sig") as oFile: return bool(re.search(r"^\s*Key\s*=\s*\S", oFile.read(), re.M | re.I))
+    except OSError: return False
+
+
+def filmRefused(sPath):
+    """The walk's own reason not to be filmed, or "": [about] Film = no, with any words after it as the reason.
+    A WALK MAY SAY NO (kit 1.460.0, 13 December 2026). DbDo's Tutorial 2 narrates the installer, but a walk can only
+    press keys in the app, so its film showed Enter, Tab and Space landing in RadioTrail's station list while the
+    narration spoke of Setup's pages. A sighted viewer would be misled; such a walk says Film = no."""
+    try:
+        with open(sPath, encoding="utf-8-sig") as oFile: sText = oFile.read()
+    except OSError: return ""
+    oMatch = re.search(r"^\s*Film\s*=\s*no\b[,;:\s-]*(.*)$", sText, re.M | re.I)
+    return (oMatch.group(1).strip() or "the walk says Film = no") if oMatch else ""
+
+
+def filmTutorials(sProject, fnLog=None, fnSay=None):
+    """Films the tutorial most due, one a build; returns one-line results. Never raises."""
+    global fnOuterLog, sLogPath
+    fnOuterLog = fnLog or fnOuterLog
+    fnSay = fnSay or sayLine
+    lsDone = []
+    sApp = os.path.basename(os.path.normpath(sProject))
+    if not sLogPath: sLogPath = os.path.join(sProject, "logs", sApp + "-runMacro-" + sStamp + ".log")
+    lsWalks = sorted([s for s in glob.glob(os.path.join(sProject, "help", "Tutorial_*.inix")) if tutorialNumber(s) >= 0 and hasKeys(s)], key=tutorialNumber)
+    for sWalk in [s for s in lsWalks if filmRefused(s)]:
+        logLine("film: %s is not filmed: %s" % (os.path.basename(sWalk), filmRefused(sWalk)))
+        lsWalks.remove(sWalk)
+    if not lsWalks:
+        logLine("film: no tutorial walk with keys in help, so nothing to film"); return lsDone
+    if os.name != "nt": return lsDone
+    if os.environ.get("HomerFilm", "") == "0" or os.environ.get("HomerLive", "") == "0":
+        logLine("film: HomerFilm=0 or HomerLive=0, so no film this build"); return lsDone
+    sExe = os.path.join(sProject, "exec", sApp + ".exe")
+    if not os.path.isfile(sExe):
+        logLine("film: no build at %s, so no film" % sExe); return lsDone
+    sys.path.insert(0, sScriptDir)
+    import fingerprint
+    oCache = fingerprint.Cache(sProject, fnLog=logLine)
+    sState = os.path.join(sProject, "notes", sApp + "-films.inix")
+    dState = readSimpleInix(sState)
+    sFilms = os.path.join(sProject, "results", "films")
+    lDue = []
+    oNow = datetime.datetime.now()
+    for sWalk in lsWalks:
+        sName = os.path.splitext(os.path.basename(sWalk))[0]
+        dOne = dState.setdefault(sName, {})
+        sPrint = oCache.fingerprint([sWalk], [])
+        sFilm = os.path.join(sFilms, sApp + "-" + sName + "-live.mp4")
+        try: oWhen = datetime.datetime.strptime(dOne.get("filmed", ""), "%Y-%m-%d %H:%M")
+        except ValueError: oWhen = None
+        if oWhen is None: sWhy, iRank = "never filmed", 0
+        elif dOne.get("walkprint", "") != sPrint: sWhy, iRank = "its walk changed since its film", 1
+        elif (oNow - oWhen).days >= iFilmDays: sWhy, iRank = "its film is %d days old" % (oNow - oWhen).days, 2
+        # A FILM MOVED AWAY IS NOT FILMED AGAIN (kit 1.464.0, 13 December 2026). Kit 1.459.0 made a film missing from
+        # results\films due first, as if never made. But Jamal gathers results and logs into temp.zip for each cycle,
+        # which empties those folders, so every film he had already received was queued to be made again, one a build,
+        # ahead of the tutorials never filmed. A film is made when its walk is new, changed or old; where its file went
+        # afterwards is his business, and the log says so.
+        elif not os.path.isfile(sFilm):
+            logLine("film: %s was filmed %s; its file is no longer in %s, moved away after the film was made, so it is not made again until its walk changes or it is %d days old"
+                    % (sName, dOne.get("filmed", ""), os.path.relpath(sFilms, sProject), iFilmDays)); continue
+        else:
+            logLine("film: %s was filmed %s and is current" % (sName, dOne.get("filmed", ""))); continue
+        lDue.append((iRank, oWhen or datetime.datetime.min, tutorialNumber(sWalk), sWalk, sName, sPrint, sFilm, sWhy))
+    if not lDue:
+        logLine("film: every tutorial's film is current"); return lsDone
+    lDue.sort(key=lambda t: (t[0], t[1], t[2]))
+    for t in lDue[1:]: logLine("film: %s is due (%s), after this build's film" % (t[4], t[7]))
+    iRank, oWhen, iNumber, sWalk, sName, sPrint, sFilm, sWhy = lDue[0]
+    if appIsOpen(sApp):
+        fnSay("%s is open, so filming %s waits for a tidy when it is closed." % (sApp, sName)); return lsDone
+    if not readerRunning():
+        fnSay("No screen reader is running, so filming %s waits for a tidy with JAWS or NVDA running." % sName); return lsDone
+    sFfmpeg = ffmpegPath()
+    if not sFfmpeg:
+        lsDone.append("no film of %s: ffmpeg could not be found or installed; the log says why" % sName); return lsDone
+    sRecordWalk = findRecordWalk(sProject)
+    if not sRecordWalk:
+        lsDone.append("no film of %s: recordWalk.py was not found" % sName); return lsDone
+    nStart = time.time()
+    lCommand = [sys.executable, sRecordWalk, str(iNumber), "--video", "--app", sApp, "--exe", sExe, "--sandbox", sandboxFor(sProject, sApp)]
+    fnSay("Filming %s (%s): %s will open and play the tutorial while its window is filmed. Keep your hands off the keyboard and other windows away from it." % (sName, sWhy, sApp))
+    logLine("film run: " + subprocess.list2cmdline(lCommand) + " in " + sProject)
+    try: iCode = subprocess.call(lCommand, cwd=sProject)
+    except Exception:
+        logLine("film: recordWalk did not start: " + traceback.format_exc())
+        lsDone.append("no film of %s: recordWalk could not be started" % sName); return lsDone
+    nSeconds = time.time() - nStart
+    lsMade = [s for s in glob.glob(os.path.join(sProject, "results", "recordWalk-*", "*-live.mp4")) if os.path.getmtime(s) >= nStart - 5]
+    logLine("film: recordWalk exit %d after %d seconds; films made: %s" % (iCode, int(nSeconds), ", ".join(lsMade) or "none"))
+    if not lsMade:
+        lsDone.append("no film of %s: recordWalk made no .mp4 (exit %d); its log says why" % (sName, iCode)); return lsDone
+    import shutil
+    os.makedirs(sFilms, exist_ok=True)
+    sMade = max(lsMade, key=os.path.getmtime)
+    shutil.copyfile(sMade, sFilm)
+    sCaptions = os.path.splitext(sMade)[0] + ".srt"
+    if os.path.isfile(sCaptions): shutil.copyfile(sCaptions, os.path.splitext(sFilm)[0] + ".srt")
+    sFilmLog = os.path.join(sProject, "logs", sApp + "-film-" + sStamp + ".log")
+    lsReport = ["film of %s, %s, made %s by recordWalk exit %d in %d seconds" % (sName, sWhy, oNow.strftime("%Y-%m-%d %H:%M"), iCode, int(nSeconds)),
+                "made: " + sMade, "kept: " + sFilm, "size: %d bytes" % os.path.getsize(sFilm)]
+    nLength = 0.0
+    sProbe = os.path.join(os.path.dirname(sFfmpeg), "ffprobe.exe" if sFfmpeg.lower().endswith(".exe") else "ffprobe")
+    if not os.path.isfile(sProbe): sProbe = shutil.which("ffprobe") or ""
+    if sProbe:
+        oProbe = subprocess.run([sProbe, "-v", "error", "-show_entries", "format=duration:stream=index,codec_type,codec_name,width,height,r_frame_rate,sample_rate",
+                                 "-of", "compact", sFilm], capture_output=True, text=True)
+        lsReport.append("ffprobe exit %d:\n%s%s" % (oProbe.returncode, oProbe.stdout.strip(), ("\n" + oProbe.stderr.strip()) if oProbe.stderr.strip() else ""))
+        oMatch = re.search(r"duration=([\d.]+)", oProbe.stdout)
+        if oMatch: nLength = float(oMatch.group(1))
+    if os.path.isfile(os.path.splitext(sFilm)[0] + ".srt"):
+        with open(os.path.splitext(sFilm)[0] + ".srt", encoding="utf-8-sig", errors="replace") as oFile: sSrt = oFile.read()
+        lsCues = re.split(r"\n\s*\n", sSrt.strip())
+        lsReport.append("captions: %d, the first ones:\n%s" % (len(lsCues), "\n\n".join(lsCues[:6])))
+    else:
+        lsReport.append("captions: no .srt beside the film")
+    for iStill in range(1, 5):
+        if nLength <= 0: break
+        sStill = os.path.join(sProject, "logs", "%s-film-%s-%d.jpg" % (sApp, sStamp, iStill))
+        oStill = subprocess.run([sFfmpeg, "-v", "error", "-y", "-ss", "%.2f" % (nLength * iStill / 5.0), "-i", sFilm, "-frames:v", "1",
+                                 "-vf", "scale='min(960,iw)':-2", "-q:v", "5", sStill], capture_output=True, text=True)
+        lsReport.append("still %d at %.1f seconds: %s%s" % (iStill, nLength * iStill / 5.0, os.path.basename(sStill) if oStill.returncode == 0 else "not made, exit %d" % oStill.returncode,
+                                                          (" " + oStill.stderr.strip()[:300]) if oStill.stderr.strip() else ""))
+    try:
+        with open(sFilmLog, "w", encoding="utf-8-sig") as oFile: oFile.write("\n".join(lsReport) + "\n")
+    except OSError as oError:
+        logLine("film log not written: %s" % oError)
+    for s in lsReport: logLine("film: " + s)
+    dOne = dState.setdefault(sName, {})
+    dOne.update({"walkprint": sPrint, "filmed": oNow.strftime("%Y-%m-%d %H:%M"), "film": os.path.relpath(sFilm, sProject),
+                 "seconds": str(int(nLength)), "bytes": str(os.path.getsize(sFilm)), "why": sWhy})
+    writeSimpleInix(sState, dState, "; " + os.path.basename(sState) + " -- tidy's record of each tutorial's film: when it was made, from which walk, and its length.")
+    lsDone.append("film of %s made: %s, %d minutes %d seconds, %.1f MB; %s and its stills are in logs" % (
+        sName, os.path.relpath(sFilm, sProject), int(nLength) // 60, int(nLength) % 60, os.path.getsize(sFilm) / 1048576.0, os.path.basename(sFilmLog)))
+    if len(lDue) > 1: lsDone.append(countNoun(len(lDue) - 1, "more tutorial") + " due for filming, one a build")
+    return lsDone
 
 
 def liveLock(sProject, fnLog, fnSay):
@@ -610,7 +849,14 @@ def liveUnlock(oLock, fnLog):
 
 
 iFeatureDays = 21
+iFeatureTries = 2
 iGuardEvery = 3
+
+
+def isMacroFile(sPath):
+    """False for scripts\\tests\\explore.inix, exploreUi's settings (kit 1.460.0), which sits beside the tests but is
+    not one."""
+    return os.path.basename(sPath).lower() != "explore.inix"
 
 
 def readSimpleInix(sPath):
@@ -648,7 +894,7 @@ def fixedTests(sProject, fnLog=None, fnSay=None):
     lsDone = []
     try:
         sApp = os.path.basename(os.path.normpath(sProject))
-        lsTests = sorted(glob.glob(os.path.join(sProject, "scripts", "tests", "*.inix")), key=str.lower)
+        lsTests = sorted([s for s in glob.glob(os.path.join(sProject, "scripts", "tests", "*.inix")) if isMacroFile(s)], key=str.lower)
         if not lsTests: return lsDone
         sLogPath = os.path.join(sProject, "logs", sApp + "-runMacro-" + sStamp + ".log")
         # Every test is first read and translated: a line nobody understands is a finding even when nothing is played.
@@ -712,12 +958,27 @@ def fixedTests(sProject, fnLog=None, fnSay=None):
             try: oLast = datetime.date.fromisoformat(dOne.get("played", "")[:10])
             except ValueError: oLast = None
             if dOne.get("fileprint", "") != sFilePrint:
+                dOne["fails"] = "0"
                 logLine("%s: the test is new or changed, so it plays" % sKey)
                 lsDue.append((sTest, sKey, sPrint, "new or changed test"))
             elif oCache.isCurrent(sKey, sPrint, []):
                 logLine("%s: passed with these files before; not played again" % sKey)
+            # A FEATURE TEST PLAYS UNTIL IT PASSES, NOT EVERY BUILD (kit 1.459.0, 13 December 2026). Jamal: "you keep
+            # testing the same thing in MusicTrail instead of rotating among different key or feature groups." itemHints,
+            # new 10 December, played in every tidy for three days, since the code changes every build and it never
+            # passed. Now a feature test plays while it has not yet passed with its present file; once it has, it joins
+            # the rotation of older tests; and after iFeatureTries failures in a row it waits, in the rotation too,
+            # until its walk is changed, so one failing test cannot crowd out the rest.
+            elif bFeature and dOne.get("passedfile", "") == sFilePrint:
+                iAgo = (oToday - oLast).days if oLast else 9999
+                lGuards.append((iAgo, sTest, sKey, sPrint))
+                logLine("%s: a feature test that has passed with this walk, so it joins the rotation; last played %s" % (sKey, dOne.get("played", "") or "never"))
+            elif bFeature and int(dOne.get("fails", "0") or 0) >= iFeatureTries:
+                iAgo = (oToday - oLast).days if oLast else 9999
+                lGuards.append((iAgo, sTest, sKey, sPrint))
+                logLine("%s: a feature test that failed %s in a row with this walk; it waits in the rotation until the walk changes" % (sKey, dOne.get("fails")))
             elif bFeature:
-                logLine("%s: a feature test (new %s) and the code changed, so it plays" % (sKey, oNew.isoformat()))
+                logLine("%s: a feature test (new %s) not yet passed with this walk, and the code changed, so it plays" % (sKey, oNew.isoformat()))
                 lsDue.append((sTest, sKey, sPrint, "feature test"))
             else:
                 iAgo = (oToday - oLast).days if oLast else 9999
@@ -727,8 +988,14 @@ def fixedTests(sProject, fnLog=None, fnSay=None):
         if lGuards and lGuards[0][0] >= iGuardEvery:
             iAgo, sTest, sKey, sPrint = lGuards[0]
             lsDue.append((sTest, sKey, sPrint, "guard, last played %s" % ("never" if iAgo == 9999 else countNoun(iAgo, "day") + " ago")))
-        for iAgo, sTest, sKey, sPrint in lGuards[1:] if lGuards and lGuards[0][0] >= iGuardEvery else lGuards:
-            logLine("%s: not played this build; the rotation plays one older test a build" % sKey)
+        # THE LOG SAYS WHY NONE PLAYED (kit 1.464.0, 13 December 2026). DbDo's tidy of 13 December logged "not played this
+        # build; the rotation plays one older test a build" for both its tests and played neither, which read as a fault:
+        # the oldest had played a day before, inside iGuardEvery, so none was due. Each line now says which case it is.
+        bGuardDue = bool(lGuards) and lGuards[0][0] >= iGuardEvery
+        for iAgo, sTest, sKey, sPrint in lGuards[1:] if bGuardDue else lGuards:
+            if bGuardDue: logLine("%s: not played this build; the rotation plays one older test a build" % sKey)
+            else: logLine("%s: not played this build; the rotation plays an older test once it is %s since its last play, and the oldest played %s"
+                          % (sKey, countNoun(iGuardEvery, "day"), "never" if lGuards[0][0] == 9999 else ("today" if lGuards[0][0] == 0 else countNoun(lGuards[0][0], "day") + " ago")))
         writeSimpleInix(sState, dState, "; " + os.path.basename(sState) + " -- runMacro's record of each live test: its file's fingerprint and the day it last played.")
         if not lsDue: return lsDone
         if appIsOpen(sApp):
@@ -741,8 +1008,11 @@ def fixedTests(sProject, fnLog=None, fnSay=None):
             fnSay("Live test %s (%s): %s will open, and keys will be pressed in it for about a minute. Keep your hands off the keyboard." % (os.path.splitext(os.path.basename(sTest))[0], sWhy, sApp))
             iCode = play(sTest, sProject=sProject, bStartProject=True)
             dOne = dState.setdefault(os.path.basename(sTest), {})
-            dOne.update({"fileprint": oCache.fingerprint([sTest], []), "played": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "why": sWhy,
+            sPlayedPrint = oCache.fingerprint([sTest], [])
+            dOne.update({"fileprint": sPlayedPrint, "played": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "why": sWhy,
                          "result": "passed" if iCode == 0 else "did not pass (exit %d)" % iCode})
+            if iCode == 0: dOne.update({"passedfile": sPlayedPrint, "fails": "0"})
+            else: dOne["fails"] = str(int(dOne.get("fails", "0") or 0) + 1)
             writeSimpleInix(sState, dState, "; " + os.path.basename(sState) + " -- runMacro's record of each live test: its file's fingerprint and the day it last played.")
             if iCode == 0:
                 oCache.record(sKey, sPrint, [])
@@ -772,7 +1042,7 @@ def defaultMacros():
     if os.path.basename(os.path.normpath(sHere)).lower() == "homerdev":
         lsFolders = [os.path.join(os.path.dirname(sHere), s) for s in ("DbDo", "EdSharp", "FileDir", "HomerView")]
     lsMacros = []
-    for sFolder in lsFolders: lsMacros += sorted(glob.glob(os.path.join(sFolder, "scripts", "tests", "*.inix")))
+    for sFolder in lsFolders: lsMacros += sorted(s for s in glob.glob(os.path.join(sFolder, "scripts", "tests", "*.inix")) if isMacroFile(s))
     return lsMacros
 
 

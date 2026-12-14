@@ -203,8 +203,8 @@ Modifier</a></li>
 </nav>
 <main>
 <h1 id="edsharp-hotkeys">EdSharp Hotkeys</h1>
-<p><strong>Version 5.0.203</strong></p>
-<p>Generated from the key file on 12 December 2026. Do not edit this
+<p><strong>Version 5.0.208</strong></p>
+<p>Generated from the key file on 13 December 2026. Do not edit this
 page; edit the key file in configs and build again.</p>
 <p>Every EdSharp command, given three ways so you can find a command
 however you think of it. Press Control+F1 to turn on the Key Describer,
@@ -232,6 +232,10 @@ this version</li>
 the clipboard text to the end of a file you name</li>
 <li><strong>Append from Clipboard</strong>, Alt+7 -- Toggle saving
 everything copied to the clipboard to a file</li>
+<li><strong>Bold Text</strong>, Control+B -- Make the selection or the
+word at the cursor bold, or not bold</li>
+<li><strong>Bulleted List</strong>, Control+Dash -- Make the current or
+selected lines a bulleted list, or plain lines again</li>
 <li><strong>Calculate Date</strong>, Control+Shift+Semicolon --
 Calculate and insert date</li>
 <li><strong>Chat about Document</strong>, Shift+F12 -- Ask the AI model
@@ -242,6 +246,8 @@ computer a question</li>
 Markdown, such as heading jumps</li>
 <li><strong>Choose Folder</strong>, Control+0 -- Go to a folder you pick
 from the current, recent and favorite ones</li>
+<li><strong>Cite Source</strong>, Alt+Shift+C -- Insert a citation of a
+source from the document's bibliography</li>
 <li><strong>Clear Bookmark</strong>, Control+Shift+B -- Remove the
 bookmark at the cursor</li>
 <li><strong>Clear Clipboard</strong>, Alt+Shift+Apostrophe -- Empty the
@@ -270,8 +276,9 @@ clipboard</li>
 current line to the end of the clipboard</li>
 <li><strong>Copy Log</strong>, Control+F12 -- Copy the session log to
 the clipboard as a file</li>
-<li><strong>Copy Rich Text</strong>, Control+Shift+C -- Copy selected
-text with formatting to clipboard</li>
+<li><strong>Copy Rich Text</strong>, Control+Shift+C -- Copy the
+selection or document with its formatting, Markdown rendered as it
+looks</li>
 <li><strong>Current Windows</strong>, F4 -- Switch to a window you pick
 from the list</li>
 <li><strong>Cut</strong>, Control+X -- Cut the selected text or the
@@ -322,7 +329,7 @@ match of a regular expression in the text, into a new window</li>
 content in this folder and below, and open one</li>
 <li><strong>Find Anagrams</strong>, no key -- Find the words spelled
 with the letters of the word at the cursor, or of letters you type</li>
-<li><strong>Format Code</strong>, Control+4 -- Arrange indentation and
+<li><strong>Format Code</strong>, no key -- Arrange indentation and
 other stylistic conventions in a C-like language</li>
 <li><strong>Forward Find</strong>, Control+F -- Search forward for
 string in all or selected text</li>
@@ -354,6 +361,18 @@ start position of selection</li>
 read-only</li>
 <li><strong>Hard Line Break</strong>, Control+Shift+H -- Set the maximum
 width of lines in all or selected text</li>
+<li><strong>Heading Level 1</strong>, Control+1 -- Make the current line
+a heading of level 1, or a paragraph again</li>
+<li><strong>Heading Level 2</strong>, Control+2 -- Make the current line
+a heading of level 2, or a paragraph again</li>
+<li><strong>Heading Level 3</strong>, Control+3 -- Make the current line
+a heading of level 3, or a paragraph again</li>
+<li><strong>Heading Level 4</strong>, Control+4 -- Make the current line
+a heading of level 4, or a paragraph again</li>
+<li><strong>Heading Level 5</strong>, Control+5 -- Make the current line
+a heading of level 5, or a paragraph again</li>
+<li><strong>Heading Level 6</strong>, Control+6 -- Make the current line
+a heading of level 6, or a paragraph again</li>
 <li><strong>History of Changes</strong>, Control+Shift+F1 -- Open the
 history of EdSharp's changes, newest first</li>
 <li><strong>Home Character</strong>, Alt+Home -- Go to first non-blank
@@ -380,18 +399,24 @@ a line above with the current line's indentation</li>
 document's indent unit, or set it on a second press</li>
 <li><strong>Insert All Users Path</strong>, Control+Shift+I -- Insert
 JAWS All Users path in Open or Save Dialog</li>
+<li><strong>Insert Image</strong>, Control+Shift+I -- Insert a picture
+with the description and file or address you give</li>
+<li><strong>Insert Link</strong>, Control+K -- Insert a link with the
+words and address you give</li>
 <li><strong>Insert Script Path</strong>, Control+I -- Insert JAWS script
 path in Open or Save Dialog</li>
 <li><strong>Insert Time</strong>, Control+Semicolon -- Insert current
 time and date</li>
+<li><strong>Internal Link</strong>, Control+Shift+K -- Insert a link to
+a heading of this document you pick</li>
 <li><strong>Invoke Script</strong>, Alt+V -- Pick a script to run or
 paste</li>
+<li><strong>Italic Text</strong>, Control+I -- Make the selection or the
+word at the cursor italic, or not italic</li>
 <li><strong>Join Lines</strong>, Control+Shift+J -- Word wrap lines in
 all or selected paragraphs</li>
 <li><strong>Jump to Line</strong>, Control+J -- Jump to line number or
 to line, column position</li>
-<li><strong>Justify Text</strong>, Alt+Shift+J -- Set justification of
-cursor or selected text</li>
 <li><strong>Keep Unique Items</strong>, Alt+Shift+K -- Discard
 repetitive items in all or selected text</li>
 <li><strong>Key Describer Toggle</strong>, Control+F1 -- Turn key
@@ -415,6 +440,8 @@ dictionary.com, thesaurus.com, and wikipedia.org</li>
 selected characters to lower case</li>
 <li><strong>Mail File</strong>, Control+M -- Email the current file, its
 text in the body and the file attached when it is saved</li>
+<li><strong>Make Endnote</strong>, Alt+Shift+M -- Insert a numbered
+endnote here, its text at the end of the document</li>
 <li><strong>Markdown to Plain Text</strong>, no key -- Convert the
 Markdown in this window to plain text</li>
 <li><strong>Merge File</strong>, Control+Shift+M -- Insert another file
@@ -422,14 +449,8 @@ at the cursor</li>
 <li><strong>New</strong>, Control+N -- Open a new editing window</li>
 <li><strong>New from Clipboard</strong>, Control+Shift+N -- Open a new
 editing window containing clipboard text</li>
-<li><strong>Next Alignment</strong>, Control+RightBracket -- Go to next
-change in justification</li>
-<li><strong>Next Baseline</strong>, Control+6 -- Go to next change in
-baseline</li>
-<li><strong>Next Font</strong>, Control+Dash -- Go to next change in
-font</li>
-<li><strong>Next Indent</strong>, Control+I -- Go to the next change in
-indentation</li>
+<li><strong>Next Indent</strong>, Control+RightBracket -- Go to the next
+change in indentation</li>
 <li><strong>Next Paragraph</strong>, Control+DownArrow -- Go to next
 paragraph and read it</li>
 <li><strong>Next Part</strong>, Alt+PageDown -- Go to next match of
@@ -437,8 +458,6 @@ NavigatePart setting</li>
 <li><strong>Next Section</strong>, Control+F6 -- Go to next section</li>
 <li><strong>Next Sentence</strong>, Alt+DownArrow -- Go to next sentence
 and read it</li>
-<li><strong>Next Style</strong>, Alt+Period -- Go to the next change in
-style</li>
 <li><strong>Next Window</strong>, Control+Tab -- Switch to the next
 window</li>
 <li><strong>Next Word</strong>, Control+RightArrow -- Go to next word
@@ -447,6 +466,8 @@ and read it</li>
 status</li>
 <li><strong>Number Items</strong>, Alt+Shift+N -- Insert numbers at the
 start of items in all or selected text</li>
+<li><strong>Numbered List</strong>, Control+Period -- Make the current
+or selected lines a numbered list, or plain lines again</li>
 <li><strong>Open</strong>, Control+O -- Open file</li>
 <li><strong>Open Again</strong>, Alt+O -- Reload the current file from
 disk</li>
@@ -476,13 +497,7 @@ tutorials</li>
 as a formatted page in a preview window</li>
 <li><strong>Preview Markdown in Web Browser</strong>, no key -- Show
 this Markdown as a formatted page in your web browser</li>
-<li><strong>Previous Alignment</strong>, Control+LeftBracket -- Go to
-previous change in justification</li>
-<li><strong>Previous Baseline</strong>, Control+Shift+6 -- Go to
-previous change in baseline</li>
-<li><strong>Previous Font</strong>, Control+Shift+Dash -- Go to previous
-change in font</li>
-<li><strong>Previous Indent</strong>, Control+Shift+I -- Go to the
+<li><strong>Previous Indent</strong>, Control+LeftBracket -- Go to the
 previous change in indentation</li>
 <li><strong>Previous Paragraph</strong>, Control+UpArrow -- Go to
 previous paragraph and read it</li>
@@ -492,8 +507,6 @@ of NavigatePart setting</li>
 previous section</li>
 <li><strong>Previous Sentence</strong>, Alt+UpArrow -- Go to previous
 sentence and read it</li>
-<li><strong>Previous Style</strong>, Alt+Comma -- Go to the previous
-change in style</li>
 <li><strong>Previous Window</strong>, Control+Shift+Tab -- Switch to the
 previous window</li>
 <li><strong>Previous Word</strong>, Control+LeftArrow -- Go to previous
@@ -508,8 +521,8 @@ characters to proper case</li>
 properties of the current file</li>
 <li><strong>Query Common Items</strong>, Alt+Shift+Q -- Compare two
 lists and put overlapping items in a new window</li>
-<li><strong>Quote Lines</strong>, Control+Q -- Add the quote prefix to
-the current or selected lines</li>
+<li><strong>Quote Lines</strong>, Control+Q -- Quote the current or
+selected paragraphs, or lines outside Markdown</li>
 <li><strong>Read All</strong>, Alt+F8 -- Say all the text without moving
 the cursor</li>
 <li><strong>ReadMe</strong>, Alt+Shift+F1 -- Open the quick start</li>
@@ -555,7 +568,7 @@ sample programs that ship with EdSharp and open one</li>
 <li><strong>Save</strong>, Control+S -- Save the current file</li>
 <li><strong>Save As</strong>, Control+Shift+S -- Save a copy of the
 current file under another name or format</li>
-<li><strong>Save Bookmark</strong>, Control+B -- Bookmark the cursor's
+<li><strong>Save Bookmark</strong>, Alt+Shift+B -- Bookmark the cursor's
 place</li>
 <li><strong>Save Clipboard</strong>, Control+Apostrophe -- Save the
 clipboard text to a file you name</li>
@@ -583,8 +596,6 @@ position: the line, the column and the percent</li>
 JAWS+Shift+DownArrow, Say the selected text</li>
 <li><strong>Say Status</strong>, Alt+Z -- Say whether the document is
 modified, and its encoding on a second press</li>
-<li><strong>Say Styles</strong>, Alt+Slash -- Say the styles at the
-cursor, or set them on a second press</li>
 <li><strong>Say Topic</strong>, Alt+T -- Say the current section's
 topic</li>
 <li><strong>Say Windows Open</strong>, Shift+F4 -- Say how many windows
@@ -604,16 +615,10 @@ break at the cursor position</li>
 non-blank characters at the cursor, or the next one</li>
 <li><strong>SendTo Menu</strong>, Control+F10 -- Send the current file
 to a Send To choice you pick</li>
-<li><strong>Set Baseline</strong>, Alt+Shift+6 -- Set vertical alignment
-of cursor or selected text</li>
 <li><strong>Set Default Font and Color</strong>, Alt+Shift+Equals -- Set
 default font and color for editing window</li>
 <li><strong>Set Favorite</strong>, Control+L -- Add current file to the
 list of favorites</li>
-<li><strong>Set Selection Font</strong>, Alt+Shift+Dash -- Set font of
-cursor or selected text</li>
-<li><strong>Set Style</strong>, no key -- Set the style of the cursor or
-selected text</li>
 <li><strong>Show in FileDir</strong>, Control+Shift+Backslash -- Show
 the current file in FileDir</li>
 <li><strong>Special Character</strong>, F2 -- Insert character
@@ -626,10 +631,10 @@ to be selected</li>
 of HTML element</li>
 <li><strong>Swap Case</strong>, Alt+Shift+U -- Convert lower case
 characters to upper case, and vice versa</li>
+<li><strong>Table of Contents</strong>, Control+Shift+T -- Insert or
+refresh a table of contents of the document's headings</li>
 <li><strong>Text Combine</strong>, Alt+Shift+T -- Convert other formats
 to text and combine them in a new editing window</li>
-<li><strong>Text Contents</strong>, Control+Shift+T -- Generate and
-prepend a table of contents to the current document</li>
 <li><strong>Text Convert</strong>, Control+T -- Convert files of other
 formats to text files</li>
 <li><strong>Transform Files</strong>, Alt+Equals -- Apply a list of
@@ -643,7 +648,7 @@ the tutorials</li>
 <li><strong>Undo</strong>, Control+Z -- Undo the last editing
 action</li>
 <li><strong>Unquote Lines</strong>, Control+Shift+Q -- Remove the quote
-prefix from the current or selected lines</li>
+marks from the current or selected paragraphs or lines</li>
 <li><strong>Unselect All</strong>, Control+Shift+A -- Clear text
 selection</li>
 <li><strong>Unwrap Lines</strong>, Control+Shift+W -- Unwrap lines</li>
@@ -685,8 +690,6 @@ file's folder in Windows Explorer</li>
 line</li>
 <li><strong>Alt+C</strong> -- Copy Append: Add the selected text or the
 current line to the end of the clipboard</li>
-<li><strong>Alt+Comma</strong> -- Previous Style: Go to the previous
-change in style</li>
 <li><strong>Alt+Control+E</strong> -- Launch EdSharp: Start EdSharp, or
 switch to it, from its desktop shortcut</li>
 <li><strong>Alt+Delete</strong> -- Say Position: Say the current
@@ -736,8 +739,6 @@ file</li>
 NavigatePart setting</li>
 <li><strong>Alt+PageUp</strong> -- Previous Part: Go to previous match
 of NavigatePart setting</li>
-<li><strong>Alt+Period</strong> -- Next Style: Go to the next change in
-style</li>
 <li><strong>Alt+R</strong> -- Recent Files: Open a file from the list of
 those recently used</li>
 <li><strong>Alt+RightArrow</strong> -- Go Forward: Go forward to the
@@ -748,18 +749,18 @@ document's indent unit, or set it on a second press</li>
 a script file</li>
 <li><strong>Alt+Shift+0</strong> -- Reset Configuration: Revert to
 default options, or define a new compiler configuration</li>
-<li><strong>Alt+Shift+6</strong> -- Set Baseline: Set vertical alignment
-of cursor or selected text</li>
 <li><strong>Alt+Shift+A</strong> -- Align Lines: Indent the current or
 selected lines to match the line before</li>
 <li><strong>Alt+Shift+Apostrophe</strong> -- Clear Clipboard: Empty the
 clipboard</li>
+<li><strong>Alt+Shift+B</strong> -- Save Bookmark: Bookmark the cursor's
+place</li>
 <li><strong>Alt+Shift+Backspace</strong> -- Delete Up: Delete from
 cursor to top of file</li>
+<li><strong>Alt+Shift+C</strong> -- Cite Source: Insert a citation of a
+source from the document's bibliography</li>
 <li><strong>Alt+Shift+D</strong> -- Delete File: Delete current file on
 disk</li>
-<li><strong>Alt+Shift+Dash</strong> -- Set Selection Font: Set font of
-cursor or selected text</li>
 <li><strong>Alt+Shift+Delete</strong> -- Delete Down: Delete from cursor
 to bottom of file</li>
 <li><strong>Alt+Shift+E</strong> -- Edit Settings: Edit EdSharp's
@@ -785,14 +786,14 @@ sql and jscript code blocks, results below each</li>
 to</li>
 <li><strong>Alt+Shift+I</strong> -- Indent Mode: Toggle auto indent with
 Enter, and announcement of indentation changes</li>
-<li><strong>Alt+Shift+J</strong> -- Justify Text: Set justification of
-cursor or selected text</li>
 <li><strong>Alt+Shift+K</strong> -- Keep Unique Items: Discard
 repetitive items in all or selected text</li>
 <li><strong>Alt+Shift+L</strong> -- List Different Items: Compare two
 lists and put non-overlapping items in a new window</li>
 <li><strong>Alt+Shift+LeftBracket</strong> -- Convert to PyBrace:
 Convert PyDent or Python code to PyBrace form, with braces</li>
+<li><strong>Alt+Shift+M</strong> -- Make Endnote: Insert a numbered
+endnote here, its text at the end of the document</li>
 <li><strong>Alt+Shift+N</strong> -- Number Items: Insert numbers at the
 start of items in all or selected text</li>
 <li><strong>Alt+Shift+O</strong> -- Order Items: Sort items
@@ -817,8 +818,6 @@ edit</li>
 from a web page or the current document</li>
 <li><strong>Alt+Shift+Y</strong> -- Yield Encoding: Render all or
 selected text based on a character encoding</li>
-<li><strong>Alt+Slash</strong> -- Say Styles: Say the styles at the
-cursor, or set them on a second press</li>
 <li><strong>Alt+T</strong> -- Say Topic: Say the current section's
 topic</li>
 <li><strong>Alt+U</strong> -- Proper Case: Convert current or selected
@@ -835,23 +834,31 @@ and lines are in all or the selected text</li>
 modified, and its encoding on a second press</li>
 <li><strong>Control+0</strong> -- Choose Folder: Go to a folder you pick
 from the current, recent and favorite ones</li>
-<li><strong>Control+4</strong> -- Format Code: Arrange indentation and
-other stylistic conventions in a C-like language</li>
-<li><strong>Control+6</strong> -- Next Baseline: Go to next change in
-baseline</li>
+<li><strong>Control+1</strong> -- Heading Level 1: Make the current line
+a heading of level 1, or a paragraph again</li>
+<li><strong>Control+2</strong> -- Heading Level 2: Make the current line
+a heading of level 2, or a paragraph again</li>
+<li><strong>Control+3</strong> -- Heading Level 3: Make the current line
+a heading of level 3, or a paragraph again</li>
+<li><strong>Control+4</strong> -- Heading Level 4: Make the current line
+a heading of level 4, or a paragraph again</li>
+<li><strong>Control+5</strong> -- Heading Level 5: Make the current line
+a heading of level 5, or a paragraph again</li>
+<li><strong>Control+6</strong> -- Heading Level 6: Make the current line
+a heading of level 6, or a paragraph again</li>
 <li><strong>Control+A</strong> -- Select All: Select all text</li>
 <li><strong>Control+Apostrophe</strong> -- Save Clipboard: Save the
 clipboard text to a file you name</li>
-<li><strong>Control+B</strong> -- Save Bookmark: Bookmark the cursor's
-place</li>
+<li><strong>Control+B</strong> -- Bold Text: Make the selection or the
+word at the cursor bold, or not bold</li>
 <li><strong>Control+Backslash</strong> -- Open Command Prompt: Open a
 command prompt in the current file's folder</li>
 <li><strong>Control+C</strong> -- Copy: Copy the selected text or the
 current line to the clipboard</li>
 <li><strong>Control+D</strong> -- Delete Hard Line: Delete line ending
 in hard line break</li>
-<li><strong>Control+Dash</strong> -- Next Font: Go to next change in
-font</li>
+<li><strong>Control+Dash</strong> -- Bulleted List: Make the current or
+selected lines a bulleted list, or plain lines again</li>
 <li><strong>Control+DownArrow</strong> -- Next Paragraph: Go to next
 paragraph and read it</li>
 <li><strong>Control+E</strong> -- Environment Variables: Change Windows
@@ -885,35 +892,37 @@ as a formatted page in a preview window</li>
 in document</li>
 <li><strong>Control+H</strong> -- HTML Format: Convert current document
 to HTML in a new window</li>
-<li><strong>Control+I</strong> -- Next Indent: Go to the next change in
-indentation</li>
 <li><strong>Control+I</strong> -- Insert Script Path: Insert JAWS script
 path in Open or Save Dialog</li>
+<li><strong>Control+I</strong> -- Italic Text: Make the selection or the
+word at the cursor italic, or not italic</li>
 <li><strong>Control+J</strong> -- Jump to Line: Jump to line number or
 to line, column position</li>
+<li><strong>Control+K</strong> -- Insert Link: Insert a link with the
+words and address you give</li>
 <li><strong>Control+L</strong> -- Set Favorite: Add current file to the
 list of favorites</li>
 <li><strong>Control+LeftArrow</strong> -- Previous Word: Go to previous
 word and read it</li>
-<li><strong>Control+LeftBracket</strong> -- Previous Alignment: Go to
-previous change in justification</li>
+<li><strong>Control+LeftBracket</strong> -- Previous Indent: Go to the
+previous change in indentation</li>
 <li><strong>Control+M</strong> -- Mail File: Email the current file, its
 text in the body and the file attached when it is saved</li>
 <li><strong>Control+N</strong> -- New: Open a new editing window</li>
 <li><strong>Control+O</strong> -- Open: Open file</li>
-<li><strong>Control+Q</strong> -- Quote Lines: Add the quote prefix to
-the current or selected lines</li>
+<li><strong>Control+Period</strong> -- Numbered List: Make the current
+or selected lines a numbered list, or plain lines again</li>
+<li><strong>Control+Q</strong> -- Quote Lines: Quote the current or
+selected paragraphs, or lines outside Markdown</li>
 <li><strong>Control+R</strong> -- Replace: Replace text in all or the
 selected text</li>
 <li><strong>Control+RightArrow</strong> -- Next Word: Go to next word
 and read it</li>
-<li><strong>Control+RightBracket</strong> -- Next Alignment: Go to next
-change in justification</li>
+<li><strong>Control+RightBracket</strong> -- Next Indent: Go to the next
+change in indentation</li>
 <li><strong>Control+S</strong> -- Save: Save the current file</li>
 <li><strong>Control+Semicolon</strong> -- Insert Time: Insert current
 time and date</li>
-<li><strong>Control+Shift+6</strong> -- Previous Baseline: Go to
-previous change in baseline</li>
 <li><strong>Control+Shift+A</strong> -- Unselect All: Clear text
 selection</li>
 <li><strong>Control+Shift+Apostrophe</strong> -- Append Clipboard: Add
@@ -924,14 +933,13 @@ bookmark at the cursor</li>
 the current file in FileDir</li>
 <li><strong>Control+Shift+Backspace</strong> -- Delete Left: Delete from
 cursor to start of line</li>
-<li><strong>Control+Shift+C</strong> -- Copy Rich Text: Copy selected
-text with formatting to clipboard</li>
+<li><strong>Control+Shift+C</strong> -- Copy Rich Text: Copy the
+selection or document with its formatting, Markdown rendered as it
+looks</li>
 <li><strong>Control+Shift+Comma</strong> -- Start Tag: Go to opening tag
 of HTML element</li>
 <li><strong>Control+Shift+D</strong> -- Delete Paragraph: Delete past
 one or more blank lines</li>
-<li><strong>Control+Shift+Dash</strong> -- Previous Font: Go to previous
-change in font</li>
 <li><strong>Control+Shift+Delete</strong> -- Delete Right: Delete from
 cursor to end of line</li>
 <li><strong>Control+Shift+E</strong> -- Extract with Regex: Copy every
@@ -965,12 +973,14 @@ previous start and end positions</li>
 Windows special folder you pick</li>
 <li><strong>Control+Shift+H</strong> -- Hard Line Break: Set the maximum
 width of lines in all or selected text</li>
-<li><strong>Control+Shift+I</strong> -- Previous Indent: Go to the
-previous change in indentation</li>
 <li><strong>Control+Shift+I</strong> -- Insert All Users Path: Insert
 JAWS All Users path in Open or Save Dialog</li>
+<li><strong>Control+Shift+I</strong> -- Insert Image: Insert a picture
+with the description and file or address you give</li>
 <li><strong>Control+Shift+J</strong> -- Join Lines: Word wrap lines in
 all or selected paragraphs</li>
+<li><strong>Control+Shift+K</strong> -- Internal Link: Insert a link to
+a heading of this document you pick</li>
 <li><strong>Control+Shift+L</strong> -- Clear Favorite: Clear current
 file from the list of favorites</li>
 <li><strong>Control+Shift+LeftBracket</strong> -- Left Brace: Search
@@ -986,7 +996,7 @@ files in a new editing window</li>
 <li><strong>Control+Shift+Period</strong> -- End Tag: Go to the closing
 tag of the HTML element</li>
 <li><strong>Control+Shift+Q</strong> -- Unquote Lines: Remove the quote
-prefix from the current or selected lines</li>
+marks from the current or selected paragraphs or lines</li>
 <li><strong>Control+Shift+R</strong> -- Replace with Regex: Replace a
 regular expression's matches in all or the selected text</li>
 <li><strong>Control+Shift+RightBracket</strong> -- Right Brace: Search
@@ -995,8 +1005,8 @@ forward for matching right brace character</li>
 current file under another name or format</li>
 <li><strong>Control+Shift+Semicolon</strong> -- Calculate Date:
 Calculate and insert date</li>
-<li><strong>Control+Shift+T</strong> -- Text Contents: Generate and
-prepend a table of contents to the current document</li>
+<li><strong>Control+Shift+T</strong> -- Table of Contents: Insert or
+refresh a table of contents of the document's headings</li>
 <li><strong>Control+Shift+Tab</strong> -- Previous Window: Switch to the
 previous window</li>
 <li><strong>Control+Shift+U</strong> -- Lower Case: Convert current or
@@ -1090,6 +1100,7 @@ selected text by one unit</li>
 <h3 id="altshift">Alt+Shift</h3>
 <ul>
 <li><strong>Alt+Shift+A</strong> -- Align Lines</li>
+<li><strong>Alt+Shift+C</strong> -- Cite Source</li>
 <li><strong>Alt+Shift+Apostrophe</strong> -- Clear Clipboard</li>
 <li><strong>Alt+Shift+LeftBracket</strong> -- Convert to PyBrace</li>
 <li><strong>Alt+Shift+Delete</strong> -- Delete Down</li>
@@ -1102,9 +1113,9 @@ selected text by one unit</li>
 <li><strong>Alt+Shift+F8</strong> -- Go to Start of Selection</li>
 <li><strong>Alt+Shift+I</strong> -- Indent Mode</li>
 <li><strong>Alt+Shift+Enter</strong> -- Indent New Line Previous</li>
-<li><strong>Alt+Shift+J</strong> -- Justify Text</li>
 <li><strong>Alt+Shift+K</strong> -- Keep Unique Items</li>
 <li><strong>Alt+Shift+L</strong> -- List Different Items</li>
+<li><strong>Alt+Shift+M</strong> -- Make Endnote</li>
 <li><strong>Alt+Shift+N</strong> -- Number Items</li>
 <li><strong>Alt+Shift+O</strong> -- Order Items</li>
 <li><strong>Alt+Shift+P</strong> -- Path to Clipboard</li>
@@ -1115,11 +1126,10 @@ selected text by one unit</li>
 <li><strong>Alt+Shift+R</strong> -- Reverse Items</li>
 <li><strong>Alt+Shift+F5</strong> -- Review Output</li>
 <li><strong>Alt+Shift+F9</strong> -- Run Code Blocks</li>
+<li><strong>Alt+Shift+B</strong> -- Save Bookmark</li>
 <li><strong>Alt+Shift+S</strong> -- Save Copy</li>
 <li><strong>Alt+Shift+RightBracket</strong> -- Say Braces</li>
-<li><strong>Alt+Shift+6</strong> -- Set Baseline</li>
 <li><strong>Alt+Shift+Equals</strong> -- Set Default Font and Color</li>
-<li><strong>Alt+Shift+Dash</strong> -- Set Selection Font</li>
 <li><strong>Alt+Shift+U</strong> -- Swap Case</li>
 <li><strong>Alt+Shift+T</strong> -- Text Combine</li>
 <li><strong>Alt+Shift+F7</strong> -- Translate Language</li>
@@ -1150,6 +1160,8 @@ Window</li>
 <li><strong>Control+Shift+H</strong> -- Hard Line Break</li>
 <li><strong>Control+Shift+F1</strong> -- History of Changes</li>
 <li><strong>Control+Shift+I</strong> -- Insert All Users Path</li>
+<li><strong>Control+Shift+I</strong> -- Insert Image</li>
+<li><strong>Control+Shift+K</strong> -- Internal Link</li>
 <li><strong>Control+Shift+J</strong> -- Join Lines</li>
 <li><strong>Control+Shift+LeftBracket</strong> -- Left Brace</li>
 <li><strong>Control+Shift+U</strong> -- Lower Case</li>
@@ -1160,9 +1172,6 @@ Window</li>
 <li><strong>Control+Shift+V</strong> -- Paste as Markdown</li>
 <li><strong>Control+Shift+P</strong> -- Path List</li>
 <li><strong>Control+Shift+F5</strong> -- Pick Compiler</li>
-<li><strong>Control+Shift+6</strong> -- Previous Baseline</li>
-<li><strong>Control+Shift+Dash</strong> -- Previous Font</li>
-<li><strong>Control+Shift+I</strong> -- Previous Indent</li>
 <li><strong>Control+Shift+F6</strong> -- Previous Section</li>
 <li><strong>Control+Shift+Tab</strong> -- Previous Window</li>
 <li><strong>Control+Shift+Z</strong> -- Redo</li>
@@ -1176,7 +1185,7 @@ Window</li>
 <li><strong>Control+Shift+S</strong> -- Save As</li>
 <li><strong>Control+Shift+Backslash</strong> -- Show in FileDir</li>
 <li><strong>Control+Shift+Comma</strong> -- Start Tag</li>
-<li><strong>Control+Shift+T</strong> -- Text Contents</li>
+<li><strong>Control+Shift+T</strong> -- Table of Contents</li>
 <li><strong>Control+Shift+Enter</strong> -- Trim Blanks</li>
 <li><strong>Control+Shift+Q</strong> -- Unquote Lines</li>
 <li><strong>Control+Shift+A</strong> -- Unselect All</li>
@@ -1206,13 +1215,11 @@ Window</li>
 <li><strong>Alt+F7</strong> -- Lookup Term</li>
 <li><strong>Alt+PageDown</strong> -- Next Part</li>
 <li><strong>Alt+DownArrow</strong> -- Next Sentence</li>
-<li><strong>Alt+Period</strong> -- Next Style</li>
 <li><strong>Alt+O</strong> -- Open Again</li>
 <li><strong>Alt+Backslash</strong> -- Open in Explorer</li>
 <li><strong>Alt+F12</strong> -- Play Tutorials</li>
 <li><strong>Alt+PageUp</strong> -- Previous Part</li>
 <li><strong>Alt+UpArrow</strong> -- Previous Sentence</li>
-<li><strong>Alt+Comma</strong> -- Previous Style</li>
 <li><strong>Alt+F5</strong> -- Prompt Command</li>
 <li><strong>Alt+U</strong> -- Proper Case</li>
 <li><strong>Alt+Enter</strong> -- Properties</li>
@@ -1226,7 +1233,6 @@ Window</li>
 <li><strong>Alt+P</strong> -- Say Path</li>
 <li><strong>Alt+Delete</strong> -- Say Position</li>
 <li><strong>Alt+Z</strong> -- Say Status</li>
-<li><strong>Alt+Slash</strong> -- Say Styles</li>
 <li><strong>Alt+T</strong> -- Say Topic</li>
 <li><strong>Alt+Y</strong> -- Say Yield</li>
 <li><strong>Alt+F6</strong> -- Search for Topic</li>
@@ -1234,6 +1240,8 @@ Window</li>
 </ul>
 <h3 id="control">Control</h3>
 <ul>
+<li><strong>Control+B</strong> -- Bold Text</li>
+<li><strong>Control+Dash</strong> -- Bulleted List</li>
 <li><strong>Control+0</strong> -- Choose Folder</li>
 <li><strong>Control+F4</strong> -- Close Window</li>
 <li><strong>Control+F5</strong> -- Compile Code</li>
@@ -1244,38 +1252,42 @@ Window</li>
 <li><strong>Control+D</strong> -- Delete Hard Line</li>
 <li><strong>Control+E</strong> -- Environment Variables</li>
 <li><strong>Control+Equals</strong> -- Evaluate Expression</li>
-<li><strong>Control+4</strong> -- Format Code</li>
 <li><strong>Control+F</strong> -- Forward Find</li>
 <li><strong>Control+F3</strong> -- Forward Find with Regex</li>
 <li><strong>Control+G</strong> -- Go to Percent</li>
 <li><strong>Control+F7</strong> -- Guard Document</li>
+<li><strong>Control+1</strong> -- Heading Level 1</li>
+<li><strong>Control+2</strong> -- Heading Level 2</li>
+<li><strong>Control+3</strong> -- Heading Level 3</li>
+<li><strong>Control+4</strong> -- Heading Level 4</li>
+<li><strong>Control+5</strong> -- Heading Level 5</li>
+<li><strong>Control+6</strong> -- Heading Level 6</li>
 <li><strong>Control+H</strong> -- HTML Format</li>
+<li><strong>Control+K</strong> -- Insert Link</li>
 <li><strong>Control+I</strong> -- Insert Script Path</li>
 <li><strong>Control+Semicolon</strong> -- Insert Time</li>
+<li><strong>Control+I</strong> -- Italic Text</li>
 <li><strong>Control+J</strong> -- Jump to Line</li>
 <li><strong>Control+F1</strong> -- Key Describer Toggle</li>
 <li><strong>Control+M</strong> -- Mail File</li>
 <li><strong>Control+N</strong> -- New</li>
-<li><strong>Control+RightBracket</strong> -- Next Alignment</li>
-<li><strong>Control+6</strong> -- Next Baseline</li>
-<li><strong>Control+Dash</strong> -- Next Font</li>
-<li><strong>Control+I</strong> -- Next Indent</li>
+<li><strong>Control+RightBracket</strong> -- Next Indent</li>
 <li><strong>Control+DownArrow</strong> -- Next Paragraph</li>
 <li><strong>Control+F6</strong> -- Next Section</li>
 <li><strong>Control+Tab</strong> -- Next Window</li>
 <li><strong>Control+RightArrow</strong> -- Next Word</li>
+<li><strong>Control+Period</strong> -- Numbered List</li>
 <li><strong>Control+O</strong> -- Open</li>
 <li><strong>Control+Backslash</strong> -- Open Command Prompt</li>
 <li><strong>Control+V</strong> -- Paste</li>
 <li><strong>Control+F9</strong> -- Preview Markdown</li>
-<li><strong>Control+LeftBracket</strong> -- Previous Alignment</li>
+<li><strong>Control+LeftBracket</strong> -- Previous Indent</li>
 <li><strong>Control+UpArrow</strong> -- Previous Paragraph</li>
 <li><strong>Control+LeftArrow</strong> -- Previous Word</li>
 <li><strong>Control+Q</strong> -- Quote Lines</li>
 <li><strong>Control+Y</strong> -- Repeat Line</li>
 <li><strong>Control+R</strong> -- Replace</li>
 <li><strong>Control+S</strong> -- Save</li>
-<li><strong>Control+B</strong> -- Save Bookmark</li>
 <li><strong>Control+Apostrophe</strong> -- Save Clipboard</li>
 <li><strong>Control+Enter</strong> -- Section Break</li>
 <li><strong>Control+A</strong> -- Select All</li>

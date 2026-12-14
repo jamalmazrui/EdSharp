@@ -2183,6 +2183,9 @@ def checkMenuLetters():
         if sLetter == "X" and re.search(r"ex", sPlain, re.I): return True
         if sLetter == "V" and re.search(r"voke", sPlain, re.I): return True
         if sLetter == "Z" and re.search(r"toggle|status", sPlain, re.I): return True
+        # K FOR A LINK (1.469.1): Control+K inserts a link in Word, Google Docs, Outlook and Markdown editors, and
+        # SuiteCommands.inix records EdSharp's Insert Link as a sanctioned exception, like X for Export.
+        if sLetter == "K" and re.search(r"\blink\b", sPlain, re.I): return True
         if sLetter in setWindows and re.search(r"cut|copy|paste|undo|redo|repeat", sPlain, re.I): return True
         return False
     lFacts = []
