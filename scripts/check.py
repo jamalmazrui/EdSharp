@@ -1636,6 +1636,30 @@ def checkInstallerNames():
     return finding("installer", "pass", "no function is defined both here and in the kit's components")
 
 
+def localNames():
+    """The lines of LocalFiles.txt, lowercased, with / for \\ (1.469.3)."""
+    lsNames = []
+    sPath = os.path.join(sRoot, "LocalFiles.txt")
+    if os.path.isfile(sPath):
+        for sLine in readText(sPath).splitlines():
+            sLine = sLine.strip()
+            if sLine and not sLine.startswith("#"): lsNames.append(sLine.replace("\\", "/").lstrip("/").lower())
+    return lsNames
+
+
+def isLocalName(sFile, lsLocal):
+    """Whether a carried file is named by a LocalFiles.txt line: the file itself, a folder holding it, or a pattern."""
+    sRel = os.path.relpath(sFile, sRoot) if os.path.isabs(sFile) else sFile
+    sRel = sRel.replace("\\", "/").lower()
+    for sName in lsLocal:
+        if sName.endswith("/"):
+            if sRel.startswith(sName) or ("/" + sName) in ("/" + sRel): return True
+        elif any(c in sName for c in "*?["):
+            if fnmatch.fnmatch(sRel, sName) or fnmatch.fnmatch(os.path.basename(sRel), sName): return True
+        elif sRel == sName: return True
+    return False
+
+
 def declaredNames():
     """The lines of RepoFiles.txt and LocalFiles.txt, lowercased, with / for \\."""
     lsNames = []
@@ -2543,7 +2567,17 @@ def cycleBuildCache():
         sys.path.insert(0, os.path.join(sKitForCache, "scripts"))
         import fingerprint
         oCache = fingerprint.Cache(sRoot, logLine)
-        lsInputs = gitCarriedFiles(sRoot) or [sRoot]
+        # .GITIGNORE IS NOT A BUILD INPUT (1.469.2): tidy and push write it again from RepoFiles.txt, which is itself
+        # counted. When its text changed, DbDo's push saw a changed input after tidy, ran the 25-minute build again inside
+        # its acceptance check, and stopped at that check's 15-minute limit (14 December).
+        # LOCAL FILES ARE NOT BUILD INPUTS EITHER (1.469.3): a folder newly named in LocalFiles.txt (DbDo's
+        # templates/LedZeppelin and templates/Queen, 14 December) is untracked when the build records its fingerprint,
+        # so git ls-files lists it; tidy then writes it into .gitignore, the files drop out of the list, and push's
+        # acceptance check saw "gone" inputs, ran the 25-minute build again and stopped at its 15-minute limit. Files
+        # LocalFiles.txt names are left out on both sides, so the record and the check count the same inputs.
+        lsLocal = localNames()
+        lsInputs = [s for s in (gitCarriedFiles(sRoot) or [])
+                    if os.path.basename(s).lower() != ".gitignore" and not isLocalName(s, lsLocal)] or [sRoot]
         return oCache, oCache.fingerprint(lsInputs, ["cycle build", platform.python_version()])
     except Exception as oError:
         logLine("cycle build: no fingerprint, so the build runs: %s" % oError)
