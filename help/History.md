@@ -2,6 +2,10 @@
 
 
 
+## 19 December 2026 -- separators said by name
+
+- **Moving onto a unit separator or a record separator says its name,** as moving onto a form feed says FormFeed. DbDo and the other Homer apps put the unit separator between values and a form feed between records when a copy keeps values with several lines whole, so such a copy pasted here has one record to a section, Control+PageDown moves from record to record, and the invisible separator between values is no longer silent.
+
 ## 13 December 2026 -- Markdown is the native format
 
 - **A new Write menu, Alt+W, types Markdown for you.** Bold Text is Control+B and Italic Text is Control+I. Heading Level 1 to 6 is Control+1 to Control+6, and pressing the same key again makes a plain paragraph. Bulleted List is Control+Dash and Numbered List is Control+Period. Insert Link is Control+K, Insert Image Control+Shift+I and Internal Link Control+Shift+K. Make Endnote is Alt+Shift+M and Cite Source Alt+Shift+C. Each command says what it did.

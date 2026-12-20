@@ -1,6 +1,6 @@
 ﻿# EdSharp Hotkeys
 
-**Version 5.0.213**  
+**Version 5.0.214**  
 
 Generated from the key file on 19 December 2026. Do not edit this page; edit the key file in configs and build again.
 

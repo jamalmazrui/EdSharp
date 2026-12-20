@@ -1861,6 +1861,10 @@ if (!bPageAddress || iDelta != 1 || iNewTextLength != rtb.OldTextLength) {} // D
 else if (c == '\f') Util.Say("FormFeed");
 else if (c == '\n') Util.Say("LineFeed");
 else if (c == '\t') Util.Say("TabChar");
+// THE SEPARATORS SAY THEIR NAMES (19 December 2026, kit 1.469.53): a copy from DbDo that keeps its values whole puts
+// the unit separator between values and a form feed between records, and a screen reader says nothing for either.
+else if (c == '\u001F') Util.Say("UnitSeparator");
+else if (c == '\u001E') Util.Say("RecordSeparator");
 rtb.OldIndex = iNewIndex;
 rtb.OldTextLength = iNewTextLength;
 

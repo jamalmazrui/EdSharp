@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en-US" xml:lang="en-US">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.14" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>EdSharp History</title>
   <style>
@@ -141,6 +141,27 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
     em, em em em, em em em em em {
       font-style: italic;
@@ -164,27 +185,7 @@
       margin: 0 0.8em 0.2em -1.6em;
       vertical-align: middle;
     }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }  </style>
+  </style>
 </head>
 <body>
 <nav id="TOC" role="doc-toc" aria-label="Contents">
@@ -192,6 +193,9 @@
 <li><a href="#edsharp-history" id="toc-edsharp-history">EdSharp
 History</a>
 <ul>
+<li><a href="#19-december-2026----separators-said-by-name"
+id="toc-19-december-2026----separators-said-by-name">19 December 2026 --
+separators said by name</a></li>
 <li><a href="#13-december-2026----markdown-is-the-native-format"
 id="toc-13-december-2026----markdown-is-the-native-format">13 December
 2026 -- Markdown is the native format</a></li>
@@ -524,6 +528,17 @@ id="toc-earlier-in-august-2026">Earlier in August 2026</a></li>
 </nav>
 <main>
 <h1 id="edsharp-history">EdSharp History</h1>
+<h2 id="19-december-2026----separators-said-by-name">19 December 2026 --
+separators said by name</h2>
+<ul>
+<li><strong>Moving onto a unit separator or a record separator says its
+name,</strong> as moving onto a form feed says FormFeed. DbDo and the
+other Homer apps put the unit separator between values and a form feed
+between records when a copy keeps values with several lines whole, so
+such a copy pasted here has one record to a section, Control+PageDown
+moves from record to record, and the invisible separator between values
+is no longer silent.</li>
+</ul>
 <h2 id="13-december-2026----markdown-is-the-native-format">13 December
 2026 -- Markdown is the native format</h2>
 <ul>
