@@ -1873,6 +1873,16 @@ def main():
             # Yes: a record was deleted from the user's own database. When the last step left focus on a Yes or No
             # button and no step asked for that window, Escape -- No in every Homer question -- goes first, and the
             # report says so, before this step's key can answer it.
+            # THE APP IN FRONT AT THE MOMENT OF THE KEY (1.469.44, 19 December 2026). DbDo's Tutorial 9 run of 09:30 got
+            # an Alt+F4 the walk never sent during a narration step; DbDo was still closing when step 6 was checked, so
+            # its Control+Shift+O went to Firefox, which opened its Library window. The window in front is asked again
+            # after the wait for quiet, just before any key, and anything but the app stops the walk there.
+            sExeKey, sTitleKey = foregroundExe()
+            if sExeKey.lower() != (oArgs.app + ".exe").lower() or not windowsOf(oArgs.app + ".exe"):
+                sayLine("Stopped at step %d before its key: %s is in front, not %s." % (iIndex, sTitleKey or sExeKey or "another window", oArgs.app))
+                logLine("stopped before the key of step %d: foreground %s %r; %s windows %d" % (iIndex, sExeKey, sTitleKey, oArgs.app, len(windowsOf(oArgs.app + ".exe"))))
+                dStopped = {"step": iIndex, "exe": sExeKey, "title": sTitleKey, "appRunning": bool(windowsOf(oArgs.app + ".exe"))}
+                break
             if re.search(r"name: (Yes|No); kind: button", sLastFocus or "") and not bLastAskedWindow and dStep["sKey"].lower() not in ("escape", "esc"):
                 logLine("  a Yes or No question the walk did not ask for was open (" + sLastFocus + "); pressed Escape first")
                 lsUnasked.append(str(iIndex))
