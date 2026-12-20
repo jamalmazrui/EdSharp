@@ -2,6 +2,12 @@
 
 
 
+## 20 December 2026 -- a search says No match
+
+- **Every forward and reverse find says "No match" when nothing is found,** as every Homer program does, in place of "Not found!": Forward Find, Reverse Find, the regular expression finds, Search for Topic, and F3 and Shift+F3 after them.
+- **The jump in EdSharp's lists and record windows no longer goes round.** Control+J and F3 look below the cursor and Shift+F3 above it, and a new jump starts below the cursor rather than at the top. Finding nothing leaves the cursor where it was and says "No match".
+
+
 ## 19 December 2026 -- separators said by name
 
 - **Moving onto a unit separator or a record separator says its name,** as moving onto a form feed says FormFeed. DbDo and the other Homer apps put the unit separator between values and a form feed between records when a copy keeps values with several lines whole, so such a copy pasted here has one record to a section, Control+PageDown moves from record to record, and the invisible separator between values is no longer silent.

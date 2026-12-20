@@ -4814,7 +4814,7 @@ if (iIndex >= 0) {
 rtb.Index = iIndex + sText.Length;
 Util.Say(rtb.RowText);
 }
-else AddMessage("Not found!");
+else AddMessage(Homer.Search.NoMatch);
 }
 
 // SHIFT+F3 REPEATS THE SAME SEARCH BACKWARD (31 October 2026): after Search for
@@ -4861,7 +4861,7 @@ if (iIndex >= 0 && iIndex < iEnd) {
 rtb.Index = iIndex;
 Util.Say(rtb.RowText);
 }
-else AddMessage("Not found!");
+else AddMessage(Homer.Search.NoMatch);
 }
 
 if (menuItem == menuNavigateForwardFindWithRegExp || (this.FindWithRegExp && !bLastSearchTopic && menuItem == menuNavigateForwardFindAgain)) {
@@ -4889,7 +4889,7 @@ sValue = (string) a[1];
 rtb.Index = iStart + iIndex + sValue.Length;
 Util.Say(rtb.RowText);
 }
-else AddMessage("Not found!");
+else AddMessage(Homer.Search.NoMatch);
 }
 
 if (menuItem == menuNavigateReverseFindWithRegExp || (this.FindWithRegExp && !bLastSearchTopic && menuItem == menuNavigateReverseFindAgain)) {
@@ -4917,7 +4917,7 @@ sValue = (string) a[1];
 rtb.Index = iStart + iIndex;
 Util.Say(rtb.RowText);
 }
-else AddMessage("Not found!");
+else AddMessage(Homer.Search.NoMatch);
 }
 
 if (menuItem == menuNavigateJumpToLine || menuItem == menuNavigateJumpToLineAgain) {
@@ -4977,7 +4977,7 @@ if (sText.Length == 0) return;
 App.WriteData("Topic", sText);
 iIndex = FindTopic(rtb.Text, sText, iStart, bTopicForward);
 if (iIndex == -1) {
-AddMessage("Not found!");
+AddMessage(Homer.Search.NoMatch);
 return;
 }
 rtb.Index = iIndex + SB.Length;
@@ -10419,9 +10419,9 @@ sText = Homer.LbcAsk.input("Jump", "Text", sText, "Jump");
 if (sText.Length == 0) return;
 }
 
-int iIndex = lst.SelectedIndex;
-if (e.KeyCode == Keys.F3 || sText == Dialog.Jump) iIndex++;
-else iIndex = 0;
+// From just below the cursor, a new term as much as a repeated one, and never round to the top (20 December
+// 2026, kit 1.470.0, Jamal: a forward search that finds nothing says No match).
+int iIndex = lst.SelectedIndex + 1;
 Dialog.Jump = sText;
 
 int iCount = lst.Items.Count;
@@ -10431,7 +10431,7 @@ while (iIndex < iCount && lst.Items[iIndex].ToString().ToLower().IndexOf(sText) 
 iIndex ++;
 }
 if (iIndex < iCount) lst.SelectedIndex = iIndex;
-else AddMessage("Not found!");
+else AddMessage(Homer.Search.NoMatch);
 //lst.Update();
 e.Handled = true;
 }
@@ -11071,16 +11071,16 @@ Dialog.hashJump.Add(sTitle, sJump);
 
 int iCount = tbl.DefaultView.Count;
 if (iCount == 0) { App.Frame.AddMessage("No items!"); return true; }
-int iStep = (keyData == (Keys.Shift | Keys.F3)) ? -1 : 1;
+bool bForward = keyData != (Keys.Shift | Keys.F3);
 List<List<Homer.Search.Term>> llJump = Homer.Search.parse(sJump);
-for (int iTry = 1; iTry <= iCount; iTry++) {
-int iIndex = ((bs.Position + iStep * iTry) % iCount + iCount) % iCount;
+// Down to the last row, or up to the first, never going round (20 December 2026, kit 1.470.0).
+foreach (int iIndex in Homer.Search.directionalOrder(bs.Position, iCount, bForward)) {
 if (Homer.Search.isMatch(tbl.DefaultView[iIndex][0].ToString(), llJump, true, false)) {
 bs.Position = iIndex;
 return true;
 }
 }
-App.Frame.AddMessage("0 matches");
+App.Frame.AddMessage(Homer.Search.NoMatch);
 return true;
 }
 
